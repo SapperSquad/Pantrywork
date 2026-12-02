@@ -982,6 +982,24 @@ CurseForge ids for the new leg, dry-run resolved: `Forge` -> **7498**, MC `1.20.
 (Client/Server 9638/9639 unchanged). Re-run a `-DryRun` before any real publish anyway - CF mints
 new ids over time and the resolver warns and skips rather than guessing.
 
+## NEXT RELEASE: see docs/PLAN-0.11.0.md (written 2026-12-02)
+
+0.10.0 is healthy - every gate green, tree clean, no dead ids in the shipped payload. What the
+audit found instead was **staleness**: 11 of the 24 roster mods had moved on, four of them before
+0.10.0 even shipped, and the drift already cost something real - **Hearth and Harvest's cheese
+bridges on Forge 1.20.1 and not on 1.21.1**, because the two legs read different versions of it
+(1.21 reads H&H 1.3.4, where the cheese sits in a private tag under the old name
+`cheddar_cheese_slice`; the Forge leg reads 1.4.3 and has the costs, scoped to `platformFloors`).
+
+Three things in that plan need deciding before Phase 2, not after: whether chocolate+cream and
+AnvilCraft ride along (recommended: no, pair them as 0.12.0), and whether to close the two
+platform-divergent semantics the Forge port deferred (recommended: yes - 0.11.0 is already
+regenerating those files).
+
+Also open, and not release work: the CurseForge banner is **still** the stale "NeoForge & Fabric"
+image while the Forge file sits at 673 downloads on that page, and four people on the CF comments
+tab are owed replies - three of them asked for things that have already shipped.
+
 ## Roster candidate: AnvilCraft (measured 2026-11-06, NOT bridged)
 
 SapperSquad relayed player feedback: AnvilCraft "has a bunch of incompatible food items, like the
