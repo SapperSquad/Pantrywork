@@ -1097,11 +1097,11 @@ true of the old jar and false of the new one. Name the jar.
 
 > **This heading used to read "candidate ... NOT bridged", and the paragraph below still reads as
 > if nothing about AnvilCraft were in any payload. That is no longer true.** D2 put it on the
-> roster in both jar sets, bridged its three chocolates, its cream and its flour, and boot-tested
-> it on . See  under D2 for what landed and the
-> nine  entries the two jars needed. The measurement below is still useful history,
-> but note one claim in it is now wrong on the modern leg: AnvilCraft **1.5.5 has dropped plain
-> ** and moved to ; only the 1.20.1 jar (1.4.0) still dual-publishes.
+> roster in both jar sets, bridged its three chocolates, its cream and its flour, and boot-tested it
+> on `tools/neo-server-1211`. See `docs/DECISIONS-0.11.0.md` under D2 for what landed and the nine
+> `platformFloors` entries the two jars needed. The measurement below is still useful history, but
+> note one claim in it is now wrong on the modern leg: AnvilCraft **1.5.5 has dropped plain
+> `c:flour`** and moved to `c:foods/flour`; only the 1.20.1 jar (1.4.0) still dual-publishes.
 
 SapperSquad relayed player feedback: AnvilCraft "has a bunch of incompatible food items, like the
 chocolate bar and flour". Measured before believing it. **Nothing about AnvilCraft is in any payload
