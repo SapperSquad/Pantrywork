@@ -37,9 +37,15 @@ Each is live-page damage or an unanswered person, and none of them needs a build
 
 ## Phase 1 — Refresh the measurement base
 
+> **DONE 2026-12-02. The measured record, including GATE 1, is `docs/REFRESH-0.11.0.md`.**
+> That file supersedes the tables below wherever they disagree, and they do disagree: five of the
+> claims in this phase were wrong, because the audit behind them could not resolve six Modrinth
+> slugs. Most importantly **twelve mods were stale on 1.21.1, not eleven** — Farm & Charm was seven
+> versions behind and turned out to be the largest single change in the release.
+
 **Standing rule this phase exists to serve: measure the jars, do not quote the docs.**
 
-### 1.1 The 1.21.1 set (`tools/work/jars`) — 11 stale
+### 1.1 The 1.21.1 set (`tools/work/jars`) — 11 stale ~~11~~ → **12**, see REFRESH-0.11.0.md
 
 Four of these were already stale when 0.10.0 shipped. Verified by comparing our jar against the
 latest 1.21.1 NeoForge *release* on Modrinth:
@@ -58,14 +64,25 @@ latest 1.21.1 NeoForge *release* on Modrinth:
 | Oh The Biomes We've Gone | 2.6.2 | 2.6.4 | not yet diffed |
 | Fish of Thieves | 21.1.2.1 | 21.1.3.1 | not yet diffed |
 
-Three could not be checked from Modrinth's API and need a CurseForge lookup: **Croptopia** (4.2.4),
-**Refurbished Furniture** (1.0.22), **Farm & Charm** (1.1.23). Only addons surface for these in
-search — the same quirk recorded during the Forge port. Croptopia matters most; it is one of the
-four dialects and a floor definer on several judged tags.
+~~Three could not be checked from Modrinth's API~~ — **resolved 2026-12-02.** Only **two** roster
+mods are genuinely absent from Modrinth: **Croptopia** and **Refurbished Furniture**, both confirmed
+absent by twelve direct slug probes plus search, both looked up on CurseForge, and **both already
+current** (4.2.4 and 1.0.22 are the newest 1.21.1 builds). **Farm & Charm is on Modrinth** as
+`lets-do-farm-charm` — the audit's search missed it on relevance ranking, not absence — and it was
+**seven versions behind at 1.1.23 → 1.1.30**, the biggest change in the release. Vinery, Meadow and
+OTBWG were simply the wrong slugs (`lets-do-vinery`, `lets-do-meadow`, `oh-the-biomes-weve-gone`).
 
-### 1.2 The 1.20.1 Forge set (`tools/work/jars-1201`) — only 2 stale
+Four **library** floors also moved, which this plan did not anticipate: `ohthetreesyoullgrow` 5.3.5
+(OTBWG), `nexuslib` 1.2.0 (Bountiful Fares), a `cloth_config` → `yet_another_config_lib_v3` swap
+(Fish of Thieves) and a brand-new `foundation` (Meadow). Libraries ship no food tags, so none of it
+moves the payload — it only decides whether Phase 5 can boot. `tools/CheckJarSet.py` now catches
+this class automatically.
 
-Built a month ago from fresh jars, so it is mostly current. Only:
+### 1.2 The 1.20.1 Forge set (`tools/work/jars-1201`) — ~~only 2 stale~~ **3 stale**
+
+Built a month ago from fresh jars, so it is mostly current. **Oh The Biomes We've Gone 1.8.2 →
+1.8.3** is the third, shipped 2026-11-28 and missed here because the project's slug did not resolve;
+its only tag change is `minecraft:smelts_to_glass` on sand, so it moves no payload. Then:
 
 - **Kaleidoscope Cookery 1.6.0 → 1.7.0** — exists on 1.20.1 too, so the `c:flour` change (§3.3)
   lands on **both platforms in the same release**. Good: they stay in step.
@@ -265,14 +282,25 @@ Nothing here is new machinery; it is the existing matrix run against a payload t
 - Suite counts will move from 50 / 338. That is expected; what matters is that every delta is
   attributable to a Phase 2 line.
 
-### 5.3 Optional scope: the five never-booted Forge mods
-Create, Oh The Biomes We've Gone, Fish of Thieves, Hybrid Delights and Refurbished Furniture are in
-the Forge roster and in the payload, but each needs a further library mod to start and so has never
-been boot-exercised on 1.20.1 — the store copy says so. Fetching their libraries (flywheel+ponder,
-corgilib+geckolib+ohthetreesyoullgrow+terrablender, yet_another_config_lib_v3, hapi, framework)
-would close the honesty gap and let the compat suite assert their entries.
-*Cheapest real win here:* `hapi` (Hybrid Delights) and `framework` (Refurbished Furniture) are
-single-dependency, so two jars buy two mods.
+### 5.3 Optional scope: the ~~five~~ **four** never-booted Forge mods
+**Corrected 2026-12-02 by measurement — `Create` does not belong on this list.**
+`create-1.20.1-6.0.8.jar` bundles flywheel 1.0.5, Ponder 1.0.91, Registrate and mixinextras via
+jarjar, and its only other dependency (`jei`) is optional, so it needs **nothing external**. Create
+has indeed never been booted here, but not for the reason given — and **that reason is repeated in
+the store copy**, which makes it a Phase 6 audit item of exactly the kind the 0.8.0 pass found.
+
+The real four, with floors read from their own metadata:
+
+| mod | needs | jars |
+|---|---|---|
+| Hybrid Delights | `hapi [1.1.3,)` | 1 |
+| Refurbished Furniture | `framework [0.7.15,)` | 1 |
+| Fish of Thieves | `yet_another_config_lib_v3 [3.6,)` | 1 |
+| Oh The Biomes We've Gone | `terrablender`, `corgilib`, `ohthetreesyoullgrow`, `geckolib` | 4 |
+
+So **three single-jar wins, not two** — seven jars would close the gap entirely, and three of them
+buy a mod each. Note the 1.21.1 leg already ships YACL after the Fish of Thieves refresh, so that
+one is a copy, not a lookup.
 
 ---
 

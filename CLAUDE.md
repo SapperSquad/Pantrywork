@@ -982,7 +982,14 @@ CurseForge ids for the new leg, dry-run resolved: `Forge` -> **7498**, MC `1.20.
 (Client/Server 9638/9639 unchanged). Re-run a `-DryRun` before any real publish anyway - CF mints
 new ids over time and the resolver warns and skips rather than guessing.
 
-## NEXT RELEASE: see docs/PLAN-0.11.0.md (written 2026-12-02)
+## NEXT RELEASE: see docs/PLAN-0.11.0.md
+
+Phase 1 is **done** (2026-12-02): the jars are refreshed and GATE 1 is
+recorded in `docs/REFRESH-0.11.0.md`, which supersedes the plan's Phase 1 tables wherever they
+disagree. Two tools were built for it and are the way to do this next time:
+`tools/TagDiff.py` (diff one mod's item-tag graph between two builds — **always pass `--dialect`**)
+and `tools/CheckJarSet.py` (duplicate mod ids, unsatisfied dependency floors; run it after touching
+`tools/work/jars*`). Phase 2 has not started, and four decisions in Phase 4 are still open. (written 2026-12-02)
 
 0.10.0 is healthy - every gate green, tree clean, no dead ids in the shipped payload. What the
 audit found instead was **staleness**: 11 of the 24 roster mods had moved on, four of them before
