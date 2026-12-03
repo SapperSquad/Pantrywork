@@ -101,20 +101,30 @@ dependencies {
             'tools/work/jars/origins-0.3.jar',
             'tools/work/jars/jupiter-2.3.7-1.21.1-neoforge.jar',
             // Let's Do series (all three need Architectury API; Farm & Charm
-            // is added separately below so it can be dropped on its own)
-            'tools/work/jars/letsdo-vinery-neoforge-1.5.3.jar',
-            'tools/work/jars/letsdo-meadow-neoforge-1.4.8.jar',
+            // is added separately below so it can be dropped on its own).
+            // 0.11.0: all three now ALSO require letsdo-foundation (Vinery >= 1.0.7,
+            // Meadow and Farm & Charm >= 1.1.0) - a new hard dep that did not exist at
+            // 0.10.0. Foundation itself requires architectury >= 13.0.8.
+            'tools/work/jars/letsdo-vinery-neoforge-1.5.6.jar',
+            'tools/work/jars/letsdo-meadow-neoforge-1.4.11.jar',
+            'tools/work/jars/letsdo-foundation-neoforge-1.1.0.jar',
             'tools/work/jars/architectury-13.0.11-neoforge.jar',
             // Brewin' & Chewin' (bundles GreenhouseConfig via jarjar) + Aquaculture 2
             'tools/work/jars/BrewinAndChewin-neoforge-4.5.0+1.21.1.jar',
-            'tools/work/jars/Aquaculture-1.21.1-2.7.21.jar',
+            'tools/work/jars/Aquaculture-1.21.1-2.7.22.jar',
             // Create (bundles Ponder, Flywheel, Registrate via jarjar)
             'tools/work/jars/create-1.21.1-6.0.10.jar',
             // Bountiful Fares + its required lib NexusLib
-            'tools/work/jars/bountifulfares-neoforge-1.21.1-3.0.12.jar',
-            'tools/work/jars/nexuslib-neoforge-1.21.1-1.1.5.jar',
-            // Fish of Thieves + its required lib Cloth Config
-            'tools/work/jars/fish_of_thieves-mc1.21.1-v21.1.2.1-neoforge.jar',
+            'tools/work/jars/bountifulfares-neoforge-1.21.1-3.0.13.jar',
+            'tools/work/jars/nexuslib-neoforge-1.21.1-1.2.2.jar',
+            // Fish of Thieves + its required lib. 0.11.0: 21.1.3.1 swapped Cloth
+            // Config for Yet Another Config Lib (yet_another_config_lib_v3 >= 3.8).
+            // Cloth Config is now required by NOTHING in the set - kept on the
+            // classpath because it has always booted here and dropping it is a jar-set
+            // change that would need its own regeneration pass, not because anything
+            // needs it. It defines no c: food tag, so it cannot affect the payload.
+            'tools/work/jars/fish_of_thieves-mc1.21.1-v21.1.3.1-neoforge.jar',
+            'tools/work/jars/yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar',
             'tools/work/jars/cloth-config-15.0.140-neoforge.jar',
             // Refurbished Furniture + its required lib Framework
             'tools/work/jars/refurbished_furniture-neoforge-1.21.1-1.0.22.jar',
@@ -122,27 +132,36 @@ dependencies {
             // --- 0.8.0 Farmer's Delight addons (player report) ---
             // Kaleidoscope Cookery: no libs; neoforge + minecraft only (KubeJS
             // optional). Ships mixins, an access transformer and enumExtensions.
-            'tools/work/jars/kaleidoscopecookery-1.6.0-neoforge+mc1.21.1.jar',
+            'tools/work/jars/kaleidoscopecookery-1.7.0-neoforge+mc1.21.1.jar',
             // Hearth and Harvest: no libs; hard dep farmersdelight >= 1.3.0 only.
-            'tools/work/jars/hearthandharvest-1.21.1-1.3.4.jar',
-            // Cultural Delights + Cook's Collection (CD's HARD dep since 0.18.0,
-            // and the owner of cookscollection:cooking_oil). Both need only FD.
+            'tools/work/jars/hearthandharvest-1.21.1-1.4.3.jar',
+            // Cultural Delights + Cook's Collection. 0.11.0: CD 0.19.8 has DROPPED
+            // the cookscollection hard dep it carried at 0.18.x and now requires only
+            // farmersdelight >= 1.3.0. Cook's stays on the classpath on its own merits
+            // - it owns cookscollection:cooking_oil, which is costed in cost-floors.json.
             // HEADS UP: Cultural Delights 0.18.x declares neoforge "[21.1.247,)"
             // and gradle.properties pins neo_version=21.1.241, so this jar makes
             // runServer/runClient fail mod loading until that pin is raised to
             // 21.1.247+ (the SHIPPED jar is unaffected — neo_version_range stays
             // "[21.1.0,)"). Downgrading CD is not a fix: 0.17.8 has floor
             // "[21.1.0,)" but no Cook's dep and a different tag/item set.
-            'tools/work/jars/culturaldelights-1.21.1-0.18.1.jar',
+            'tools/work/jars/culturaldelights-1.21.1-0.19.8.jar',
             'tools/work/jars/cookscollection-0.6.1.jar',
             // Rustic Delight: no libs on NeoForge; hard dep farmersdelight >= 1.3.1.
-            'tools/work/jars/rusticdelight-neoforge-1.21-1.7.1.jar')
+            'tools/work/jars/rusticdelight-neoforge-1.21-1.7.1.jar',
+            // --- 0.11.0 D2: AnvilCraft, the 25th roster member ---
+            // Needs no companion jar: it bundles its own hard dep anvillib 1.4.0 AND
+            // Registrate under META-INF/jarjar/, the same way Create does. Boot-tested
+            // on tools/neo-server-1211 during D2 before anything was bridged - loads
+            // clean despite declaring minecraft "[1.21,1.21.1)", a range that reads as
+            // if it excluded 1.21.1. See docs/DECISIONS-0.11.0.md under D2.
+            'tools/work/jars/anvilcraft-neoforge-1.21.1-1.5.5.jar')
         // `gradlew runServer -PnoFarmAndCharm` drops ONLY Farm & Charm, to prove
         // bridges that would otherwise resolve through F&C's own tags (e.g.
         // croptopia:dough -> c:dough) stand on their own. Meadow and Vinery do
         // not require farm_and_charm (checked their mods.toml), so they stay.
         if (!project.hasProperty('noFarmAndCharm')) {
-            runtimeOnly files('tools/work/jars/letsdo-farm_and_charm-neoforge-1.1.23.jar')
+            runtimeOnly files('tools/work/jars/letsdo-farm_and_charm-neoforge-1.1.30.jar')
         }
         // `gradlew runServer -PnoHybridDelights` drops ONLY the Hybrid Delights
         // stack. It is on its own flag because it is the one compat target whose
@@ -162,7 +181,7 @@ dependencies {
         // they scan tools/work/jars from disk.
         if (!project.hasProperty('noHybridDelights')) {
             runtimeOnly files(
-                'tools/work/jars/hybrid_delights-neoforge-1.21.1-1.3.1.jar',
+                'tools/work/jars/hybrid_delights-neoforge-1.21.1-1.3.4.jar',
                 'tools/work/jars/hapi-neoforge-1.21.1-1.1.3.jar',
                 'tools/work/jars/kotlinforforge-5.12.0-all.jar')
         }
@@ -179,10 +198,10 @@ dependencies {
         // tools/tagtest-kaleido.txt becomes unanswerable there.
         if (!project.hasProperty('noByg')) {
             runtimeOnly files(
-                'tools/work/jars/Oh-The-Biomes-Weve-Gone-NeoForge-2.6.2.jar',
+                'tools/work/jars/Oh-The-Biomes-Weve-Gone-NeoForge-2.6.4.jar',
                 'tools/work/jars/TerraBlender-neoforge-1.21.1-4.1.0.8.jar',
                 'tools/work/jars/Corgilib-NeoForge-1.21.1-5.0.0.9.jar',
-                'tools/work/jars/Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.4.jar')
+                'tools/work/jars/Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.6.jar')
         }
         // GeckoLib is a HARD dep of BOTH optional stacks (HAPI requires >= 4.7.4,
         // BYG requires >= 4.6), so it is declared outside either flag and dropped
