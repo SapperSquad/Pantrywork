@@ -982,32 +982,126 @@ CurseForge ids for the new leg, dry-run resolved: `Forge` -> **7498**, MC `1.20.
 (Client/Server 9638/9639 unchanged). Re-run a `-DryRun` before any real publish anyway - CF mints
 new ids over time and the resolver warns and skips rather than guessing.
 
-## NEXT RELEASE: see docs/PLAN-0.11.0.md
+## NEXT RELEASE: 0.11.0 — RESUME HERE (written 2026-12-03)
 
-Phase 1 is **done** (2026-12-02): the jars are refreshed and GATE 1 is
-recorded in `docs/REFRESH-0.11.0.md`, which supersedes the plan's Phase 1 tables wherever they
-disagree. Two tools were built for it and are the way to do this next time:
-`tools/TagDiff.py` (diff one mod's item-tag graph between two builds — **always pass `--dialect`**)
-and `tools/CheckJarSet.py` (duplicate mod ids, unsatisfied dependency floors; run it after touching
-`tools/work/jars*`). Phase 2 has not started, and four decisions in Phase 4 are still open. (written 2026-12-02)
+**All four Phase 4 decisions are made and landed. D1-D4 are done. Nothing is published.**
+SapperSquad's call on 2026-12-02 was all four IN as one large release, with the effort spent on
+verification rather than scope control: *"i would rather do a big update. i just want the time and
+effort spent making sure everything works flawlessly before we publish."*
 
-0.10.0 is healthy - every gate green, tree clean, no dead ids in the shipped payload. What the
-audit found instead was **staleness**: 11 of the 24 roster mods had moved on, four of them before
-0.10.0 even shipped, and the drift already cost something real - **Hearth and Harvest's cheese
-bridges on Forge 1.20.1 and not on 1.21.1**, because the two legs read different versions of it
-(1.21 reads H&H 1.3.4, where the cheese sits in a private tag under the old name
-`cheddar_cheese_slice`; the Forge leg reads 1.4.3 and has the costs, scoped to `platformFloors`).
+Read `docs/DECISIONS-0.11.0.md` first — it is the full record of the sequence, every judgment and
+why, and it supersedes `docs/PLAN-0.11.0.md` wherever they disagree. `docs/REFRESH-0.11.0.md` is the
+GATE 1 record and supersedes the plan's Phase 1 tables.
 
-Three things in that plan need deciding before Phase 2, not after: whether chocolate+cream and
-AnvilCraft ride along (recommended: no, pair them as 0.12.0), and whether to close the two
-platform-divergent semantics the Forge port deferred (recommended: yes - 0.11.0 is already
-regenerating those files).
+### Where it stands
 
-Also open, and not release work: the CurseForge banner is **still** the stale "NeoForge & Fabric"
-image while the Forge file sits at 673 downloads on that page, and four people on the CF comments
-tab are owed replies - three of them asked for things that have already shipped.
+| | modern | forge1201 |
+|---|---|---|
+| tag files | **109** | **68** |
+| verdicts | 44 GATE / 86 EXCLUDE / 4 rescued PASS | 21 / 64 / 25 |
+| `GenerateBridges.ps1` | exit 0 | exit 0 |
+| `AuditRoles.ps1` | exit 0, all eight checks zero | exit 0, all eight checks zero |
+| jar set | 40 jars (`tools/work/jars`) | 24 jars (`tools/work/jars-1201`) |
 
-## Roster candidate: AnvilCraft (measured 2026-11-06, NOT bridged)
+Six commits, **all local, none pushed** (origin/main is still at `ed7b782`):
+
+```
+6a703f0  D2: AnvilCraft onto the roster, boot-tested first
+5017cb7  D4: state the per-leg version policy, and the rule it implies
+2ab9b51  D1: bridge the chocolate family, and measure cream out of this release
+15e324e  refresh: regenerate on the new jars, and two defects the diff caught
+b13838c  D3: run the already-present rule on 1.21 too, and prove no bridge lost reach
+ed7b782  Phase 1: refresh the measurement base, and gate it     <-- origin/main
+```
+
+### THE NEXT THING TO DO: Phase 5, the live suites
+
+**Everything above is paper only.** Arithmetic and static gates, no in-game exercise beyond one
+AnvilCraft load test. This is the gap between where it is and shippable, and it is the whole of
+"make sure everything works flawlessly before we publish".
+
+Two things want in-game confirmation specifically, because a published tag's contents changed:
+
+1. **`c:milk`** — its definer swapped *inside* this release (Farm & Charm 1.1.30 dropped it, Vinery
+   1.5.6 picked it up at the identical floor). It carries the hand-written gate and the
+   `tagtest-milkshim.txt` suite, so it is the one to re-read in game rather than on paper.
+2. **The cabbage family** — `foods/leafy_green` stopped being a cabbage SOURCE, which removed
+   `hearthandharvest:hops` from `c:cabbage`, `c:crops/cabbage` and `c:foods/cabbage`. That bug was
+   **live on the published 1.20.1 build**, so this is a shipped fix and the tags it touches are ones
+   players already have.
+
+**The harness mods are stale and must be refreshed first.** `tools/neo-server-1211/mods/` still
+holds the 0.10.0-era jars (FarmersDelight 1.3.2, OTBWG 2.6.2, H&H 1.3.4, pantrywork-0.9.0). Phase 5
+needs it rebuilt to match `tools/work/jars`, AnvilCraft included. Note the harness deliberately stays
+on NeoForge 21.1.241, which cannot boot Cultural Delights 0.18.1+ (needs 21.1.247) — see the note
+further down this file. The Forge harness is `tools/forge-server-1201` + `tools/boot-forge1201.ps1`
+and needs **JDK 21**, not the machine default.
+
+Booting the NeoForge harness by hand on Windows: use the **`win_args.txt`** argfile, not
+`unix_args.txt` — the unix one uses `:` as its classpath separator and dies with
+`InvalidPathException: Illegal char <:>`. Stop it with `powershell -File tools/rcon.ps1 -Command stop`
+(RCON is on 25575, password in `server.properties`), never by killing java broadly.
+
+### Then Phase 6, and three audit items found during this pass
+
+- **The store copy claims Create has never been booted "for want of a library". That is false** —
+  Create bundles flywheel, Ponder, Registrate and mixinextras via jarjar and its only other
+  dependency, `jei`, is optional. Same class of error as the 0.8.0 "Farmer's Delight has cheese"
+  finding, which sat live on both pages from 0.1.0. Audit the prose against the jars.
+- Name **"MrCrayfish's Furniture Mod: Refurbished"** properly — the jar's own `displayName`. The
+  string "MrCrayfish" appears zero times in the store copy, on a page with 784 comments.
+- Roster count moves **24 -> 25** (AnvilCraft): the summary, gallery 4's `FOOD_MOD_COUNT`, and the
+  mod list all need it.
+
+Plus the standing store rules: `PUBLISHING.md` copy ships in the same pass as the changelog, and
+every Modrinth change lands on CurseForge in the same pass.
+
+### Still open and NOT release work
+
+- The CurseForge banner is **still** the stale "NeoForge & Fabric" image, while the Forge file sits
+  at 673 downloads on that page. Manual upload.
+- Four CurseForge comments are owed replies — three asked for things that have already shipped.
+- A `Matcha Flavored` compat request is unresolved (needs a CurseForge lookup).
+- **Deliberate cleanup left undone:** `platformFloors.forge1201.items` still carries
+  `hearthandharvest:cheese_slice`, `goat_cheese_slice` and `raisin_cookie`, now redundant with
+  identical base costs. Removing them is correct but must be done against a byte-identical Forge
+  payload to prove it changes nothing, so it wants its own pass.
+
+### Tools built during 0.11.0 — use these, do not re-invent them
+
+- `tools/TagDiff.py` — diff one mod's item-tag graph between two builds. **Always pass `--dialect`**:
+  a unioned diff hid nine Vinery tags relocating plural -> singular and coming alive.
+- `tools/CheckJarSet.py` — duplicate mod ids and unsatisfied dependency floors. Run after touching
+  `tools/work/jars*`. Modern is 0 problems; forge1201 is 7 and that is the known §5.3 gap, not a
+  regression.
+- `tools/VerifyReach.py` — **the instrument that makes a shrinking payload safe.** Proves every item
+  a diff removed is still reached by its target tag through that tag's own definers' references, by
+  reading the jars in a second implementation rather than trusting the generator. Mutation-proven.
+  Its docstring records three traps in reading a git diff programmatically; read it before writing
+  any similar tool.
+- `-JarsDir` on **both** `GenerateBridges.ps1` and `AuditRoles.ps1` — generate from and audit against
+  a parked jar set without renaming directories. The control rig that proved the 0.10.0 payload
+  reproduces byte-identically lives on this. Auditing a payload against the *wrong* jar set reports
+  9 cost-floor failures that are pure artefact; that cost one run before it was spotted.
+- `tools/work/jars-0100` and `jars-1201-0100` — the reconstructed 0.10.0 sets. Keep them: they are
+  how any future "did we break it or did upstream move?" question gets answered in one run.
+
+### The rule this release kept proving
+
+**A fact measured from one leg's jar is a fact about that jar, not about the mod.** Three mods
+disagree across the legs about which tags they even define (Farm & Charm 1.1.30 vs 1.0.14, Create
+6.0.10 vs 6.0.8, AnvilCraft 1.5.5 vs 1.4.0), and `docs/TAXONOMY.md` has at least one claim that is
+true of the old jar and false of the new one. Name the jar.
+
+## Roster member: AnvilCraft — ON THE ROSTER since 0.11.0 (D2)
+
+> **This heading used to read "candidate ... NOT bridged", and the paragraph below still reads as
+> if nothing about AnvilCraft were in any payload. That is no longer true.** D2 put it on the
+> roster in both jar sets, bridged its three chocolates, its cream and its flour, and boot-tested
+> it on . See  under D2 for what landed and the
+> nine  entries the two jars needed. The measurement below is still useful history,
+> but note one claim in it is now wrong on the modern leg: AnvilCraft **1.5.5 has dropped plain
+> ** and moved to ; only the 1.20.1 jar (1.4.0) still dual-publishes.
 
 SapperSquad relayed player feedback: AnvilCraft "has a bunch of incompatible food items, like the
 chocolate bar and flour". Measured before believing it. **Nothing about AnvilCraft is in any payload
