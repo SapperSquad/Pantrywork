@@ -426,3 +426,60 @@ ERROR/FATAL lines naming `pantrywork` on every boot, and that count is 0 in all 
 - **4 empty-file + 5 loot-table parse errors** from `culturaldelights` 0.16.7, which ships
   zero-byte `data/minecraft/recipes/*.json` overrides to delete vanilla recipes. NeoForge 1.21
   has real recipe removal; 1.20.1 just fails to parse an empty file.
+
+## Version policy per leg — DECIDED 0.11.0 (D4): **latest per platform**
+
+Until 0.11.0 the two legs ran *different* versions of the same mods and nobody had chosen that — it
+was an artefact of when each set happened to be downloaded. It had already produced one real
+consequence: Hearth and Harvest's cheese bridged on 1.20.1 and not on 1.21, for no reason other than
+that the 1.21 jar was older.
+
+The policy is now **(a) latest per platform**, stated rather than accidental:
+
+> Each leg tracks the newest upstream build available for its Minecraft version. The legs therefore
+> differ legitimately, and that difference is data, not drift. Per-leg jar versions are recorded in
+> each `tools/work/*/SOURCES.md`; per-leg floor differences are scoped in
+> `platformFloors` in `tools/cost-floors.json`.
+
+The alternative — pin both legs to the same upstream version wherever a mod ships one for both — was
+rejected: it forces the modern leg off current builds for no gain, it is impossible for mods that
+build for only one line, and the cost-floor model already handles per-platform differences.
+
+### Why this is not a licence to ignore the gap
+
+"Latest per platform" means the legs will keep diverging, so the divergence has to be *measured every
+release* rather than assumed stable. 0.11.0 produced three clean examples of how far apart the legs
+can drift:
+
+- **Farm & Charm** is **1.1.30** on modern and **1.0.14** on 1.20.1. Those sit on opposite sides of
+  that mod's move onto the `c:foods/*` vocabulary: 1.1.30 defines `c:foods/bread`, `c:foods/raw_meat`
+  and the rest, while 1.0.14 defines the legacy `forge:bread` / `forge:vegetables` shapes and no
+  `foods/*` path at all. Four floors that are real on 1.21 are fictional on 1.20.1, and `forge:milk`,
+  which 1.1.30 drops, is still real there. Every one of those needed a `platformFloors` entry.
+- **Create** defines the canonical `c:foods/chocolate` on modern (6.0.10) and does **not** on 1.20.1
+  (6.0.8), so the chocolate bridge lands with three members on one leg and two on the other.
+- **AnvilCraft** differs more than any of them: `1.5.5` (1.21.1) defines `c:foods/cream`,
+  `c:foods/flour` and `c:foods/dough`, while `1.4.0` (1.20.1) defines none of those and instead
+  dual-publishes plain `c:flour` + `forge:flour`. `docs/TAXONOMY.md` recorded the dual-publish
+  behaviour in November from the 1.20.1 jar; it is **not** true of the modern jar, which has moved to
+  `c:foods/flour` and dropped plain `c:flour`.
+
+The rule that follows from all three: **a fact measured from one leg's jar is a fact about that jar,
+not about the mod.** Any statement in these docs about what a mod defines should name the jar it was
+read from, as the floors in `cost-floors.json` already do.
+
+### The carry-over rule, and that it cuts both ways
+
+`platformFloors` exists to scope a floor to one leg, under one invariant: *a platform overlay must
+only ever tighten a floor — never make a tag easier to pass on 1.20.1 than on 1.21.* 0.11.0 showed
+that honouring it requires reading the floor's **shape**, not just dropping or carrying by reflex:
+
+- A **constraint-shaped** floor (expensive relative to the tag's others) must be CARRIED when the mod
+  does not define the tag on that leg — dropping it would let items through that 1.21 holds back.
+  Example: `c:foods/bread` ← `culturaldelights` at 0.592, carried with an `unscanned` reason.
+- A **rescuer-shaped** floor (cheap enough that it rescues almost anything) must be DROPPED in the
+  same situation — keeping a rescuer the mod has not earned on that leg is itself what makes the tag
+  easier to pass. Example: `c:foods/bread` ← `farm_and_charm` at 0.065, nulled.
+
+Both appear on the same tag in 0.11.0, treated opposite ways, which is the clearest statement of the
+rule available.

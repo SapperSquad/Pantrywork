@@ -390,6 +390,34 @@ defines no cream tag at all, so this is a modern-leg gain.)
 *(not yet started. Jars staged at `tools/work/anvilcraft-1106/`, both lines. Moves the mod count
 24 → 25 in the summary, gallery 4's `FOOD_MOD_COUNT` and the mod list.)*
 
-## D4 — version policy per leg — decided: **(a) latest per platform**
+## D4 — version policy per leg — **DECIDED: (a) latest per platform**
 
-*(to be written into docs/FORGE-1201.md and both SOURCES.md; see PLAN §1.3.)*
+Each leg tracks the newest upstream build for its Minecraft version. The legs therefore differ
+legitimately, and that difference is data rather than drift. Written up in full in
+`docs/FORGE-1201.md` under "Version policy per leg", and stamped into both
+`tools/work/*/SOURCES.md`.
+
+The alternative — pin both legs to the same upstream version where a mod ships for both — was
+rejected: it forces the modern leg off current builds for no gain, it is impossible for mods that
+build for only one line, and `platformFloors` already handles per-platform differences.
+
+What made it worth stating rather than leaving implicit: the accidental version skew had already
+produced a real player-visible bug — H&H cheese bridging on 1.20.1 and not on 1.21, purely because
+the 1.21 jar was older. 0.11.0 closed that, and then found three more mods where the legs disagree
+about which tags the mod even **defines**:
+
+| mod | modern | 1.20.1 | they disagree about |
+|---|---|---|---|
+| Farm & Charm | 1.1.30 | 1.0.14 | the whole `c:foods/*` migration — 4 floors fictional on one leg, `forge:milk` real only on the other |
+| Create | 6.0.10 | 6.0.8 | whether it defines the canonical `c:foods/chocolate` |
+| AnvilCraft | 1.5.5 | 1.4.0 | `c:foods/cream`, `c:foods/flour`, `c:foods/dough` vs plain `c:flour` + `forge:flour` |
+
+The rule that follows, and the one worth carrying forward: **a fact measured from one leg's jar is a
+fact about that jar, not about the mod.** `docs/TAXONOMY.md` recorded AnvilCraft as a good citizen
+that "dual-publishes its flour into forge:flour and c:flour" — true of the 1.20.1 jar, false of the
+modern one, which has moved to `c:foods/flour` and dropped plain `c:flour`. Statements about what a
+mod defines should name the jar they were read from, as the floors in `cost-floors.json` already do.
+
+The policy also carries an obligation: "latest per platform" means the legs keep diverging, so the
+divergence has to be **re-measured every release** rather than assumed stable. That is what
+`tools/TagDiff.py` (with `--dialect`) and the GATE 1 pass exist for.
