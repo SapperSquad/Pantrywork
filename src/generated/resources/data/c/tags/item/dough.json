@@ -5,7 +5,6 @@
     { "id": "culturaldelights:corn_dough", "required": false },
     { "id": "farm_and_charm:dough", "required": false },
     { "id": "farmersdelight:wheat_dough", "required": false },
-    { "id": "pamhc2foodcore:doughitem", "required": false },
     { "id": "refurbished_furniture:dough", "required": false }
   ]
 }

@@ -232,6 +232,10 @@ Croptopia dropped that reference between 4.0.1 and 4.2.4 - nothing in the model 
 mod from adding one tomorrow and quietly diluting a canonical tag. Fixing it benefits both
 platforms, and because it changes floor semantics on a build that is already published, it is a
 deliberate decision rather than a porting detail: **do not slip it in with the port.**
+(0.11.0 took that decision deliberately, as D3. Check 8 itself needed no change - it was already
+platform-neutral code, and it still measures **0 stricter-referrer edges on 1.21** after the rule
+change and after the jar refresh. What was forge1201-only was the floor *carry-over data*, not the
+guard.)
 
 Dropping the GATEd entries was necessary but is not sufficient on a gate-less platform, for the
 same reason: severing the direct entry does not sever an upstream reference path.
@@ -271,9 +275,13 @@ when only Croptopia's chain delivered it, so skipping the injection silently mad
 conditional on Croptopia - caught by check 6. The rule that satisfies both: follow a reference
 only when **every** definer of the referenced tag also defines the parent. Rustic Delight's own
 `forge:vegetables/bell_pepper` qualifies; `forge:strawberries`, which Croptopia and Farm & Charm
-both write, does not. This applies on forge1201 only - switching it on for 1.21 rewrites 62
-files of a published payload and moves the verdicts, which is a decision about a shipped build,
-not a porting detail.
+both write, does not. ~~This applies on forge1201 only~~ - **CLOSED IN 0.11.0: the rule now runs
+on both platforms** (docs/DECISIONS-0.11.0.md, D3). The estimate recorded here was wrong in both
+numbers and is corrected there: switching it on for 1.21 rewrote **29** files, not 62, and moved
+the verdicts to **42 GATE / 83 EXCLUDE / 5 rescued PASS** - GATE did not move at all, where this
+note predicted 42 -> 33. 233 items stopped being injected by us and **every one of them is still
+reached** by its target tag through that tag's own definers' references, verified against the jars
+by a second implementation; 0 items were added and 0 bridges lost.
 
 ## Check 8: the stricter-referrer guard
 

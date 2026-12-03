@@ -47,7 +47,7 @@
 # live on NeoForge 1.21.1/26.1.2/26.2 and Fabric 1.21.1/1.21.11/26.2 on 2026-09-13.
 param([string[]]$ExtraJarDirs = @(), [switch]$SelfTest,
       [ValidateSet('modern', 'forge1201')][string]$Platform = 'modern',
-      [switch]$NoExtra26x)
+      [switch]$NoExtra26x, [string]$JarsDir = '')
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 . (Join-Path $PSScriptRoot 'CostFloor.ps1')
@@ -90,8 +90,15 @@ if ($Platform -eq 'modern' -and -not $NoExtra26x) {
 # what a food IS, not about which namespace a loader spells it in.
 $SharedNs = if ($Platform -eq 'forge1201') { 'forge' } else { 'c' }
 $TagSeg   = if ($Platform -eq 'forge1201') { 'items' } else { 'item' }
-$jarsDir = if ($Platform -eq 'forge1201') { Join-Path $root "tools\work\jars-1201" }
+# -JarsDir overrides the primary set so a measurement pass can regenerate from a PARKED
+# jar set without renaming directories under the generator. GATE 2 in docs/PLAN-0.11.0.md
+# requires attributing every line of the payload diff to one cause, which means generating
+# the same payload from the old jars and the new ones and diffing those two runs - not
+# diffing one run against a commit that also carries rule changes. Default is unchanged.
+$jarsDir = if ($JarsDir) { if ([System.IO.Path]::IsPathRooted($JarsDir)) { $JarsDir } else { Join-Path $root $JarsDir } }
+           elseif ($Platform -eq 'forge1201') { Join-Path $root "tools\work\jars-1201" }
            else { Join-Path $root "tools\work\jars" }
+if (-not (Test-Path $jarsDir)) { throw "jar set not found: $jarsDir" }
 $genRoot = if ($Platform -eq 'forge1201') { Join-Path $root "src\generated\forge1201" }
            else { Join-Path $root "src\generated\resources" }
 $reportFile = if ($Platform -eq 'forge1201') { Join-Path $root "tools\work\bridges-report-forge1201.txt" }
@@ -738,24 +745,30 @@ foreach ($cat in $categories) {
     # Pam's recipes. A duplicate entry costs nothing (tag loading de-duplicates).
     # Items already in the tag, which are never re-injected.
     #
-    # On 1.21 this is the LITERAL entry list, and it stays that way: resolving references here
-    # changes 62 files of the published payload and moves the verdicts (42 -> 33 GATE, 12 -> 3
-    # rescued PASS), dropping whole bridges. That is a deliberate decision about a shipped
-    # build, not a porting detail, so it is not made here.
+    # BOTH PLATFORMS resolve references here, under the "already present" rule: follow a
+    # reference only when EVERY definer of the referenced tag also defines the parent. A mod
+    # that files items behind its own sub-tag (Rustic Delight keeps its bell-pepper slices in
+    # forge:vegetables/bell_pepper and references that from forge:vegetables) leaves them out
+    # of the literal list, so without this we re-inject what the tag already holds. In game
+    # that adds nothing; on paper it makes Pantrywork the author of a path it did not create,
+    # and the dilution guard rightly reports it against us.
     #
-    # On forge1201 the set DOES resolve references, because 1.20.1 has no gates: a mod that
-    # files items behind its own sub-tag (Rustic Delight keeps its bell-pepper slices in
-    # forge:vegetables/bell_pepper and references that from forge:vegetables) leaves them out of
-    # the literal list, so we would re-inject what the tag already holds. In game that adds
-    # nothing; on paper it makes Pantrywork the author of a path it did not create, and with no
-    # gate available to qualify it the dilution guard rightly reports it against us.
+    # 1.21 ran on the LITERAL entry list until 0.11.0. The rule was written for the forge1201
+    # port and deliberately not switched on here, because it rewrites 62 files of a PUBLISHED
+    # payload and moves the verdicts - a decision about a shipped build, not a porting detail
+    # (docs/FORGE-1201.md: "do not slip it in with the port"). 0.11.0 is the regeneration
+    # release that closes it, as a changelog entry rather than a silent change. Leaving it open
+    # meant the two platforms judged the same item by different rules, which is a bug report
+    # nobody can reproduce.
+    #
+    # What moves is ATTRIBUTION, not reach: every item this now skips is one the target tag
+    # already reaches through its own definers' references, so no recipe loses an ingredient.
+    # The "every definer" half is what keeps that true - following a reference that only SOME
+    # definers write would make our skip depend on a third mod staying installed, which is how
+    # 0.6.0 broke Croptopia dough in Pam's recipes when Farm & Charm was uninstalled.
     $direct = New-Object System.Collections.Generic.HashSet[string]
-    if ($Platform -eq 'forge1201') {
-      $owners = if ($definers.ContainsKey("c:$t")) { @($definers["c:$t"]) } else { @() }
-      foreach ($x in (Resolve-TagOwned $t (New-Object System.Collections.Generic.HashSet[string]) $owners)) { [void]$direct.Add($x) }
-    } else {
-      foreach ($x in $tagEntries[$t]) { if (-not $x.StartsWith('#')) { [void]$direct.Add($x) } }
-    }
+    $owners = if ($definers.ContainsKey("c:$t")) { @($definers["c:$t"]) } else { @() }
+    foreach ($x in (Resolve-TagOwned $t (New-Object System.Collections.Generic.HashSet[string]) $owners)) { [void]$direct.Add($x) }
     $candidates = @($union | Where-Object { -not $direct.Contains($_) })
     if ($candidates.Count -eq 0) { [void]$report.AppendLine("  c:$t : nothing to inject"); continue }
     $split = Split-ByVerdict "c:$t" $candidates "c:$t"

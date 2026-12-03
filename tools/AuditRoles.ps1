@@ -36,7 +36,8 @@
 # mods and no platform convention tags. Any cross-mod/convention tag reference we
 # mark REQUIRED is undefined there, and a required reference to an undefined tag is a
 # hard datapack load failure - a world that will not load. Run both modes.
-param([switch]$Minimal, [ValidateSet('modern', 'forge1201')][string]$Platform = 'modern')
+param([switch]$Minimal, [ValidateSet('modern', 'forge1201')][string]$Platform = 'modern',
+      [string]$JarsDir = '')
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 . (Join-Path $PSScriptRoot 'CostFloor.ps1')
@@ -47,7 +48,11 @@ $root = Split-Path $PSScriptRoot -Parent
 # cost-floor data is shared rather than forked.
 $SharedNs = if ($Platform -eq 'forge1201') { 'forge' } else { 'c' }
 $TagSeg   = if ($Platform -eq 'forge1201') { 'items' } else { 'item' }
-$jarsDir = if ($Platform -eq 'forge1201') { Join-Path $root "tools\work\jars-1201" }
+# -JarsDir mirrors GenerateBridges.ps1, so a payload generated from a PARKED jar set is
+# audited against THAT set's tag graph and floors. Auditing it against the live set
+# instead reports cost-floor failures that are an artefact of the mismatch.
+$jarsDir = if ($JarsDir) { if ([System.IO.Path]::IsPathRooted($JarsDir)) { $JarsDir } else { Join-Path $root $JarsDir } }
+           elseif ($Platform -eq 'forge1201') { Join-Path $root "tools\work\jars-1201" }
            else { Join-Path $root "tools\work\jars" }
 $genRoot = if ($Platform -eq 'forge1201') { Join-Path $root "src\generated\forge1201" }
            else { Join-Path $root "src\generated\resources" }
