@@ -385,10 +385,122 @@ cheese shape again, and it only exists once AnvilCraft is on the roster, so crea
 rather than padded into D1. (Note the two AnvilCraft jars differ: `anvilcraft-forge-1.20.1-1.4.0`
 defines no cream tag at all, so this is a modern-leg gain.)
 
-## D2 — AnvilCraft onto the roster — IN
+## D2 — AnvilCraft onto the roster — **IN, generated and gated**
 
-*(not yet started. Jars staged at `tools/work/anvilcraft-1106/`, both lines. Moves the mod count
-24 → 25 in the summary, gallery 4's `FOOD_MOD_COUNT` and the mod list.)*
+Roster 24 -> **25**. Staged from `tools/work/anvilcraft-1106/` into both jar sets:
+`anvilcraft-neoforge-1.21.1-1.5.5.jar` (modern, 40 jars now) and
+`anvilcraft-forge-1.20.1-1.4.0.jar` (forge1201, 24 jars now).
+
+### It was boot-tested before anything else, because its metadata looked wrong
+
+`anvilcraft-neoforge-1.21.1-1.5.5` declares `versionRange="[1.21,1.21.1)"` for minecraft — a Maven
+range that **excludes 1.21.1**, with an upstream comment showing they meant "up to the next major".
+No other mod in the 39-jar modern roster uses a range that excludes 1.21.1. If it could not load,
+adding it would mean generating bridges for a mod no player on that version can run.
+
+So it was booted on `tools/neo-server-1211` (MC 1.21.1 / NeoForge 21.1.241) rather than argued about.
+**It loads cleanly**: mod file found, `anvillib` and Registrate resolved from its own jarjar, config
+registered, `Done (0.864s)!`, and **0 ERROR lines** in the whole log. The range does not block it.
+The concern was unfounded, and it is now settled by observation. The harness was returned to its
+previous state afterwards.
+
+It is also **self-contained on both legs** — jarjar carries anvillib + Registrate on modern, and
+anvillib + Registrate + mixinextras + cloth-config on 1.20.1 — so `CheckJarSet.py` reports **0
+problems** on the modern set and the Forge set stays at its pre-existing 7 (the known §5.3
+never-present libraries). Unlike those four, AnvilCraft is boot-testable on both lines.
+
+### What it bought, and the reader counts that justified each piece
+
+| bridge | modern | forge1201 | readers of the target |
+|---|---|---|---|
+| 3 chocolates -> `c:chocolates` | yes | yes | **34** |
+| 3 chocolates -> `c:chocolatebar` | yes | yes | **27** |
+| `anvilcraft:cream` -> `c:cream` | yes | n/a (1.4.0 has no cream tag) | **36** |
+| `anvilcraft:flour` -> `c:flours` | yes | yes | 3 |
+| `anvilcraft:flour` -> `c:flour` (GATED) | yes | by its own hand | **292** |
+
+`c:flour` at 292 readers is the largest tag in the project, and AnvilCraft reaching it is the half of
+the original player report that was actually right. The two legs get there differently, which is D4
+in miniature: on 1.20.1 the mod **dual-publishes** into `forge:flour` itself, so it needs no help; on
+modern it has moved to `c:foods/flour` and **dropped plain `c:flour`**, so `foods/flour` had to be
+added as a category source or its flour reached nothing.
+
+### Cream finally pays, and only because of the direction of the cost
+
+D1 measured cream out of the release: `c:cream` was a one-mod tag and the only other cream on the
+shelf, `croptopia:whipping_cream` at 0.015625, is 8x below Pam's 0.125 floor with no tag of its own
+to rescue it. AnvilCraft changes that because its cream is **dearer**, not cheaper:
+`anvilcraft:stamping` of one `minecraft:milk_bucket` -> 4 cream with the bucket returned, so **1/4
+milk_bucket**. Dearer than Pam's 1/8, so it passes into `c:cream` — the 36-reader tag.
+
+The traffic is one-way on cost, and the report says so plainly: `c:foods/cream` EXCLUDES both Pam's
+`creamitem` (2x too cheap for AnvilCraft's floor) and its silken tofu, and writes nothing.
+
+### The three chocolates, and the one reversible judgment
+
+`anvilcraft:chocolate` 1.15, `:chocolate_black` 1.40, `:chocolate_white` 0.90 cocoa_bean, each
+derived from its shaped pattern (`ABA/CDC/ABA` and `AAA/BCB/AAA`, count 4) through the cocoa chain:
+stamping one cocoa bean yields butter **and** powder, so the bean splits at 1/2 each; liquor is
+2 powder + 1 butter -> 2, so 3/4.
+
+They are named as `extra` because AnvilCraft files them in its `c:foods` **catch-all** and in no
+chocolate tag at all, on either line. That is not an author declining to tag them — the test applied
+to Pam's flavoured bars in D1 — it is a mod that does not participate in the vocabulary, which is
+precisely the case Pantrywork exists for.
+
+**`chocolate_white` carries no cocoa_liquor**, so it is white chocolate in the real sense: cocoa
+butter and no cocoa solids. It is included because AnvilCraft treats all three as one family, and it
+is flagged here as **the single most reversible judgment in D2** — drop one id from the `extra` list
+to exclude it.
+
+### Hazards respected
+
+Both of `docs/TAXONOMY.md`'s recorded hazards hold, and each is now costed with the reason attached
+so a later pass cannot lose it:
+
+- **`anvilcraft:cocoa_butter` is not dairy butter.** A plant fat, carrying no tag of its own on
+  either line. It is costed (1/2 cocoa_bean) but reaches no butter tag: the butter category's sources
+  are `butters`/`butter`/`foods/butter` and it is in none of them. Wrong on identity, not on price.
+- **`anvilcraft:oil_bucket` is machine oil.** Filed in `c:buckets/oil` beside the mod's cements. No
+  category sources that tag, and the wok oil tag still enumerates named cooking oils by hand.
+- Also kept apart: `anvilcraft:cocoa_powder` belongs to Pam's `c:cocoapowder` family — a different
+  step at a different cost — and `anvilcraft:creamy_bread_roll` / `:beef_mushroom_stew` are dishes.
+
+### The legs diverged again, and the fix is not uniform
+
+AnvilCraft 1.4.0's complete tag set was dumped rather than sampled: its food tags are the legacy
+`forge:dough`, `forge:dough/wheat`, `forge:flour`, `forge:flour/wheat`, `forge:vegetables` (vanilla
+potato and carrot), `forge:berries` and the `forge:foods` catch-all — and **no `foods/*` path at
+all**. So nine `platformFloors.forge1201` entries were needed, in both directions:
+
+| tag | treatment | why |
+|---|---|---|
+| `c:dough`, `c:flour`, `c:vegetables` | floor ADDED | real on this leg only — 1.4.0 dual-publishes the legacy spellings |
+| `c:foods/cream`, `c:foods/flour` | CARRIED (`unscanned`) | AnvilCraft is the tag's **only** floor; dropping leaves it unfloored, which is the "rescues everything for free" hazard |
+| `c:foods/raw_beef`, `_chicken`, `_mutton` | CARRIED (`unscanned`) | constraint-shaped: whole vanilla meat at 1 is the strictest floor there |
+| `c:foods/dough` | `null` | arithmetic no-op — 2/3 is **tied with create's identical 2/3**, so it adds neither constraint nor rescue |
+
+### One guard fired, correctly
+
+`AuditRoles.ps1` reported `pamhc2foodcore:doughitem` reaching `c:foods/dough` "without a create
+gate". AnvilCraft had joined that rescuer set, widening the gate key `create` ->
+`anvilcraft_or_create`, and the guard row still named create alone. Re-derived rather than waved
+through, the way the guard's own 0.8.0 Phase C re-cut was: `anvilcraft:dough` is bulging of
+`#c:foods/flour`, whose cheapest member through its own mod is its own flour at 2/3 (item_crush, 1
+guaranteed + binomial n=1 p=0.5, expected 1.5 — the same expected-yield treatment
+`create:wheat_flour` already carries). So the dough is **exactly** create's 2/3, it rescues the item
+at the same number, and the widened gate is honest. Row widened to `@('create','anvilcraft')`.
+
+### State
+
+| | modern | forge1201 |
+|---|---|---|
+| tag files | **109** | **68** |
+| verdicts | 44 GATE / 86 EXCLUDE / 4 rescued PASS | 21 / 64 / 25 |
+| generator | exit 0 | exit 0 |
+| audit | exit 0, all eight checks zero | exit 0, all eight checks zero |
+
+**Still paper only.** Nothing in D1 or D2 has been exercised in game beyond the one load test above.
 
 ## D4 — version policy per leg — **DECIDED: (a) latest per platform**
 

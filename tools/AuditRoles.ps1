@@ -651,7 +651,15 @@ $dilutionGuard = @(
   @{ tag = 'butter';        never = @('croptopia:butter') },
   @{ tag = 'doughs';        gated = @('farm_and_charm'); ids = @('create:dough', 'farmersdelight:wheat_dough', 'pamhc2foodcore:doughitem') },
   @{ tag = 'foods/dough';   never = @('farm_and_charm:dough') },
-  @{ tag = 'foods/dough';   gated = @('create'); ids = @('pamhc2foodcore:doughitem') },
+  # 0.11.0 (D2): anvilcraft joined this rescuer set, so the gate key widened create ->
+  # anvilcraft_or_create. Re-derived from its own recipe rather than assumed, the way the 0.8.0
+  # Phase C re-cut above was: anvilcraft:dough is anvilcraft:bulging of #c:foods/flour -> 1, and
+  # the cheapest member of that tag through its own mod is its own flour (item_crush of 1 wheat
+  # -> 1 guaranteed + binomial n=1 p=0.5, expected 1.5, so 2/3). The dough therefore costs 2/3,
+  # EXACTLY create:dough, so it rescues this item at the same number and the widened gate is
+  # honest. Its 1.20.1 jar defines the legacy forge:dough instead, where the floor is nulled as
+  # an arithmetic no-op for the same reason - create already supplies the identical 2/3 there.
+  @{ tag = 'foods/dough';   gated = @('create','anvilcraft'); ids = @('pamhc2foodcore:doughitem') },
   @{ tag = 'flour';         gated = @('bountifulfares', 'farm_and_charm', 'kaleidoscope_cookery', 'pamhc2foodcore'); ids = @('create:wheat_flour') },
   @{ tag = 'foods/pasta';   never = @('farm_and_charm:raw_pasta', 'pamhc2foodcore:pastaitem') },
   @{ tag = 'foods/bread';   never = @('farm_and_charm:farmers_bread') },

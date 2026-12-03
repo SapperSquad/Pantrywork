@@ -1,5 +1,6 @@
 {
   "values": [
+    { "id": "anvilcraft:dough", "required": false },
     { "id": "create:dough", "required": false },
     { "id": "croptopia:dough", "required": false },
     { "id": "culturaldelights:corn_dough", "required": false },

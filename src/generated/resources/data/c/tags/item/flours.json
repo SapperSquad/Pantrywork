@@ -1,5 +1,6 @@
 {
   "values": [
+    { "id": "anvilcraft:flour", "required": false },
     { "id": "bountifulfares:flour", "required": false },
     { "id": "croptopia:flour", "required": false },
     { "id": "pamhc2foodcore:flouritem", "required": false },

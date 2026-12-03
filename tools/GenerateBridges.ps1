@@ -456,10 +456,28 @@ $categories = @(
   # (chocolate cake, pie, muffin, pudding, milk, ice cream, Pam Extended's flavoured bars) are
   # foods CONTAINING chocolate, not chocolate. Pam's own c:chocolatebar holds only the plain bar,
   # so following upstream is also the test: never add an item that mod's own author declined to tag.
-  @{ name='chocolate';      tags=@('chocolates','chocolatebar','foods/chocolate');     emit=@('chocolates','chocolatebar') },
+  # AnvilCraft's three bars are named as 'extra' because that mod files them in its c:foods
+  # CATCH-ALL and in no chocolate tag at all, on either of its lines - so no source reaches them.
+  # That is not an author declining to tag them (the test applied to Pam's flavoured bars): it is a
+  # mod that does not participate in the vocabulary, which is the case Pantrywork exists for.
+  # chocolate_white carries no cocoa_liquor, so it is white chocolate in the real sense; it is
+  # included because AnvilCraft treats all three as one family, and it is the single most
+  # reversible judgment in D2 - drop this one id to exclude it.
+  @{ name='chocolate';      tags=@('chocolates','chocolatebar','foods/chocolate');     extra=@('anvilcraft:chocolate','anvilcraft:chocolate_black','anvilcraft:chocolate_white'); emit=@('chocolates','chocolatebar') },
   @{ name='dough';          tags=@('doughs','dough','foods/dough');                   extra=@('refurbished_furniture:dough');       emit=@('doughs','dough') },
   @{ name='butter';         tags=@('butters','butter','foods/butter');                emit=@('butters','butter') },
   @{ name='milk';           tags=@('milks','milk','drinks/milk');                     emit=@('milks','milk') },
+  # CREAM (0.11.0, D2). Not viable before AnvilCraft joined the roster: c:cream was a ONE-MOD tag
+  # (Pam's, via its own c:cream -> #c:cream/cream) and the only other cream on the shelf,
+  # croptopia:whipping_cream, is 0.015625 against Pam's 0.125 - 8x below the floor on a 1.5x
+  # tolerance, with Croptopia filing it in no tag at all so nothing can rescue it. A bridge then
+  # wrote an empty file. anvilcraft-neoforge-1.21.1-1.5.5 defines c:foods/cream with its own cream
+  # at 1/4, which is DEARER than Pam's, so it passes into c:cream and the bridge finally pays:
+  # c:cream has 36 readers (Pam's Extended 35, Core 1), the most of any tag in this family.
+  # Both are emit targets because both are read - c:foods/cream has 3, all AnvilCraft's own - but
+  # the traffic is one-way on cost: Pam's 1/8 cream is 2x too cheap for AnvilCraft's floor.
+  # The 1.20.1 AnvilCraft jar (1.4.0) defines no cream tag, so this is a modern-leg gain.
+  @{ name='cream';          tags=@('cream','foods/cream');                            emit=@('cream','foods/cream') },
   # hybrid_delights:salt is in NO tag at all (that jar ships only c:tools/knife), so it is named here;
   # the jar itself is staged in tools/work/jars because Test-IsUnvetted applies to 'extra' ids too.
   #
@@ -551,7 +569,13 @@ $categories = @(
   # in c:flours and Refurbished's in no tag at all. Farm & Charm's c:flour ->
   # #c:flours ref was the only link, so without F&C Create's never reached a Pam's or
   # Croptopia recipe. Both names are emitted.
-  @{ name='flour';          tags=@('flour','flours','flour/flour');                   extra=@('refurbished_furniture:wheat_flour'); emit=@('flours','flour') },
+  # foods/flour added 0.11.0 (D2). AnvilCraft is the only mod that defines it, and on the modern
+  # leg it is where that mod puts its flour: anvilcraft-neoforge-1.21.1-1.5.5 files
+  # anvilcraft:flour into c:foods/flour and c:flour/wheat and has DROPPED plain c:flour, which the
+  # 1.20.1 jar (1.4.0) still dual-publishes. Without this source its flour reaches nothing, which
+  # is exactly the half of the player report that was right - and c:flour has 292 readers, more
+  # than any other tag in the project, so this is the single largest bridge in D2.
+  @{ name='flour';          tags=@('flour','flours','flour/flour','foods/flour');      extra=@('refurbished_furniture:wheat_flour'); emit=@('flours','flour','foods/flour') },
   @{ name='rice_grain';     tags=@('rice','crops/rice');                              emit=@('rice') },
   @{ name='vegetables';     tags=@('vegetables','foods/vegetable');                   emit=@('vegetables') },
   @{ name='fruits';         tags=@('fruits','foods/fruit');                           emit=@('fruits') },

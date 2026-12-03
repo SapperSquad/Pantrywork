@@ -1,5 +1,8 @@
 {
   "values": [
+    { "id": "anvilcraft:chocolate", "required": false },
+    { "id": "anvilcraft:chocolate_black", "required": false },
+    { "id": "anvilcraft:chocolate_white", "required": false },
     { "id": "hearthandharvest:chocolate_bar", "required": false }
   ]
 }

@@ -1,5 +1,6 @@
 {
   "values": [
+    { "id": "anvilcraft:dough", "required": false },
     { "id": "create:dough", "required": false },
     { "id": "culturaldelights:corn_dough", "required": false },
     { "id": "farmersdelight:wheat_dough", "required": false },
