@@ -440,6 +440,23 @@ if ($SelfTest) {
 #     all, so no rule is needed to keep them out.
 $categories = @(
   @{ name='cheese';         tags=@('cheeses','cheese','foods/cheese');                extra=@('refurbished_furniture:cheese');      emit=@('cheeses','cheese') },
+  # CHOCOLATE (0.11.0, D1). The cheese problem untouched until now: four mods ship a plain
+  # chocolate bar under three tag spellings with ZERO references between them, and the two
+  # spellings players actually use have 61 readers between them - c:chocolates 34 (all
+  # Croptopia) and c:chocolatebar 27 (Pam Extended 22, Core 5). The canonical c:foods/chocolate
+  # has 0 readers and is judged moot, so it is a SOURCE only, exactly like foods/cheese: both
+  # hearthandharvest and create define it, and their bars flow out of it into the spellings that
+  # are consumed. Cost-ordered, the four bars are croptopia 0.3125, Pam 1, create 1.35, H&H 2.45,
+  # so the dearer bars reach the cheaper tags and Croptopia's 3.2x-cheaper bar does NOT reach
+  # c:chocolatebar - the cost floor working as designed, not an oversight.
+  #
+  # DELIBERATELY NOT IN THIS CATEGORY: Pam's cocoa family (c:cocoapowder, c:crops/cocoabeans) is
+  # a different step at a different cost, powder is not a bar; create:chocolate_bucket is LIQUID
+  # chocolate (c:buckets/chocolate, also moot); and the ~43 derived dishes across the roster
+  # (chocolate cake, pie, muffin, pudding, milk, ice cream, Pam Extended's flavoured bars) are
+  # foods CONTAINING chocolate, not chocolate. Pam's own c:chocolatebar holds only the plain bar,
+  # so following upstream is also the test: never add an item that mod's own author declined to tag.
+  @{ name='chocolate';      tags=@('chocolates','chocolatebar','foods/chocolate');     emit=@('chocolates','chocolatebar') },
   @{ name='dough';          tags=@('doughs','dough','foods/dough');                   extra=@('refurbished_furniture:dough');       emit=@('doughs','dough') },
   @{ name='butter';         tags=@('butters','butter','foods/butter');                emit=@('butters','butter') },
   @{ name='milk';           tags=@('milks','milk','drinks/milk');                     emit=@('milks','milk') },

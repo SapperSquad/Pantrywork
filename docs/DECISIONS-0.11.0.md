@@ -298,11 +298,92 @@ payload to prove it changes nothing. Left for its own pass.
 
 ---
 
-## D1 — chocolate and cream families — IN
+## D1 — chocolate and cream families — **IN (chocolate shipped; cream moves to D2, measured)**
 
-*(not yet started; see PLAN §Phase 4 D1 and docs/TAXONOMY.md. Two hazards already recorded and
-must be honoured: `anvilcraft:cocoa_butter` is a plant fat and must not reach `c:foods/butter`;
-`anvilcraft:oil` is machine oil and must never reach the wok tag.)*
+### Chocolate: shipped, and it is the cheese problem exactly
+
+Four mods ship a plain chocolate bar under three tag spellings with zero references between them.
+Re-measured on the refreshed roster, because `docs/TAXONOMY.md` recorded this on the 1.20.1 jars in
+November and one thing had changed: **Create now also defines the canonical `c:foods/chocolate`**
+(with `create:bar_of_chocolate`), so that name has two independent adopters on modern, not one.
+
+Costs derived from the jars, in a new `cocoa_bean` unit:
+
+| bar | cost | its mod's tag |
+|---|---|---|
+| `croptopia:chocolate` | **0.3125** | `c:chocolates` |
+| `pamhc2foodcore:chocolatebaritem` | **1** | `c:chocolatebar` |
+| `create:bar_of_chocolate` | **1.35** | `c:foods/chocolate` |
+| `hearthandharvest:chocolate_bar` | **2.45** | `c:foods/chocolate` |
+
+Create's needed two steps chased: heated mixing of sugar + cocoa bean + 250 mB milk gives the
+*fluid*, and compacting 250 mB gives the bar. Its other recipe (bar -> fluid) is the reverse of that
+and prices nothing — a circular pair that has to be spotted rather than followed.
+
+**The reader count is what justified doing this at all.** A tag nothing consumes is a no-op for
+players, so the readers were counted before any data was written:
+
+| tag | recipes that CONSUME it |
+|---|---|
+| `c:chocolates` | **34** (all Croptopia) |
+| `c:chocolatebar` | **27** (Pam's Extended 22, Core 5) |
+| `c:foods/chocolate` | **0** |
+| `c:chocolatebar/chocolatebar` | 0 |
+| `c:buckets/chocolate` | 0 |
+
+So `c:foods/chocolate` is judged **moot** and used as a SOURCE only — the same treatment
+`c:foods/cheese` already gets, and the two definers' bars flow out of it into the two spellings that
+are actually read. 61 recipes across two mods gain sight of each other's chocolate.
+
+Result, which matched the hand-prediction made before generating:
+
+```
+c:chocolates   += create:bar_of_chocolate, hearthandharvest:chocolate_bar, pamhc2foodcore:chocolatebaritem
+c:chocolatebar += create:bar_of_chocolate, hearthandharvest:chocolate_bar
+c:chocolatebar : EXCLUDED below the cost floor: croptopia:chocolate   (cost 5/16, floor 1, x3.20 FAIL)
+```
+
+The dearer bars reach the cheaper tags and Croptopia's does not reach Pam's. That is the cost floor
+working as designed, not an oversight: Croptopia makes four bars from one cocoa bean where Pam's
+makes one. On the Forge leg the same bridge lands with Create absent from the union, because
+`create-1.20.1-6.0.8` does not define `forge:foods/chocolate` — the legs measuring differently is
+D4 again, not a fault.
+
+**The diff is four new files and nothing else** — no existing file modified, no entry removed. A
+purely additive change to a published payload is the safest shape there is.
+
+Deliberately excluded, each for a stated reason: Pam's cocoa family (`c:cocoapowder`,
+`c:crops/cocoabeans`) is a different step at a different cost — powder is not a bar;
+`create:chocolate_bucket` is liquid chocolate, judged moot so it can never join the bar family; and
+the ~43 derived dishes on the roster (cake, pie, muffin, pudding, milk, ice cream, Pam's Extended
+flavoured bars) are foods *containing* chocolate. Pam's own `c:chocolatebar` holds only the plain
+bar, which is also the test: never add an item that mod's own author declined to tag.
+
+### Cream: measured unbridgeable on this roster, and it moves to D2
+
+Cream has the **most readers of the three families — 36 recipes** (Pam's Extended 35, Core 1) — so
+it looked like the better prize. It is not bridgeable here, for an arithmetic reason rather than a
+taxonomic one.
+
+Only two mods on the roster ship cream at all, once the dishes are set aside (creamed corn, cream of
+mushroom, creamy onion soup, sour-cream chips, banana cream pie — all foods containing cream):
+
+- `pamhc2foodcore:creamitem` — mixing bowl + `#c:milk`, so Pam's own cheapest milk, **0.125**
+  milk_bucket. It is the single definer of `c:cream`.
+- `croptopia:whipping_cream` — `#c:milks` + sugar + `#c:vanilla` -> **4**, on Croptopia's own 1/16
+  milk bottle, so **0.015625** milk_bucket. Non-milk sides contribute nothing in this unit, the same
+  treatment `croptopia:butter` already gets.
+
+That is **8x below** Pam's floor against a 1.5x tolerance, and Croptopia files its whipping cream in
+**no tag at all**, so nothing can rescue it: no self-rescue (its mod defines no cream tag), no
+dependency rescue, no platform floor. Verdict EXCLUDE, and the family stays a one-mod tag. Writing a
+`c:cream` bridge on this roster would produce an empty file.
+
+**What changes it is D2.** `anvilcraft-neoforge-1.21.1-1.5.5` defines **`c:foods/cream`** with
+`anvilcraft:cream` — a second definer, a second spelling, and zero references to Pam's. That is the
+cheese shape again, and it only exists once AnvilCraft is on the roster, so cream is handled there
+rather than padded into D1. (Note the two AnvilCraft jars differ: `anvilcraft-forge-1.20.1-1.4.0`
+defines no cream tag at all, so this is a modern-leg gain.)
 
 ## D2 — AnvilCraft onto the roster — IN
 

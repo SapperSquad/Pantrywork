@@ -48,6 +48,7 @@
     "fruit": "one whole fruit or one gathered melon slice (juices, jellies)",
     "egg": "one egg",
     "produce": "one gathered unit of vegetable, fruit, grain or nut"
+    ,"cocoa_bean": "one cocoa bean (chocolate; NOT cocoa powder or liquor, which are a different step)"
   },
   "dependencies": {
     "cookscollection": ["farmersdelight"],
@@ -798,6 +799,10 @@
 
     "pamhc2foodcore:cheeseitem": { "unit": "milk_bucket", "cost": "1/8", "why": "pot + c:milk (cheapest Pam's milk: 1/8 fresh milk) + salt" },
     "croptopia:cheese": { "unit": "milk_bucket", "cost": "1/16", "why": "pot + c:milks (its 1/16 bottle) + salt" },
+    "croptopia:chocolate": { "unit": "cocoa_bean", "cost": 0.3125, "why": "shapeless 1 minecraft:cocoa_beans + #c:butters + croptopia:cooking_pot -> 4. The pot is a tool and is not consumed; the butter is a whole side (0.25). (1 + 0.25) over 4" },
+    "pamhc2foodcore:chocolatebaritem": { "unit": "cocoa_bean", "cost": 1, "why": "shapeless #c:tool_saucepan (a tool, not consumed) + #c:crops/cocoabeans (minecraft:cocoa_beans) -> 1. One bean to the bar" },
+    "create:bar_of_chocolate": { "unit": "cocoa_bean", "cost": 1.35, "why": "two steps: heated create:mixing of 1 minecraft:sugar + 1 minecraft:cocoa_beans + 250 mB #c:milk -> 250 mB create:chocolate, then create:compacting of 250 mB -> 1 bar. 1 bean + sugar as a trace side (0.10) + 250 mB milk as a whole side (0.25). Its own melting recipe (bar -> fluid) is the reverse of the compacting one and prices nothing" },
+    "hearthandharvest:chocolate_bar": { "unit": "cocoa_bean", "cost": 2.45, "why": "farmersdelight:cooking of 2 minecraft:sugar + 2 minecraft:cocoa_beans + 1 farmersdelight:milk_bottle -> 1. 2 beans + 2 trace sides (0.10 each) + the milk bottle as a whole side (0.25)" },
     "meadow:cheese_slice": { "unit": "milk_bucket", "cost": "1/4", "why": "cheese wheel (a bucket of milk + rennet) cuts into 4 slices" },
     "meadow:sheep_cheese_slice": { "unit": "milk_bucket", "cost": "1/4", "why": "wheel from a bucket of sheep milk -> 4 slices" },
     "meadow:goat_cheese_slice": { "unit": "milk_bucket", "cost": "1/4", "why": "wheel from a bucket of goat milk -> 4 slices" },
@@ -1003,6 +1008,8 @@
 
     "c:cheese":  { "unit": "milk_bucket", "floors": { "pamhc2foodextended": { "none": "the only member it lists here is its silken tofu, a plant analogue containing no milk. The stated dairy/meat convention is that a plant analogue costs 0 and is NEVER used as a floor, and a 0 floor would rescue every item for free, so this mod declares no floor for this tag (same shape as the Farmer's Delight entry on c:foods/milk). Its own item sitting there is upstream's call; Pantrywork routes nothing in on this mod's authority" }, "meadow": "meadow:cheese_slice", "pamhc2foodcore": "pamhc2foodcore:cheeseitem" } },
     "c:cheeses": { "unit": "milk_bucket", "floors": { "croptopia": "croptopia:cheese", "meadow": "meadow:cheese_slice" } },
+    "c:chocolates": { "unit": "cocoa_bean", "floors": { "croptopia": "croptopia:chocolate" } },
+    "c:chocolatebar": { "unit": "cocoa_bean", "floors": { "pamhc2foodcore": "pamhc2foodcore:chocolatebaritem", "pamhc2foodextended": { "none": "it re-declares this tag as exactly #c:chocolatebar/chocolatebar and lists no chocolate of its own, so it states no floor of its own: the item's owner (pamhc2foodcore) declares the identical floor and is still listed here. The same pass-through judgment as its c:flour, c:cheese and c:milk entries - naming it again only makes Food Extended a redundant rescuer that cannot open a gate Food Core does not already open" } } },
     "c:butter":  { "unit": "milk_bucket", "floors": { "pamhc2foodextended": { "none": "the only member it lists here is its silken tofu, a plant analogue containing no milk. The stated dairy/meat convention is that a plant analogue costs 0 and is NEVER used as a floor, and a 0 floor would rescue every item for free, so this mod declares no floor for this tag (same shape as the Farmer's Delight entry on c:foods/milk). Its own item sitting there is upstream's call; Pantrywork routes nothing in on this mod's authority" }, "culturaldelights": "culturaldelights:butter", "farm_and_charm": "farm_and_charm:butter", "hearthandharvest": "hearthandharvest:butter", "pamhc2foodcore": "pamhc2foodcore:butteritem" } },
     "c:butters": { "unit": "milk_bucket", "floors": { "croptopia": "croptopia:butter" } },
 
@@ -1127,6 +1134,8 @@
     "c:foods": { "moot": "no recipe in the scanned jars consumes it" },
     "c:foods/butter": { "moot": "no recipe in the scanned jars consumes it" },
     "c:foods/cheese": { "moot": "no recipe in the scanned jars consumes it" },
+    "c:foods/chocolate": { "moot": "no recipe in the scanned jars consumes it - measured 2026-12-03 across the refreshed roster: 0 readers, against 34 for c:chocolates (all Croptopia) and 27 for c:chocolatebar (Pam's Extended 22, Core 5). hearthandharvest and create both DEFINE it (chocolate_bar and bar_of_chocolate), so it is read as a source and the bars flow out of it into the two spellings that are actually consumed - exactly the shape of c:foods/cheese" },
+    "c:buckets/chocolate": { "moot": "no recipe in the scanned jars consumes it. create:chocolate_bucket is LIQUID chocolate in a bucket, not a bar, and must never be joined to the bar family: a different form at a different cost" },
     "c:foods/cooked_fish": { "moot": "no recipe in the scanned jars consumes it (origins:meat is read by code)" },
     "c:foods/cooked_rice": { "moot": "no recipe in the scanned jars consumes it" },
     "c:foods/cookie": { "moot": "no recipe in the scanned jars consumes it" },

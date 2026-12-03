@@ -1,0 +1,6 @@
+{
+  "values": [
+    { "id": "hearthandharvest:chocolate_bar", "required": false },
+    { "id": "pamhc2foodcore:chocolatebaritem", "required": false }
+  ]
+}
