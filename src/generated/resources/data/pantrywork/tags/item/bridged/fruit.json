@@ -40,6 +40,7 @@
     { "id": "croptopia:strawberry", "required": false },
     { "id": "croptopia:walnut", "required": false },
     { "id": "culturaldelights:avocado", "required": false },
+    { "id": "culturaldelights:lemon", "required": false },
     { "id": "farm_and_charm:strawberry", "required": false },
     { "id": "hearthandharvest:blueberries", "required": false },
     { "id": "hearthandharvest:cherry", "required": false },
@@ -105,6 +106,14 @@
     { "id": "pamhc2trees:soursopitem", "required": false },
     { "id": "pamhc2trees:starfruititem", "required": false },
     { "id": "pamhc2trees:tamarinditem", "required": false },
-    { "id": "pamhc2trees:walnutitem", "required": false }
+    { "id": "pamhc2trees:walnutitem", "required": false },
+    { "id": "vinery:jungle_grapes_red", "required": false },
+    { "id": "vinery:jungle_grapes_white", "required": false },
+    { "id": "vinery:red_grape", "required": false },
+    { "id": "vinery:savanna_grapes_red", "required": false },
+    { "id": "vinery:savanna_grapes_white", "required": false },
+    { "id": "vinery:taiga_grapes_red", "required": false },
+    { "id": "vinery:taiga_grapes_white", "required": false },
+    { "id": "vinery:white_grape", "required": false }
   ]
 }

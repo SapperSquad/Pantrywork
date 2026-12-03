@@ -143,6 +143,161 @@ and in-game tag membership is the ground truth for a change that claims not to a
 
 ---
 
+## The refresh + Phase 3 judgment — GATE 2 PASSED
+
+Generated from the refreshed jars, so this diff is upstream movement plus the floors and costs that
+movement forced. The generator fail-closes, so Phase 3 could not be deferred: it refused to run at
+all until every new definer had a floor and every new candidate a cost. Its 18 refusals *were* the
+Phase 3 worklist, and **nothing in it was unpredicted** — every item matched a REFRESH-0.11.0.md
+finding.
+
+### Costs derived, not assumed
+
+Three of the five uncosted items already had vetted costs in `platformFloors.forge1201.items`, but
+the schema warns a recipe can differ between mod versions, so each was re-derived from the 1.21
+jars. All three chains turned out identical to the 1.20.1 ones, so the promotion to base is
+measured rather than copied:
+
+| item | cost | basis |
+|---|---|---|
+| `hearthandharvest:cheese_slice` | 1/4 milk_bucket | 1000 mB milk + salt -> wheel -> knife -> 4 slices |
+| `hearthandharvest:goat_cheese_slice` | 1/4 milk_bucket | same chain on 1000 mB goat milk |
+| `hearthandharvest:raisin_cookie` | 1/4 wheat | 2 wheat + raisins -> 8; raisins are fruit, not a flourable grain |
+| `culturaldelights:cooking_oil` | 4 olive | glass bottle + 4 `minecraft:sunflower` -> 1 |
+| `culturaldelights:salt` | 1/2 salt_source | `salt_spike` worldgen block drops 2 salt |
+| `culturaldelights:rustic_loaf_slice` | 0.592 wheat | 2x FD `wheat_dough` (1.083, a REQUIRED dep) + 2 trace sides -> loaf -> 4 slices |
+
+Two needed a false lead cleared first. Salt's obvious recipe is a `salt_block <-> 4 salt` round
+trip, which is storage and prices nothing; the real origin is the mined `salt_spike`. And I
+suspected `minecraft:sunflower` might not exist on 1.21.1, which would have made cooking oil
+unobtainable and unfit to bridge — vanilla's own `en_us.json` settles it: `block.minecraft.sunflower`
+is there, and has been since 1.7.2.
+
+**Three of the six land on an existing comparator at a ratio of exactly 1.00** — the cheese slice
+against `meadow:cheese_slice`, the raisin cookie against `minecraft:cookie`, the loaf slice against
+`cookscollection:rustic_loaf_slice` — each derived independently, from a different mod's recipes.
+That agreement is the best evidence available that the cost model is coherent.
+
+### The headline, confirmed
+
+`c:cheese` and `c:cheeses` now carry `hearthandharvest:cheese_slice` and `goat_cheese_slice`
+**ungated, in the base file**. The §3.1 divergence — H&H cheese bridging on 1.20.1 but not on 1.21 —
+is closed. Hand-predicted PASS against every floor before generating, and it came out that way.
+
+### Two defects found by reading the diff, which no guard would have caught
+
+**1. Hops in the cabbage tags.** `GenerateBridges.ps1` listed `foods/leafy_green` as both a SOURCE
+and a target of the `cabbage` category, on a stated assumption: FD fills it alone and fills it with
+exactly `#c:foods/cabbage`, making the two synonyms. hearthandharvest 1.4.3 falsified that — it also
+defines `c:foods/leafy_green`, as exactly `[hearthandharvest:hops]`. Read as a cabbage source, that
+put hops into `c:cabbage`, `c:crops/cabbage` and `c:foods/cabbage`. **No guard catches it**: hops is
+a real food and clears the floor at 1 produce, so the cost, dilution and non-food checks all pass
+it. Fixed by making `foods/leafy_green` emit-only — containment is one-way, every cabbage IS a leafy
+green but not the reverse.
+
+It was **already live on the published 1.20.1 build**: the Forge leg's diff shows hops leaving
+`forge:cabbage` and `forge:crops/cabbage`. So this is a shipped bug fixed, not one averted. Same
+shape as the 0.8.0 "Farmer's Delight has cheese" finding — an assumption baked in, later falsified
+upstream, caught only by re-reading rather than re-running.
+
+**2. A floor that overrode a standing judgment.** Farm & Charm 1.1.30 begins defining
+`c:foods/bread`, and the only member its file lists is `farm_and_charm:farmers_bread` at 0.065 wheat
+— 5.4x below the cheapest real floor here and 46x below vanilla bread. Taken as a floor by the
+model's own rule it makes Farm & Charm a near-universal rescuer on bread, and **the first thing it
+rescued was farmers_bread itself**. `AuditRoles.ps1` has carried `never = farm_and_charm:farmers_bread`
+on `c:foods/bread` since before that mod defined the tag, and the dilution guard caught the
+contradiction on the first audit.
+
+The judgment stands, so the mod declares `none` instead — the same shape as the `pamhc2foodextended`
+entries on `c:cheese` and `c:milk`. **This costs zero reach**: Farm & Charm lists farmers_bread in
+its own `c:foods/bread`, so the item reaches the tag on upstream authority whether we author that
+path or not. Declining to author it keeps Pantrywork from diluting a canonical tag 5.4x. Revisiting
+the `never` row is a separate decision and does not belong in a regeneration release.
+
+### The platform legs genuinely diverged, and that is D4 working
+
+The Forge generator failed where modern succeeded, with the exact mirror image: on 1.20.1 Farm &
+Charm is **1.0.14** against modern's 1.1.30, and 1.0.14 sits on the far side of that mod's move onto
+`c:foods/*` — it defines the legacy `forge:bread` / `forge:vegetables` / `forge:cooked_beef` shapes
+and no `foods/*` path at all. So four floors that are real on 1.21 are fictional there, and
+`forge:milk`, which 1.1.30 drops, is still real there.
+
+Resolved with `platformFloors`, and the per-tag choice is deliberately not uniform, because the
+carry-over rule — "a platform overlay must only ever tighten a floor" — cuts both ways depending on
+the floor's shape:
+
+| tag | treatment | why |
+|---|---|---|
+| `c:milk` | floor RESTORED | 1.0.14 still defines `forge:milk`; same item and number as the base floor it replaces |
+| `c:foods/bread` <- F&C | `null` | rescuer-shaped (0.065 = loosest constraint, strongest rescuer): keeping a rescuer this leg has not earned is what would make 1.20.1 easier than 1.21. Dropping TIGHTENS |
+| `c:foods/cooked_meat` | `null` | same shape (0.228, cheaper than every other floor there) |
+| `c:foods/raw_meat` | `null` | 1/3, rescuer-shaped, and duplicated by hearthandharvest's identical 1/3 |
+| `c:foods/vegetable` | `null` | arithmetic no-op: rests on the tag default of 1, and neoforge's `minecraft:carrot` floor is also 1 and ALWAYS present |
+| `c:foods/bread` <- CD | CARRIED (`unscanned`) | CONSTRAINT-shaped: 0.592 is tighter than the cheapest effective floor (tortilla, 0.35), so dropping it would let items through that 1.21 holds back. Exactly cookscollection's position on the same tag, treated the same way |
+
+One attempt at documenting these inline had to be backed out: `_why_*` comment keys inside a tag's
+map are read by the loader as **mod floor specs**, and the generator refused the run. The schema has
+no comment slot at that level, so the reasoning lives here instead.
+
+### GATE 2 — every line classified
+
+Final: **modern 105 files, 42 GATE / 82 EXCLUDE / 3 rescued PASS; forge1201 66 files, 19 / 63 / 21.**
+21 files modified, 5 deleted, 1 gate-overlay directory replaced.
+
+**21 additions**, all accounted for:
+
+| additions | cause |
+|---|---|
+| 4 | the cheese headline (§3.1) |
+| 5 | the other new costs: raisin cookie, cooking oil x2, salt x2 |
+| 8 | **Vinery's dialect migration** — 6 vinery grapes + `croptopia:grape` + `pamhc2crops:grapeitem` came alive in `c:fruits` when 1.5.6 moved nine tags off the 1.20.1 plural path |
+| 2 | `culturaldelights:lemon` into `c:fruits` and `c:foods/lemons` (0.19.8 content) |
+| 1 | `farm_and_charm:bacon` into `c:raw_pork` (the F&C migration) |
+| 1 | the `c:flour` gate-key reference, renamed (below) |
+
+**14 removals**, all explained, and **zero are an unexplained lost bridge**:
+
+| removals | class | cause |
+|---|---|---|
+| 7 | upstream removed | Farm & Charm 1.1.30 re-curated its own cooked-meat tags, de-listing composite dishes (`potato_with_roast_meat`, `stuffed_chicken`, `goulash`, `chicken_wrapped_in_bacon`, `beef_patty_with_vegetables`, `lamb_with_corn`) and keeping simple cuts. **Verified by reading both jars' tag files side by side**, not inferred from the report. `c:cookedbeef`, `c:cookedchicken` and `c:cookedpork` were emptied and deleted as a result |
+| 2 | **our fix** | `hearthandharvest:hops` out of `forge:cabbage` and `forge:crops/cabbage` — defect 1 above, live on the published 1.20.1 build |
+| 2 | upstream removed | `kaleidoscope_cookery:flour` out of `c:flours` and `forge:flours`; 1.7.0 stops defining the tag |
+| 1 | moved verdict | the `c:flour` gate key shrank from four rescuers to three as Kaleidoscope's fictional floor was removed. `pack.mcmeta` dropped it from the condition on BOTH loaders, and Kaleidoscope correctly REMAINS a rescuer on `c:raw_fishes` and `c:vegetables`, which it still defines |
+| 2 | attribution | already-present under the D3 rule |
+
+REFRESH-0.11.0.md predicted **"the Forge leg should move only on flour."** It moved on exactly one
+file, `forge:flours.json` — correct. Its other two changes come from the hops fix, a cause
+introduced during this pass rather than by the refresh.
+
+### Gates
+
+Both platforms, both audits exit 0, all eight checks at zero:
+
+```
+seed/sapling violations : 0      non-food via Pantrywork  : 0
+missing required refs   : 0      dilution via Pantrywork  : 0
+shim containment leaks  : 0      third-mod dependence     : 0
+cost-floor failures     : 0      stricter-referrer edges  : 0
+```
+
+659 Pantrywork (tag, item) routes judged; 42 GATE verdicts proven conditional on a rescuing mod on
+every path. Check 8 at 0 edges on 1.21 after the rule change AND after the refresh — D3's second
+half verified twice.
+
+**Still paper only.** Nothing here has been booted. The live suites are Phase 5, and two findings
+want in-game confirmation rather than arithmetic: `c:milk`, whose definer swapped inside one release
+and which carries the hand-written gate and the `tagtest-milkshim.txt` suite, and the cabbage
+family, where the fix changed what a published tag contains.
+
+### One cleanup deliberately NOT done here
+
+`platformFloors.forge1201.items` still carries `hearthandharvest:cheese_slice`, `goat_cheese_slice`
+and `raisin_cookie`, now redundant with the identical base costs. Removing them is correct, but it
+would mix a cleanup into an attributable diff and it must be done against a byte-identical Forge
+payload to prove it changes nothing. Left for its own pass.
+
+---
+
 ## D1 — chocolate and cream families — IN
 
 *(not yet started; see PLAN §Phase 4 D1 and docs/TAXONOMY.md. Two hazards already recorded and

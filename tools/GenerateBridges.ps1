@@ -484,11 +484,23 @@ $categories = @(
   # which nothing but FD ever fills, so Croptopia's and Farm & Charm's tomato and onion were invisible.
   @{ name='tomato';         tags=@('tomatoes','crops/tomato','foods/tomato');         emit=@('tomatoes','crops/tomato','foods/tomato') },
   @{ name='onion';          tags=@('onions','crops/onion','foods/onion');             emit=@('onions','crops/onion','foods/onion') },
-  # c:foods/cabbage and c:foods/leafy_green (0.8.0) are Farmer's Delight's own canonical names and are
-  # filled by FD alone - its leafy_green is literally #c:foods/cabbage - so no reference carried
-  # Croptopia / Farm & Charm cabbage and lettuce into them. Emitting both makes the bridge independent
-  # of FD's own chain, the same reason c:flour became an emit target in 0.7.0.
-  @{ name='cabbage';        tags=@('cabbage','crops/cabbage','foods/cabbage','foods/leafy_green'); emit=@('cabbage','crops/cabbage','foods/cabbage','foods/leafy_green') },
+  # c:foods/cabbage and c:foods/leafy_green (0.8.0) are Farmer's Delight's own canonical names, and
+  # FD's leafy_green is literally #c:foods/cabbage - so no reference carried Croptopia / Farm & Charm
+  # cabbage and lettuce into them. Emitting both makes the bridge independent of FD's own chain, the
+  # same reason c:flour became an emit target in 0.7.0.
+  #
+  # foods/leafy_green IS AN EMIT TARGET BUT NOT A SOURCE, since 0.11.0. It used to be both, on the
+  # stated assumption that FD fills it alone and fills it with exactly #c:foods/cabbage, which made
+  # leafy_green and cabbage synonyms and the conflation harmless. hearthandharvest 1.4.3 falsified
+  # that: it also defines c:foods/leafy_green, as exactly [hearthandharvest:hops]. Read as a cabbage
+  # SOURCE that put hops into c:cabbage, c:crops/cabbage and c:foods/cabbage - hops is not a cabbage,
+  # and no guard catches it, because hops is a real food that clears the floor (1 produce). Only
+  # reading the GATE 2 diff caught it.
+  #
+  # The containment is one-way: every cabbage and lettuce IS a leafy green, so injecting the cabbage
+  # union INTO foods/leafy_green stays correct, while reading foods/leafy_green back out does not.
+  # Upstream's own hops stays where upstream put it and we propagate it nowhere.
+  @{ name='cabbage';        tags=@('cabbage','crops/cabbage','foods/cabbage');        emit=@('cabbage','crops/cabbage','foods/cabbage','foods/leafy_green') },
   @{ name='strawberry';     tags=@('strawberries','strawberry');                      emit=@('strawberries','strawberry') },
 
   # --- collisions found by auditing every c: tag the bundled mods define ---

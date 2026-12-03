@@ -16,7 +16,7 @@
         "directory": "pantrywork_gate_1"
       },
       {
-        "neoforge:conditions": [ { "type": "neoforge:or", "values": [ { "type": "neoforge:mod_loaded", "modid": "bountifulfares" }, { "type": "neoforge:mod_loaded", "modid": "farm_and_charm" }, { "type": "neoforge:mod_loaded", "modid": "kaleidoscope_cookery" }, { "type": "neoforge:mod_loaded", "modid": "pamhc2foodcore" } ] } ],
+        "neoforge:conditions": [ { "type": "neoforge:or", "values": [ { "type": "neoforge:mod_loaded", "modid": "bountifulfares" }, { "type": "neoforge:mod_loaded", "modid": "farm_and_charm" }, { "type": "neoforge:mod_loaded", "modid": "pamhc2foodcore" } ] } ],
         "formats": [48, 1000],
         "min_format": 48,
         "max_format": 1000,
@@ -116,7 +116,7 @@
       },
       {
         "directory": "pantrywork_gate_2",
-        "condition": { "condition": "fabric:any_mods_loaded", "values": ["bountifulfares", "farm_and_charm", "kaleidoscope_cookery", "pamhc2foodcore"] }
+        "condition": { "condition": "fabric:any_mods_loaded", "values": ["bountifulfares", "farm_and_charm", "pamhc2foodcore"] }
       },
       {
         "directory": "pantrywork_gate_3",

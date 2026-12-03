@@ -1,8 +1,7 @@
 {
   "values": [
-    { "id": "farm_and_charm:flour", "required": false },
     { "id": "refurbished_furniture:wheat_flour", "required": false },
     { "id": "#pantrywork:gated/bountifulfares_or_farm_and_charm/c/flour", "required": false },
-    { "id": "#pantrywork:gated/bountifulfares_or_farm_and_charm_or_kaleidoscope_cookery_or_pamhc2foodcore/c/flour", "required": false }
+    { "id": "#pantrywork:gated/bountifulfares_or_farm_and_charm_or_pamhc2foodcore/c/flour", "required": false }
   ]
 }
