@@ -135,18 +135,6 @@ dependencies {
             'tools/work/jars/kaleidoscopecookery-1.7.0-neoforge+mc1.21.1.jar',
             // Hearth and Harvest: no libs; hard dep farmersdelight >= 1.3.0 only.
             'tools/work/jars/hearthandharvest-1.21.1-1.4.3.jar',
-            // Cultural Delights + Cook's Collection. 0.11.0: CD 0.19.8 has DROPPED
-            // the cookscollection hard dep it carried at 0.18.x and now requires only
-            // farmersdelight >= 1.3.0. Cook's stays on the classpath on its own merits
-            // - it owns cookscollection:cooking_oil, which is costed in cost-floors.json.
-            // HEADS UP: Cultural Delights 0.18.x declares neoforge "[21.1.247,)"
-            // and gradle.properties pins neo_version=21.1.241, so this jar makes
-            // runServer/runClient fail mod loading until that pin is raised to
-            // 21.1.247+ (the SHIPPED jar is unaffected — neo_version_range stays
-            // "[21.1.0,)"). Downgrading CD is not a fix: 0.17.8 has floor
-            // "[21.1.0,)" but no Cook's dep and a different tag/item set.
-            'tools/work/jars/culturaldelights-1.21.1-0.19.8.jar',
-            'tools/work/jars/cookscollection-0.6.1.jar',
             // Rustic Delight: no libs on NeoForge; hard dep farmersdelight >= 1.3.1.
             'tools/work/jars/rusticdelight-neoforge-1.21-1.7.1.jar',
             // --- 0.11.0 D2: AnvilCraft, the 25th roster member ---
@@ -156,6 +144,29 @@ dependencies {
             // clean despite declaring minecraft "[1.21,1.21.1)", a range that reads as
             // if it excluded 1.21.1. See docs/DECISIONS-0.11.0.md under D2.
             'tools/work/jars/anvilcraft-neoforge-1.21.1-1.5.5.jar')
+        // --- Cultural Delights vs Cook's Collection: MUTUALLY EXCLUSIVE since 0.11.0 ---
+        // CD 0.18.x REQUIRED cookscollection. CD 0.19.8 does the opposite: it declares
+        //     type = "incompatible", modId = "cookscollection", versionRange = "*"
+        // so FML refuses to load them together - "Mod culturaldelights is incompatible with
+        // cookscollection any", a hard pre-load FATAL with no world created. Learned by
+        // booting: an `incompatible` block is not a required dependency, so neither
+        // CheckJarSet.py nor a required-dep scan saw it and both called this set clean.
+        // It is a BOOT constraint only - the generator and AuditRoles read jars from disk
+        // and never load them, so the payload still bridges both and tools/work/jars keeps
+        // both jars on purpose.
+        //
+        // Default boot carries Cultural Delights, much the bigger payload contributor: its
+        // four 1/2 cuts (gate _7), raw_calamari (gate _13), corn_dough (gate _9), its
+        // rescuer role on gate _8, plus the cooking_oil and salt costs measured in D1.
+        // `gradlew runServer -PnoCulturalDelights` boots the other half - Cook's
+        // Collection, which owns cookscollection:cooking_oil (costed) and keys gates _4
+        // and _5. Cook's is covered on the release-harness salt scenario too, where CD
+        // cannot boot at all: CD's floor is 21.1.247 and that harness is pinned 21.1.241.
+        if (!project.hasProperty('noCulturalDelights')) {
+            runtimeOnly files('tools/work/jars/culturaldelights-1.21.1-0.19.8.jar')
+        } else {
+            runtimeOnly files('tools/work/jars/cookscollection-0.6.1.jar')
+        }
         // `gradlew runServer -PnoFarmAndCharm` drops ONLY Farm & Charm, to prove
         // bridges that would otherwise resolve through F&C's own tags (e.g.
         // croptopia:dough -> c:dough) stand on their own. Meadow and Vinery do

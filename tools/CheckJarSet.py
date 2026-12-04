@@ -122,7 +122,7 @@ def manifest_version(z):
 
 
 def read_meta(path):
-    """-> (self_id, self_version, [(depId, range, required)], bundled{})"""
+    """-> (self_id, self_version, [(depId, range, required, kind)], bundled{})"""
     with zipfile.ZipFile(path) as z:
         names = z.namelist()
         jj = bundled(z)
@@ -155,7 +155,8 @@ def read_meta(path):
                     req = mand.group(1) == "true"
                 else:
                     req = True
-                deps.append((d.group(1), rg.group(1) if rg else "", req))
+                kind = ty.group(1) if ty else ("required" if req else "optional")
+                deps.append((d.group(1), rg.group(1) if rg else "", req, kind))
             return sid, sv, deps, jj
     return None, None, [], {}
 
@@ -191,7 +192,7 @@ def main():
     print("\n== UNSATISFIED REQUIRED DEPENDENCIES")
     bad = 0
     for sid, jar, deps in present.get("__deps__", []):
-        for dep, rng, req in deps:
+        for dep, rng, req, _kind in deps:
             if not req or dep in PROVIDED or dep == sid:
                 continue
             have = present.get(dep) or embedded.get(dep.lower())
@@ -207,6 +208,39 @@ def main():
                 problems.append(f"{sid} requires {dep} {rng}, have {have}")
                 print(f"  !! {sid:<22} requires {dep:<28} {rng:<22} -> have {have}{via} ({why})")
     if not bad:
+        print("  none")
+
+    # 3. MUTUALLY EXCLUSIVE. A jar may declare type="incompatible" against another
+    #    mod; FML then refuses to load the pair at all ("Mod X is incompatible with Y
+    #    any"), a hard pre-load FATAL with no world created. This is NOT a dependency
+    #    problem - nothing is missing - so neither check above can see it, and both
+    #    called the 0.11.0 set clean while no boot could load it: Cultural Delights
+    #    0.19.8 declares cookscollection incompatible for "*" after REQUIRING it at
+    #    0.18.x. It binds the BOOT only; the generator and AuditRoles read jars from
+    #    disk and never load them, so such a pair can legitimately stay in the set.
+    print("\n== MUTUALLY EXCLUSIVE MODS (no boot can load the pair)")
+    clash = 0
+    for sid, jar, deps in present.get("__deps__", []):
+        for dep, rng, req, kind in deps:
+            if kind not in ("incompatible", "discouraged") or dep == sid:
+                continue
+            have = present.get(dep)
+            if have is None:
+                continue          # declared against a mod that is not here - fine
+            if rng not in ("", "*"):
+                ok, _why = in_range(have, rng)
+                if not ok:
+                    continue      # clash is version-scoped and ours sits outside it
+            clash += 1
+            shown = rng or "*"
+            if kind == "incompatible":
+                problems.append("%s is INCOMPATIBLE with %s %s" % (sid, dep, shown))
+                print("  !! %-22s INCOMPATIBLE with %-24s %-10s -> have %s;"
+                      " they cannot boot together" % (sid, dep, shown, have))
+            else:
+                print("  ~~ %-22s discourages      %-24s %-10s -> have %s;"
+                      " boots, but warns" % (sid, dep, shown, have))
+    if not clash:
         print("  none")
 
     print(f"\nSUMMARY  {len(problems)} problem(s)")

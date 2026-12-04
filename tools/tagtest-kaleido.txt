@@ -130,8 +130,9 @@ item replace block 8 -60 8 container.0 with kaleidoscope_cookery:oil
 execute if items block 8 -60 8 container.0 #kaleidoscope_cookery:oil
 item replace block 8 -60 8 container.0 with hearthandharvest:cooking_oil
 execute if items block 8 -60 8 container.0 #kaleidoscope_cookery:oil
-item replace block 8 -60 8 container.0 with cookscollection:cooking_oil
-execute if items block 8 -60 8 container.0 #kaleidoscope_cookery:oil
+# SCOPED OUT 0.11.0 (Cook's Collection cannot boot here - see tools/tagtest-cooks.txt): Cook's oil in the wok tag.
+# item replace block 8 -60 8 container.0 with cookscollection:cooking_oil
+# execute if items block 8 -60 8 container.0 #kaleidoscope_cookery:oil
 item replace block 8 -60 8 container.0 with rusticdelight:cooking_oil
 execute if items block 8 -60 8 container.0 #kaleidoscope_cookery:oil
 item replace block 8 -60 8 container.0 with croptopia:olive_oil
@@ -160,9 +161,11 @@ execute unless items block 8 -60 8 container.0 #c:olive_oils
 item replace block 8 -60 8 container.0 with rusticdelight:cooking_oil
 execute if items block 8 -60 8 container.0 #c:cookingoil
 execute unless items block 8 -60 8 container.0 #c:olive_oils
-item replace block 8 -60 8 container.0 with cookscollection:cooking_oil
-execute if items block 8 -60 8 container.0 #c:cookingoil
-execute if items block 8 -60 8 container.0 #c:olive_oils
+# SCOPED OUT 0.11.0 (Cook's Collection cannot boot here - see tools/tagtest-cooks.txt): Cook's cooking_oil in the
+# two oil names.
+# item replace block 8 -60 8 container.0 with cookscollection:cooking_oil
+# execute if items block 8 -60 8 container.0 #c:cookingoil
+# execute if items block 8 -60 8 container.0 #c:olive_oils
 item replace block 8 -60 8 container.0 with croptopia:olive_oil
 execute if items block 8 -60 8 container.0 #c:cookingoil
 # NEGATIVE: Pam's 1/2-vegetable oil stays out of Croptopia's 2-olive tag (0.6.0 shipped it in)
@@ -195,13 +198,17 @@ execute if items block 8 -60 8 container.0 #c:dusts/salt
 # Cook's Collection's mined salt (1/4) passes both names ungated; Hearth & Harvest's
 # water-bottle salt (1/32, the cheapest salt in the game) only does so behind the
 # cookscollection gate, which this boot opens.
-item replace block 8 -60 8 container.0 with cookscollection:salt
-execute if items block 8 -60 8 container.0 #c:salt
-execute if items block 8 -60 8 container.0 #c:salts
-item replace block 8 -60 8 container.0 with hearthandharvest:salt
-execute if items block 8 -60 8 container.0 #c:salt
-execute if items block 8 -60 8 container.0 #c:salts
-execute if items block 8 -60 8 container.0 #pantrywork:gated/cookscollection/c/salt
+# SCOPED OUT 0.11.0 (Cook's Collection cannot boot here - see tools/tagtest-cooks.txt): Cook's 1/4 mined salt and
+# the H&H 1/32 salt that only passes c:salt / c:salts behind the cookscollection gate.
+# With Cook's absent that gate is CLOSED, which is itself proven here by the
+# "must stay UNKNOWN" canary further down, and the whole block moves to tagtest-cooks.txt.
+# item replace block 8 -60 8 container.0 with cookscollection:salt
+# execute if items block 8 -60 8 container.0 #c:salt
+# execute if items block 8 -60 8 container.0 #c:salts
+# item replace block 8 -60 8 container.0 with hearthandharvest:salt
+# execute if items block 8 -60 8 container.0 #c:salt
+# execute if items block 8 -60 8 container.0 #c:salts
+# execute if items block 8 -60 8 container.0 #pantrywork:gated/cookscollection/c/salt
 # 0.8.0 PHASE C, the other half of c:dusts/salt: Croptopia's 1/16 and Pam's 1/8 salt are 4x
 # and 2x below Cook's and Cultural Delights' 1/4 floor there and ride in only behind the
 # hearthandharvest gate (H&H's own 1/32 salt is already in that tag natively, so the overlay
@@ -274,8 +281,10 @@ execute if items block 8 -60 8 container.0 #c:milks
 # NEGATIVE: the c:foods/milk-era shim and the bucket-milk enumeration stay bucket-only
 execute unless items block 8 -60 8 container.0 #pantrywork:bridged/drinks_milk
 execute unless items block 8 -60 8 container.0 #c:foods/milk
-item replace block 8 -60 8 container.0 with cookscollection:rustic_loaf_slice
-execute if items block 8 -60 8 container.0 #c:foods/bread
+# SCOPED OUT 0.11.0 (Cook's Collection cannot boot here - see tools/tagtest-cooks.txt): the only member of
+# c:foods/bread with a 0.592 cost; H&H and CD cover that tag here.
+# item replace block 8 -60 8 container.0 with cookscollection:rustic_loaf_slice
+# execute if items block 8 -60 8 container.0 #c:foods/bread
 
 # ============ 0.8.0 BLOCKER B1: THE TWO CORN KERNELS ARE PLANTING SEEDS ============
 # culturaldelights:corn_kernels and hearthandharvest:corn_kernels are seed stock, not corn.
@@ -537,8 +546,13 @@ item replace block 8 -60 8 container.0 with minecraft:stone
 execute if items block 8 -60 8 container.0 #pantrywork:gated/croptopia/c/salts
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/croptopia/c/vegetables
+# 0.11.0: this canary FIRED, and correctly. Kaleidoscope Cookery 1.7.0 moved its flour
+# from c:flour to c:flours/wheat, so it stopped being a c:flour DEFINER and dropped out
+# of the rescuer list; the gate rekeyed 4 rescuers -> 3 and its overlay renumbered _2 -> _3.
+# The id this line used to watch is now REAL, so the line now watches the RETIRED 4-rescuer
+# id, which must stay unknown. KC is still a rescuer on c:raw_fishes and c:vegetables.
 # expect: Unknown item tag
-execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm_or_pamhc2foodcore/c/flour
+execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm_or_kaleidoscope_cookery_or_pamhc2foodcore/c/flour
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/croptopia/c/raw_fishes
 # expect: Unknown item tag

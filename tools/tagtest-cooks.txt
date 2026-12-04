@@ -1,0 +1,64 @@
+# Cook's Collection half of the 0.8.0 addon pass. NEW at 0.11.0.
+#
+# WHY THIS FILE EXISTS
+# Through 0.10.0 these assertions lived in tools/tagtest-kaleido.txt, which booted Cook's
+# Collection and Cultural Delights together. That is no longer possible. Cultural Delights
+# 0.18.x REQUIRED cookscollection; 0.19.8 declares it
+#     type = "incompatible", modId = "cookscollection", versionRange = "*"
+# and FML refuses the pair outright - "Mod culturaldelights is incompatible with
+# cookscollection any", a hard pre-load FATAL with no world created. So the addon suite had
+# to split in two, one suite per boot:
+#
+#   gradlew runServer                        -> Cultural Delights   -> tagtest-kaleido.txt
+#   gradlew runServer -PnoCulturalDelights   -> Cook's Collection   -> THIS FILE
+#
+# Both halves are needed. Cook's owns cookscollection:cooking_oil and :salt, both costed in
+# tools/cost-floors.json, and it KEYS two gates: _4 (c:salt + c:salts <- H&H's 1/32 salt)
+# and _5 (c:salts <- Pam's saltitem, jointly with croptopia). Nothing else can open gate _4.
+#
+# The matching negative - that gate _4 does NOT exist when Cook's is absent - is asserted on
+# the Cultural Delights boot by the "GATE IDENTITY (must stay UNKNOWN)" block at the end of
+# tagtest-kaleido.txt. Between them the gate is proven both ways, which is the standing rule
+# for every gate: a gate is only proven by booting WITH and WITHOUT its rescuers.
+#
+# The chest is the same one every suite uses. Run and classify:
+#   tools\rcon.ps1 -File tools\tagtest-cooks.txt > cooks.out
+#   powershell -File tools\CountSuite.ps1 -Suite tools\tagtest-cooks.txt -Output cooks.out
+# EXPECTED: 11 passed / 0 failed / 0 expected.
+
+setblock 8 -60 8 minecraft:chest replace
+
+# ===================== COOK'S OIL =====================
+# Cook's cooking_oil is 4 against the wok tag's floor (KC's own 1/4 oil) and passes, so it
+# joins Kaleidoscope's private oil tag and unlocks the 225 pot / flex_pot recipes with it.
+item replace block 8 -60 8 container.0 with cookscollection:cooking_oil
+execute if items block 8 -60 8 container.0 #kaleidoscope_cookery:oil
+# ...and both canonical oil names. c:olive_oils is Croptopia's 2-olive tag: Cook's oil is
+# pressed from its own seeds at a cost that clears that floor, so unlike Pam's 1/2-vegetable
+# oil it is IN. The Pam's negative for the same tag lives on the kaleido boot.
+execute if items block 8 -60 8 container.0 #c:cookingoil
+execute if items block 8 -60 8 container.0 #c:olive_oils
+
+# ===================== THE SALT FAMILY, AND GATE _4 =====================
+# Cook's mined salt (1/4) clears both salt names ungated.
+item replace block 8 -60 8 container.0 with cookscollection:salt
+execute if items block 8 -60 8 container.0 #c:salt
+execute if items block 8 -60 8 container.0 #c:salts
+# Hearth & Harvest's water-bottle salt is 1/32 - the cheapest salt in the game, 8x below
+# Cook's floor - and reaches those two names ONLY behind the cookscollection gate, which
+# this boot is the only thing that opens. On the kaleido boot the same id is unknown.
+item replace block 8 -60 8 container.0 with hearthandharvest:salt
+execute if items block 8 -60 8 container.0 #c:salt
+execute if items block 8 -60 8 container.0 #c:salts
+execute if items block 8 -60 8 container.0 #pantrywork:gated/cookscollection/c/salt
+# Gate _5 is keyed cookscollection_or_croptopia, so it opens on either; this boot proves the
+# cookscollection half, the kaleido boot the croptopia half.
+item replace block 8 -60 8 container.0 with pamhc2foodcore:saltitem
+execute if items block 8 -60 8 container.0 #pantrywork:gated/cookscollection_or_croptopia/c/salts
+execute if items block 8 -60 8 container.0 #c:salts
+
+# ===================== COOK'S BREAD =====================
+# rustic_loaf_slice is 0.592 wheat, the costliest member of c:foods/bread, so it is in on
+# every definer's floor.
+item replace block 8 -60 8 container.0 with cookscollection:rustic_loaf_slice
+execute if items block 8 -60 8 container.0 #c:foods/bread
