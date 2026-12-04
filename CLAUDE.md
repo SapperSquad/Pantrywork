@@ -935,7 +935,10 @@ the first place the 19 dropped GATE entries show up in game. Asserted as a negat
 of the compat suite with the reason attached; say it plainly in Forge store copy rather than
 implying overlay parity.
 
-**FORGE 1.20.1 UPSTREAM BASELINE: 31 errors on the compat boot, all proven not ours by
+**FORGE 1.20.1 UPSTREAM BASELINE: 32 errors on the compat boot** (31 until AnvilCraft joined the
+roster at 0.11.0; the 32nd is its own `anvilcraft:lase_can_pass_though`, a tag misspelled twice in
+its own id, listing references that do not resolve — a laser/block tag, not a food tag, and no
+Pantrywork tag references it), **all proven not ours by
 `-Scenario control`** (same 18 jars without Pantrywork -> byte-identical error set, 31 for 31,
 nothing unique to either side):
 - **16 TagLoader missing-reference errors** from `pamhc2foodextended` listing `pamhc2crops:*` /
@@ -1087,32 +1090,31 @@ not a food tag; no Pantrywork tag references it. Baseline on any Forge boot carr
 
 ### THE NEXT THING TO DO: Phase 6 - copy, art, publish
 
-**It is the only leg left, and it is MID-REGENERATION right now.** Its two suites are GENERATED
-and were last derived against the 0.10.0 payload, three payload commits ago (refresh, D1, D2), so
-they had to be re-cut:
+**Everything is verified. Nothing is published.** `docs/PHASE5-0.11.0.md` section 8 is the full
+release matrix; sections 1-7 are the dev side and the gate re-cut. **~27 boots across five loader
+lines, every suite at the count predicted BEFORE the boot that produced it.**
 
-- `tools/testpack-1201/data` was DELETED and `GenForge1201Suites.py solo` re-run: the solo suite is
-  current (**50 assertions, 20 tags**) and the pack holds **20 predicates**.
-- **The compat half is NOT regenerated.** `write_pack` is additive, so the compat predicates are
-  gone and `tools/tagtest-forge1201-compat.txt` (338 assertions) cannot pass until it is re-derived.
-  Do not interpret a failure there as a payload defect.
+The three audit items found during the D-pass, all still owed:
 
-The four-step procedure, which needs a RUNNING compat server for the middle step:
-```
-powershell -ExecutionPolicy Bypass -File tools\boot-forge1201.ps1 -Scenario compat -KeepRunning
-python -I tools\GenForge1201Suites.py compat --candidates
-powershell -ExecutionPolicy Bypass -File tools\rcon.ps1 -File tools\work\forge1201-existence.txt > tools\work\forge1201-existence.out
-python -I tools\GenForge1201Suites.py compat --final tools\work\forge1201-existence.out
-```
-Then **re-boot** (regenerating the pack against a running server invalidates that world) and run
-`-Scenario solo`, `-Scenario compat` and `-Scenario control`.
+- **The store copy claims Create has never been booted "for want of a library". That is false** -
+  Create bundles flywheel, Ponder, Registrate and mixinextras via jarjar, and its only other
+  dependency, `jei`, is optional. 0.11.0 makes it doubly false: Create now boots on **three**
+  release scenarios (S5, S7 and the Forge compat leg). Same class of error as the 0.8.0
+  "Farmer's Delight has cheese" finding, which sat live on both pages from 0.1.0.
+- Name **"MrCrayfish's Furniture Mod: Refurbished"** properly - the jar's own `displayName`. The
+  string "MrCrayfish" appears zero times in the store copy, on a page with 784 comments.
+- Roster **24 -> 25** (AnvilCraft) in the summary, gallery 4's `FOOD_MOD_COUNT` and the mod list.
+  The jars already say 25 / 12 / 22 and `tools/CheckReleaseJars.py` asserts it, so the promo art
+  and the store page are the only places left disagreeing.
 
-**Already fixed on the way in:** `boot-forge1201.ps1` carried an 18-name hardcoded roster that had
-drifted exactly as the gate headers did - it still named Kaleidoscope Cookery 1.6.0 (the jar is
-1.7.0, so the compat boot died on a missing file) and had never gained AnvilCraft or Create, both
-of which joined this leg in 0.11.0. The roster is now DERIVED: every jar in `tools/work/jars-1201`
-minus the four `gate-scenarios.json` excludes, each with its reason. **20 jars**, and the four
-exclusions are exactly the 7 unsatisfied deps `CheckJarSet.py` reports as that leg's baseline.
+**New since the last resume point and worth changelog lines:** the Hearth and Harvest cheese
+headline (closing the 1.20.1-vs-1.21 divergence), the hops fix (a bridge that was live and WRONG
+on the published 1.20.1 build), AnvilCraft's five bridges, and gate `_1` now proven at item level
+on the shipped jar.
+
+Standing store rules: `PUBLISHING.md` copy ships in the same pass as the changelog, and every
+Modrinth change lands on CurseForge in the same pass. `tools/publish.ps1` has five legs and
+`-Only` for a partial release; re-run a `-DryRun` first, CurseForge mints new ids over time.
 
 ### The gate re-cut (done; here for the index)
 
