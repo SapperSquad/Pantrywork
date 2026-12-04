@@ -322,18 +322,12 @@ The dev side is **done**: 5 boots (4 server + GameTests), 18 suites, every count
 documented value, both static gates clean, zero payload drift. What remains is the release
 side, which is the larger half of the matrix.
 
-- **Re-cut `tagtest-gates.txt` + `s1..s12`** for the new gate numbering, the moved jar
-  versions, and the invalid S7 (section 2). **This blocks the whole release harness**, since
-  S1–S12 are what that harness runs.
+- ~~Re-cut `tagtest-gates.txt` + `s1..s12`~~ — **DONE, section 7.**
 - **The release-harness matrix**: `tools/neo-server-1211` (21.1.241 — cannot take Cultural
   Delights *or*, now, Bountiful Fares), the two 26.x harnesses, the five Fabric harnesses,
   the no-Fabric-API boot, and the Forge 1.20.1 leg via `tools/forge-server-1201` +
   `tools/boot-forge1201.ps1` (needs JDK 21, not the machine default).
 - Those harnesses' `mods/` folders still hold 0.10.0-era jars and `pantrywork-0.9.0`.
-
-`tools/tagtest-gates.txt` now opens with a **STALE AS OF 0.11.0** banner carrying the
-re-derived gate table, the full jar-version substitution list, and why S7 must be replaced
-rather than re-pinned — so the re-cut starts from data rather than from re-derivation.
 
 ---
 
@@ -367,3 +361,135 @@ rather than re-pinned — so the re-cut starts from data rather than from re-der
   `execute if items` — that command arrived in 1.21 — so those suites assert through
   `tools/testpack-1201` predicates instead, and the tool prints that explanation rather
   than a bare zero that would look like a scanner failure.
+
+---
+
+## 7. The gate re-cut
+
+### 7.1 Less of it was the renumbering than the banner assumed
+
+The STALE banner led with the overlay renumbering, and that turned out to be the least of it.
+Overlay numbers are re-assigned in sorted gate-key order on every generator run, so they move
+whenever the gate set changes — but **the suites assert tag ids, never numbers**, and only
+**two of the sixteen ids** actually changed:
+
+| was | is now | why |
+|---|---|---|
+| `gated/create/bridged/foods_dough` | `gated/anvilcraft_or_create/bridged/foods_dough` | D2 widened the rescuer set |
+| `gated/bountifulfares_or_farm_and_charm_or_kaleidoscope_cookery_or_pamhc2foodcore/c/flour` | `gated/bountifulfares_or_farm_and_charm_or_pamhc2foodcore/c/flour` | KC 1.7.0 stopped defining `c:flour` |
+
+Those two ids appear in **six places across four files** — and two of those files,
+`tagtest-neo26-gates.txt` and `tagtest-fabric-gates.txt`, are not part of the gate matrix at
+all. A re-cut scoped to `s1..s12` would have missed them. Twenty-one comment lines carried
+stale gate *numbers*, which mislead a reader but break nothing.
+
+### 7.2 S7 could not be re-pinned, only replaced
+
+The old S7 existed to prove the flour gate open **with Kaleidoscope Cookery as the only
+rescuer**. KC is not a rescuer there at all any more, so re-pinning its jar version would have
+produced a boot whose result contradicted its own header.
+
+Of that gate's three remaining rescuers, Bountiful Fares cannot boot this harness (NexusLib
+1.2.2 needs neoforge >= 21.1.243) and Farm & Charm would drag in architectury + foundation and
+open gates `_2` and `_9` as well. **The new S7 is Create + AnvilCraft + Pam's Food Core.**
+
+It also closes a standing gap. Gate `_1` needs Create-or-AnvilCraft **and** Pam's on one boot,
+which no scenario had, so CLAUDE.md recorded its open half as dev-boot-only. It is now proven
+at item level on the shipped jar, so **all fourteen overlays have an open and a closed
+item-level proof on the release jar**, up from thirteen.
+
+**S5 gains AnvilCraft for no extra boot.** Gate `_3` gates two items into `c:flour` and Create
+alone covered one of them; adding the mod that owns the other completes the closed half, and
+brings D2's chocolate and cream bridges their only release-jar coverage.
+
+### 7.3 Three defects found while doing it, none of which would have failed anything
+
+**1. Four closed-gate probes had rotted.** A probe names a tag id and expects
+`Unknown item tag`. When the payload stops generating that id **the answer does not change**,
+so the probe keeps passing while testing nothing. CountSuite cannot tell the difference: "the
+overlay is closed" and "that id is not in this pack" are the same answer. Two in
+`tagtest-neo26-gates.txt` and two in `tagtest-fabric-gates.txt`.
+
+`tagtest-kaleido.txt` has five probes of the same shape that are **deliberate** — they watch
+retired keys so that a gate set silently moving back onto an old one fails loudly. That intent
+was invisible, so it is now explicit: a probe on an id the payload does not generate must carry
+a `# retired-id: <why>` comment. The marker cannot go on the `# expect:` line, because
+CountSuite matches that text against the server's answer with `StartsWith`.
+
+**2. D3 broke four assertions in three release suites, and D3 is still right.** It deleted
+three generated files — `c:butter`, `c:rawchicken`, `c:rawpork` — each holding a single
+entry the owning mod already lists. Measured before touching anything: **every recipe reader of
+all three tags is a Pam's module**, which defines the tag itself (`c:rawpork` 9 + 46 recipes,
+`c:butter` 6 + 50, `c:rawchicken` 6 + 31; `c:butter` has five upstream definers, the others
+only Pam's). So where Pam's is absent there is no reader, and **no configuration loses reach**.
+
+But those tags stopped *existing* on a boot without Pam's, and an unannotated negative on an
+undefined tag answers `Unknown item tag`, which CountSuite scores **FAILED**. The gate header
+has warned about exactly this since 0.8.0. Three suites were affected, all release-side:
+
+| suite | harness | line |
+|---|---|---|
+| `tagtest-gates-s11.txt` | S11 (no Pam's) | `farm_and_charm:chicken_parts` unless `#c:rawchicken` |
+| `tagtest-fabric-fd.txt` | fabric-server-12111 | two lines on `#c:rawpork` |
+| `tagtest-neo26-feedback.txt` | neo-server-262 | `croptopia:butter` unless `#c:butter` |
+
+`tagtest-fabric-fd.txt` stated the broken mechanism in its own comment — *"the tag exists here
+only through Pantrywork's own file, which still lists the chop"* — and that sentence was false
+the moment D3 landed. Each line was removed with the reasoning attached and a pointer to where
+the claim is still tested (the dev boot, where Pam's is loaded). Counts: s11 17 → 16,
+fabric-fd 9 → 7, neo26-feedback 37 → 36.
+
+**3. The two biggest payload facts of this release had no release-jar coverage.** The H&H
+cheese headline and the hops fix are what §3.1-era work produced, and the hops bridge **was
+live and wrong on the published 1.20.1 build**. Only a jar that defines `c:foods/leafy_green`
+can exercise it and H&H 1.4.3 is the first, so S6 is the only boot that can. Added there with
+the newly-costed raisin cookie: nine assertions, 30 → 39.
+
+### 7.4 The jar list is now data
+
+`tools/gate-scenarios.json` holds every scenario's jar set and mod-id set, and the suite
+headers point at it instead of repeating it. That is the actual cause of the rot: the list
+lived in a comment, so nothing read it, so nothing noticed thirteen versions moving.
+
+`tools/CheckGateScenarios.py` reads it, in four modes:
+
+| mode | what it proves |
+|---|---|
+| *(default)* | every jar exists, dependency closure, neoforge floors against the harness build, mutual exclusion, no mod pinned twice |
+| `--predict` | resolves payload + applicable overlays + that scenario's jars and evaluates **every** assertion, reporting all disagreements in one run |
+| `--probes` | every closed-gate probe id against the real overlay tags, `# retired-id:` excepted |
+| `--harnesses` | every asserted tag is **defined** somewhere, across all eight non-gate release harnesses |
+| `--stage S<N> --version V --apply` | performs the `mods/` swap and prints the staged SHA-1 |
+
+The overlay-to-rescuer map is **read from the generated `pack.mcmeta`**, not hardcoded, so the
+next renumbering needs no edit here. Fabric harnesses are judged against the `fabric:overlays`
+conditions, which also name each loader's `modAliases` — so the `croptopia-refabricated` alias
+is now verified statically rather than only by booting 1.21.10.
+
+**Mutation-proven on five seeded faults**, each one that has happened or is one boot away: a
+stale jar version (a reconstruction of the real bug), a mod whose library floor exceeds the
+harness (Bountiful Fares via NexusLib), the pair FML refuses (Cultural Delights + Cook's), the
+brand-new `foundation` hard dep dropped, and one mod pinned twice. All five caught.
+
+Two false positives had to be cleared first, both already documented in `CheckJarSet.py`'s
+header and both re-encountered here: a bare unbracketed `versionRange` is a *soft* Maven
+requirement, and TerraBlender states its real version only in `META-INF/MANIFEST.MF` while its
+toml reads the literal `${file.jarVersion}`.
+
+### 7.5 Result
+
+All twelve scenarios validate, and **every suite's prediction equals its header**:
+
+| | gates.txt | own file |
+|---|---|---|
+| S1–S4 | 19/0/7 each | s1 7/0/4, s2 15/0/4, s3 18/0/1, s4 9/0/1 |
+| S5–S8 | — | s5 **16/0/6**, s6 **39/0/5**, s7 **21/0/4**, s8 19/0/3 |
+| S9–S12 | — | s9 20/0/3, s10 7/0/3, s11 **16/0/3**, s12 27/0/3 |
+
+`--probes` and `--harnesses` both clean. `CheckNegatives.py` scans 362 negative assertions
+across both legs with 0 contradicted. **Payload untouched** — `git status` over `src/` is
+empty, so the re-cut changed tests only.
+
+**Nothing has been booted.** A prediction that agrees with a header is permission to boot, not
+a result: this resolver reads tag JSON and cannot see mod load order, data-pack load errors,
+recipes, crafts, or a mod that refuses to start.

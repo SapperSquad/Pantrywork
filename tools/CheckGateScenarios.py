@@ -726,12 +726,47 @@ def main(argv):
             print("  cycle: %s" % c)
         return 0
     if "--stage" in flags:
-        for s in scens:
-            print("# %s -> %s/mods/" % (s["name"], spec["harness"]["dir"]))
-            print("rm -f '%s'/mods/*.jar" % spec["harness"]["dir"])
-            print("cp dist/<VERSION>/pantrywork-<VERSION>.jar '%s/mods/'" % spec["harness"]["dir"])
-            for j in s["jars"]:
-                print("cp '%s/%s' '%s/mods/'" % (spec["jarsDir"], j, spec["harness"]["dir"]))
+        import hashlib
+        import shutil
+        ver = argv[argv.index("--version") + 1] if "--version" in argv else None
+        apply = "--apply" in flags
+        if len(scens) != 1:
+            print("--stage takes exactly one scenario")
+            return 1
+        s = scens[0]
+        mods = os.path.join(ROOT, spec["harness"]["dir"], "mods")
+        pw = (os.path.join(ROOT, "dist", ver, "pantrywork-%s.jar" % ver) if ver else None)
+        if ver and not os.path.isfile(pw):
+            print("no such release jar: %s" % pw)
+            return 1
+        srcs = [os.path.join(ROOT, spec["jarsDir"], j) for j in s["jars"]]
+        missing = [p for p in srcs if not os.path.isfile(p)]
+        if missing:
+            for p in missing:
+                print("  !! missing %s" % p)
+            return 1
+        print("%s -> %s" % (s["name"], mods))
+        if not apply:
+            print("  (dry run; pass --apply to perform it)")
+        old = sorted(f for f in os.listdir(mods) if f.lower().endswith(".jar"))
+        for f in old:
+            print("  - %s" % f)
+            if apply:
+                os.remove(os.path.join(mods, f))
+        for p in ([pw] if pw else []) + srcs:
+            print("  + %s" % os.path.basename(p))
+            if apply:
+                shutil.copy2(p, mods)
+        if apply:
+            now = sorted(f for f in os.listdir(mods) if f.lower().endswith(".jar"))
+            want = sorted([os.path.basename(x) for x in ([pw] if pw else []) + srcs])
+            print("  mods/ now holds %d jar(s); %s"
+                  % (len(now), "matches the scenario" if now == want else "!! MISMATCH: %s" % now))
+            if pw:
+                h = hashlib.sha1(open(pw, "rb").read()).hexdigest().upper()
+                print("  pantrywork-%s.jar SHA-1 %s" % (ver, h))
+            if now != want:
+                return 1
         return 0
     rc = 0
     if "--probes" in flags:

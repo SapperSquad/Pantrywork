@@ -195,3 +195,15 @@ logoFile = "icon.png"
     versionRange = "[0,)"
     ordering = "AFTER"
     side = "BOTH"
+
+# AnvilCraft (0.11.0, D2). 1.21.1 ONLY: its newest 26.x builds are alpha snapshots, not
+# releases, so src/neoforge26's template deliberately does NOT list it - same treatment as
+# Oh The Biomes We've Gone above. Pantrywork bridges six of its items (three chocolates,
+# cream, flour and dough), so leaving it undeclared left the jar silently claiming a roster
+# of 24 while the payload served 25.
+[[dependencies.${mod_id}]]
+    modId = "anvilcraft"
+    type = "optional"
+    versionRange = "[0,)"
+    ordering = "AFTER"
+    side = "BOTH"

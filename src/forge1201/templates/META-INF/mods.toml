@@ -190,3 +190,14 @@ logoFile = "icon.png"
     versionRange = "[0,)"
     ordering = "AFTER"
     side = "BOTH"
+
+# AnvilCraft (0.11.0, D2). The 1.20.1 build is 1.4.0 and dual-publishes into forge:flour
+# itself, so unlike the modern leg it needs no help there - but Pantrywork still bridges its
+# chocolates and flour on this line, so it belongs on the roster. `mandatory = false` is the
+# legacy spelling this file uses throughout; it is what Forge 1.20.1 reads.
+[[dependencies.${mod_id}]]
+    modId = "anvilcraft"
+    mandatory = false
+    versionRange = "[0,)"
+    ordering = "AFTER"
+    side = "BOTH"
