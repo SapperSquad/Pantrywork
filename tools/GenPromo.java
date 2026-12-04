@@ -56,6 +56,9 @@ public class GenPromo {
     static final Color C_PAMS_CROPS = new Color(0x7FA33C);
     static final Color C_PAMS_TREES = new Color(0x9BBF4A);
     static final Color C_PAMS_EXT   = new Color(0xC2A33F);
+    // 0.11.0: AnvilCraft. Dark slate-iron for an anvil mod, kept clear of C_CREATE's
+    // lighter grey-blue (0x8C9AA6) and C_BYG's indigo (0x5A62B8).
+    static final Color C_ANVIL      = new Color(0x4F5A6B);
 
     // Bumped whenever a compat module ships. Baked into gallery art, so it must
     // be re-checked every release - images can't be grepped when they go stale.
@@ -63,12 +66,15 @@ public class GenPromo {
     // 0.8.0: 14 -> 20, matching the optional AFTER deps in
     // src/main/templates/META-INF/neoforge.mods.toml (Origins is a consumer, not a
     // bridged food mod, and has the card's footer line to itself).
-    static final int FOOD_MOD_COUNT = 24;
+    // 0.11.0: 24 -> 25 (AnvilCraft). The roster grid also moved from rows of 8 to rows of
+    // 9 in the same pass: 25 items at 8 per row starts a FOURTH row that overflows the
+    // 900px canvas, which is the overflow the lowestLabel guard below exists to catch.
+    static final int FOOD_MOD_COUNT = 25;
     static final int DIALECT_COUNT = 4;
     static final String[] NUMBER_WORDS = {"Zero", "One", "Two", "Three", "Four", "Five",
         "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen",
         "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one",
-        "Twenty-two", "Twenty-three", "Twenty-four"};
+        "Twenty-two", "Twenty-three", "Twenty-four", "Twenty-five"};
 
     static final String TEX = "tools/work/tex/";
 
@@ -566,7 +572,12 @@ public class GenPromo {
             {"create__dough",                       "Create"},
             {"bountifulfares__maize",               "Bountiful Fares"},
             {"fishofthieves__pineapple",            "Fish of Thieves"},
-            {"refurbished_furniture__cheese",       "Refurbished Furniture"},
+            // 0.11.0: named for its author at last. The jar's own displayName is
+            // "MrCrayfish's Furniture Mod: Refurbished", which is what the store description
+            // now uses; at 22pt bold in a 162px column that needs three label lines and the
+            // wrapper does two, so the card carries the short form. What mattered was that
+            // "MrCrayfish" appeared nowhere on a page with 784 comments.
+            {"refurbished_furniture__cheese",       "MrCrayfish's Furniture"},
             {"kaleidoscope_cookery__fried_egg",     "Kaleidoscope Cookery"},
             {"hearthandharvest__butter",            "Hearth and Harvest"},
             {"culturaldelights__avocado",           "Cultural Delights"},
@@ -588,13 +599,18 @@ public class GenPromo {
             // c:butter 50, c:rawpork 46 ...). The sushi is an identifying icon, not a bridge claim.
             {"pamhc2crops__cornitem",               "Pam's HC2: Crops"},
             {"pamhc2trees__bananaitem",             "Pam's HC2: Trees"},
-            {"pamhc2foodextended__sushiitem",       "Pam's HC2: Food Extended"}
+            {"pamhc2foodextended__sushiitem",       "Pam's HC2: Food Extended"},
+            // 0.11.0: a TECH mod, here for the flour, cream and three chocolates it makes.
+            // The flour is the icon because it is the most valuable thing it brings: it
+            // reaches c:flour, which 292 recipes read, and that was the half of the player
+            // report behind this addition that turned out to be right.
+            {"anvilcraft__flour",                   "AnvilCraft"}
         };
         Color[] cols = {C_CROP, C_PAMS, C_FD, C_OCEANS, C_ENDS,
                         C_VINERY, C_FARM, C_MEADOW, C_AQUA, C_BREW,
                         C_CREATE, C_BOUNTY, C_FOT, C_REFURB,
                         C_KALEIDO, C_HEARTH, C_CULTURE, C_COOKS, C_RUSTIC, C_HYBRID,
-                        C_BYG, C_PAMS_CROPS, C_PAMS_TREES, C_PAMS_EXT};
+                        C_BYG, C_PAMS_CROPS, C_PAMS_TREES, C_PAMS_EXT, C_ANVIL};
         // The headline count is derived, never typed: a roster that disagrees with
         // FOOD_MOD_COUNT stops the render instead of shipping a stale number.
         if (roster.length != FOOD_MOD_COUNT || cols.length != roster.length) {
@@ -614,7 +630,13 @@ public class GenPromo {
         // collision is exactly the kind of defect that survives when art is only
         // eyeballed. The slot size and row pitch shrank at 0.8.0 to fit the third
         // row above the footer; the guard below still proves it.
-        int perRow = 8, s = 92, pitch = 182, y0 = 296, gapY = 186;
+        // 0.11.0: perRow 8 -> 9 and pitch 182 -> 172, so 25 items still land in THREE rows
+        // (9/9/7) inside the 900px canvas. The narrower pitch keeps a full row's gutters at
+        // 66px a side rather than 26, which matters because labels are centered on their
+        // slot and a wide one in the end column would otherwise be clipped off the canvas.
+        // maxLabel tightens from 162 to 152 as a result; fitOrFail below proves every label
+        // still fits rather than trusting that it does.
+        int perRow = 9, s = 92, pitch = 172, y0 = 296, gapY = 186;
         int maxLabel = pitch - 20;
         int lowestLabel = 0;
         for (int i = 0; i < roster.length; i++) {
@@ -624,7 +646,11 @@ public class GenPromo {
             int cx = x0 + (i % perRow) * pitch;
             int cy = y0 + row * gapY;
             slotItem(g, tex(roster[i][0]), cols[i], cx, cy, s);
-            g.setFont(new Font("Segoe UI", Font.BOLD, 22));
+            // 22 -> 21pt at 0.11.0. The narrower pitch left 152px per label line and
+            // "Oh The Biomes" measures 155 at 22pt, so fitOrFail stopped the render -
+            // which is the guard doing its job. A point off the label is cheaper than
+            // widening the pitch back, which would push an end-column label off the canvas.
+            g.setFont(new Font("Segoe UI", Font.BOLD, 21));
             FontMetrics fm = g.getFontMetrics();
             String name = roster[i][1];
             java.util.List<String> lines = new java.util.ArrayList<>();

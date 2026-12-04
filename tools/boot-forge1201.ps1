@@ -64,9 +64,19 @@ if (Get-Process java -ErrorAction SilentlyContinue) {
 $mods = Join-Path $srv 'mods'
 Remove-Item -Recurse -Force $mods -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $mods | Out-Null
-$jar = Get-ChildItem (Join-Path $root 'build\libs') -Filter 'pantrywork-*-forge-mc1201.jar' |
-       Sort-Object LastWriteTime -Descending | Select-Object -First 1
-if (-not $jar) { throw 'No pantrywork-*-forge-mc1201.jar in build\libs - run: gradlew forgeJar1201' }
+# The STAGED jar, not whatever is in build\libs. boot-harness.ps1 and boot-neo1211.ps1 both
+# boot out of dist\<version>, and this one did not, so a release boot could prove a different
+# artifact from the one the release gate checked and the one that gets uploaded. It also made
+# the driver fail outright whenever build/ had been cleared - which the documented fix for
+# Gradle's "Failed to clean up stale outputs" tells you to do. dist\ is the artifact of record;
+# build\libs is a fallback for a dev loop that has not staged yet.
+$version = (Select-String -Path (Join-Path $root 'gradle.properties') -Pattern '^mod_version\s*=\s*(\S+)').Matches[0].Groups[1].Value
+$jar = Get-Item (Join-Path $root "dist\$version\pantrywork-$version-forge-mc1201.jar") -ErrorAction SilentlyContinue
+if (-not $jar) {
+  $jar = Get-ChildItem (Join-Path $root 'build\libs') -Filter 'pantrywork-*-forge-mc1201.jar' -ErrorAction SilentlyContinue |
+         Sort-Object LastWriteTime -Descending | Select-Object -First 1
+}
+if (-not $jar) { throw "No pantrywork-$version-forge-mc1201.jar in dist\$version or build\libs - run: gradlew forgeJar1201" }
 if ($Scenario -ne 'control') { Copy-Item $jar.FullName $mods }
 if ($Scenario -ne 'solo') {
   foreach ($f in $compatJars) {

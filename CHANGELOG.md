@@ -1,5 +1,91 @@
 # Changelog
 
+## 0.11.0 — 2026-12-04
+
+**The shelf moved on, and one mod's headline cheese had been left behind.**
+
+A five-file release: every payload changed, so all five jars are uploaded. Eleven roster mods had
+shipped new versions since the measurement base was last taken, four of them before 0.10.0 even
+went out, and the drift had already cost reach.
+
+**Hearth and Harvest's cheese bridges on 1.21 at last.** Its two cheese slices reached Pam's and
+Croptopia's cheese tags on the Forge 1.20.1 file and not on 1.21.1, because the two legs were being
+measured against different versions of that mod. Both now read the same jar, the cost was
+re-derived from the recipe chain (1000 mB milk + salt → wheel → knife → 4 slices = ¼ milk bucket)
+rather than copied, and `c:cheese` / `c:cheeses` carry both slices **ungated, in the base file**.
+The derived cost lands on `meadow:cheese_slice` at a ratio of exactly 1.00, worked out independently
+from another mod's recipes — three of this release's six new costs do that.
+
+**Roster 24 → 25: AnvilCraft.** Ships for both Forge 1.20.1 and NeoForge 1.21.1, self-contained on
+both legs (jarjar carries its libraries), and files its foods in a catch-all tag with no shared
+vocabulary at all. It was boot-tested before anything was generated for it, because its
+`minecraft` version range reads `[1.21,1.21.1)` and so excludes the version it ships for — it loads
+clean regardless, `Done (0.864s)`, 0 ERROR lines. It brings three chocolates, a cream, and a flour
+that reaches `c:flour` — **292 reader recipes**, the largest tag in the project.
+
+**Two new families.** *Chocolate*: four mods, three tag spellings, zero cross-references — the
+cheese problem untouched. **61** recipes across two mods gain sight of each other's bars.
+Croptopia's own bar stays out of Pam's tag at ×3.20 over the floor, which is the cost rule working.
+*Cream*: measured **unbridgeable** on the old roster (Croptopia's whipping cream is 8× below Pam's
+floor and sits in no tag that could rescue it), and it pays now only because AnvilCraft's cream is
+**dearer** — ¼ milk bucket against Pam's ⅛. The 36-reader tag gains a second definer.
+
+**The wok lights on a seventh oil.** Cultural Delights 0.19.8 grew a cooking oil — 0.18.1 had none,
+which is what `docs/TAXONOMY.md` recorded — with a recipe byte-identical to Cook's Collection's
+(glass bottle + 4 sunflowers), already the dearest oil in the tag. It was absent from the
+hand-authored `kaleidoscope_cookery:oil`, which gates all **225** of that mod's wok recipes, and
+from `rusticdelight:cooking_oil` (10 readers). `docs/PLAN-0.11.0.md` had flagged exactly this
+follow-up; the cost was derived and the tag question was missed. Found by the pre-publish
+store-copy audit. **Root cause worth keeping: every guard here asks whether an entry that is
+present is justified; none could ask whether one was missing.** `tools/CheckHandTags.py` now
+set-checks the three hand-authored foreign-namespace tags against the generated payload, and is
+mutation-proven against the pre-fix state.
+
+**Two defects fixed, one of them live on the published 1.20.1 build.** Hearth and Harvest 1.4.3
+began defining `c:foods/leafy_green` as exactly `[hops]`, falsifying the stated assumption that
+Farmer's Delight filled that tag alone with `#c:foods/cabbage`; read as a cabbage **source**, it put
+hops into `c:cabbage`, `c:crops/cabbage` and `c:foods/cabbage`. No guard could catch it — hops is a
+real food that clears the floor, so cost, dilution and non-food checks all pass it. Fixed by making
+`foods/leafy_green` emit-only. Separately, Farm & Charm 1.1.30 began defining `c:foods/bread` with
+one member at 0.065 wheat, 46× below vanilla bread, which would have made it a near-universal
+rescuer whose first rescue was its own loaf; the standing `never` row holds and costs no reach,
+because that mod lists its own bread itself.
+
+**D3 — the "already present" rule now matches on both legs.** It ran on `forge1201` only. Unifying
+it removed **233** redundant attributions from the modern payload and deleted three emptied files
+(`c:butter`, `c:rawchicken`, `c:rawpork`). `tools/VerifyReach.py`, a second implementation that
+reads the jars and rebuilds the tag graph independently, confirms **233 of 233 still reachable,
+zero lost bridges**. Forge was byte-identical through the change, which is the load-bearing check:
+it already had the rule.
+
+**Flour, including what is still missing.** Kaleidoscope Cookery 1.7.0 moved its flour to
+`c:flours/wheat`, so it stopped being a `c:flour` definer and that gate went from four rescuers to
+three. `kaleidoscope_cookery:flour` now reaches **none** of `c:flour` / `c:flours` /
+`c:foods/flour`, and `c:flours/wheat` has 6 readers and holds only its own flour. Both halves are
+measured and **left open on purpose** — emitting into that tag needs per-item judgment, since the
+family is not uniformly wheat (`hearthandharvest:corn_meal`). First in line for 0.12.0.
+
+**Forge 1.20.1:** 22 of the 25 mods, and **21** conditional swaps left out (pack format 15 has no
+overlays). With Farm & Charm installed the 1.21 files unify **seven** doughs in Croptopia's dough
+tag against two here; AnvilCraft's dough is the newest entry that has to be dropped this way.
+
+**Verified.** Every count was derived statically before the boot that produced it, and every boot
+matched. 13 boots on the pinned NeoForge 1.21.1 harness (**all fourteen** conditional swaps now get
+both an open and a closed proof at item level, up from thirteen); 6 Fabric boots across 1.21.1 /
+1.21.10 / 1.21.11 / 26.1.2 / 26.2 plus a no-Fabric-API boot that correctly **refuses** to start; 4
+NeoForge 26.x boots; and on Forge 1.20.1 solo **50/0**, compat **348/0** over 84 tags with 20
+roster mods, and a control boot returning a **byte-identical 32-error** upstream baseline. Static
+gates: all eight counters zero on both platforms, 684 routes judged on the modern leg, 433 on
+`forge1201`. After the cooking-oil fix the five jars were rebuilt and re-verified — an entry-level
+diff shows `+0 -0 ~2` per jar, and `tagtest-kaleido` went **203/0+5 → 207/0+5**.
+
+Correcting 0.10.0's own notes: that release listed five mods as unable to join the Forge boot "for
+want of a library mod". **Create was not one of them** — it bundles its dependencies and its only
+external one is optional. It boots here on three scenarios. The four that genuinely need an extra
+library are Fish of Thieves, MrCrayfish's Furniture Mod: Refurbished, Hybrid Delights and Oh The
+Biomes We've Gone. The store page named Refurbished Furniture without ever naming MrCrayfish; it
+does now.
+
 ## 0.10.0 — 2026-11-07
 
 **Forge 1.20.1, and an answer that had been wrong since August.**

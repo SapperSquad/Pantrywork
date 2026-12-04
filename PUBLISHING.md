@@ -1,7 +1,7 @@
-# Pantrywork — publishing kit (current as of v0.10.0, the Forge 1.20.1 file)
+# Pantrywork — publishing kit (current as of v0.11.0, the refresh-and-reconcile release)
 
-**0.10.0 is a ONE-FILE release:** the Forge 1.20.1 jar is added, and the four 1.21.1 / 26.x files stay
-at 0.9.0 with their bytes unchanged. Do not re-upload them.
+**0.11.0 is a FIVE-file release:** every payload changed, so all five files are uploaded. The
+opposite of 0.10.0, which was one file — do not carry that instruction forward.
 
 Store copy for the Modrinth / CurseForge project pages. Bump this file in the same pass as
 `CHANGELOG.md` and `README.md` — never one alone.
@@ -10,14 +10,15 @@ Store copy for the Modrinth / CurseForge project pages. Bump this file in the sa
 
 | Upload as version | File | Game version tags | Loader | Dependencies |
 |---|---|---|---|---|
-| `0.9.0+mc1.21.1` | `dist/0.9.0/pantrywork-0.9.0.jar` | 1.21.1 | neoforge | none |
-| `0.9.0+mc1.21.x-fabric` | `dist/0.9.0/pantrywork-0.9.0-fabric.jar` | 1.21.1–1.21.11 (booted on 1.21.1, 1.21.10, 1.21.11) | fabric | Fabric API, required |
-| `0.9.0+mc26-fabric` | `dist/0.9.0/pantrywork-0.9.0-fabric-mc26.jar` | 26.1.2, 26.2 | fabric | Fabric API, required |
-| `0.9.0+mc26` | `dist/0.9.0/pantrywork-0.9.0-neoforge-mc26.jar` | 26.1.2, 26.2 | neoforge | none |
-| `0.10.0+mc1.20.1-forge` | `dist/0.10.0/pantrywork-0.10.0-forge-mc1201.jar` | 1.20.1 | **forge** | none |
+| `0.11.0+mc1.21.1` | `dist/0.11.0/pantrywork-0.11.0.jar` | 1.21.1 | neoforge | none |
+| `0.11.0+mc1.21.x-fabric` | `dist/0.11.0/pantrywork-0.11.0-fabric.jar` | 1.21.1–1.21.11 (booted on 1.21.1, 1.21.10, 1.21.11) | fabric | Fabric API, required |
+| `0.11.0+mc26-fabric` | `dist/0.11.0/pantrywork-0.11.0-fabric-mc26.jar` | 26.1.2, 26.2 | fabric | Fabric API, required |
+| `0.11.0+mc26` | `dist/0.11.0/pantrywork-0.11.0-neoforge-mc26.jar` | 26.1.2, 26.2 | neoforge | none |
+| `0.11.0+mc1.20.1-forge` | `dist/0.11.0/pantrywork-0.11.0-forge-mc1201.jar` | 1.20.1 | **forge** | none |
 
-Publish: `tools\publish.ps1 -Version 0.9.0 -ChangelogFile tools\changelog-current.md` (dry-run first).
+Publish: `tools\publish.ps1 -Version 0.11.0 -ChangelogFile tools\changelog-current.md` (dry-run first).
 The version names above are exactly what `publish.ps1` generates (`<Version>+mc<label>[-fabric]`).
+**Do not pass `-Only`** — 0.10.0 was a single-file release and used it; this one is all five legs.
 
 **Fabric API, on BOTH stores:** `publish.ps1` sends **Fabric API** as a required dependency of the two
 Fabric files (Modrinth project `P7dR8mSH`, `required`; CurseForge relation slug `fabric-api`,
@@ -28,38 +29,47 @@ dependency (booted on the staged 0.8.0 `-fabric` jar: it refuses to start, namin
 relation was not printed (that dry run skips CurseForge). After the upload, confirm it on the live
 pages (release blockers below); add it by hand where a store dropped it.
 
-Build all four with `./gradlew clean build -Prelease fabricJar fabricJar26 neoJar26`. The 0.9.0
-payload changed on every loader (three new Pam's modules on the 1.21.1 side, and on EVERY file the
-tofu exclusions and the four sanitized canonical tags), so upload all four files. Staged jars (built
-2026-11-03, **rebuilt 2026-11-04** for the tofish fix; the same bytes are in `dist/0.9.0`; SHA-1 and
-size measured in this pass — every earlier staged set is superseded and must not be uploaded, the
-first 0.9.0 cut included):
-`pantrywork-0.9.0.jar` 26302D0887306C04FDBB6869FCA0F803AE9F8360, 89,462 bytes ·
-`-fabric` 31DCC8922B39721C3D1D5A115992D700C9A9D5E9, 87,369 ·
-`-fabric-mc26` 843A48F62C0421F9695B66FD4DD20E6537E6EAEC, 87,368 ·
-`-neoforge-mc26` 6056F2EA136B01199A183A4D01A4AF3526EEF10E, 87,705.
-Each carries **151 payload files** — 134 data files (39 hand-authored + 95 generated) + `pack.mcmeta`
-+ 16 conditional-overlay tag files in 14 overlays — identical across all four jars, version `0.9.0`,
-authors `SapperSquad`, and no test recipe, structure template or gametest class. These exact files
-were booted by every dedicated test server in the 0.9.0 verification log (each boot checked its
-Pantrywork jar's SHA-1 against `dist/0.9.0` first). The dev-server suites run the source tree, whose
-payload matches all four jars byte for byte apart from the two dev-only files `-Prelease` strips.
+Build all five with
+`./gradlew clean build -Prelease fabricJar fabricJar26 neoJar26 forgeJar1201`, then copy
+`build/libs/*.jar` into `dist/0.11.0/`. The 0.11.0 payload changed on **every** loader — eleven
+refreshed roster mods, AnvilCraft joining, the chocolate and cream families, the hops fix, D3's 233
+attribution removals, and the Cultural Delights cooking-oil fix — so upload all five files. Staged
+jars (built 2026-12-04; the same bytes are in `dist/0.11.0`; SHA-1 and size measured in this pass —
+every earlier staged set is superseded and must not be uploaded, **including the first 0.11.0 cut,
+which predates the cooking-oil fix**):
+`pantrywork-0.11.0.jar` 5D58D70507B7924980228DCE6D39132DE7577F5D, 87,978 bytes ·
+`-fabric` 7DA5FE9997AC69A1CEF4E77C6A1C52E975686E19, 85,696 ·
+`-fabric-mc26` AD02972CD6EBF20662001F8FD32F6D033F5B40AB, 85,695 ·
+`-neoforge-mc26` 573982725D664B5EF640094EC06F67BD6D3517CF, 86,032 ·
+`-forge-mc1201` 94D207A1DA698FC527229F18928A06794B60ED62, 54,536.
+The four 1.21/26.x jars each carry **149 payload files** — 111 in the `c:` namespace, 16
+conditional-overlay tag files in **14** overlays, the `pantrywork:` role and bridged tags, three
+foreign-namespace tags and `pack.mcmeta` — byte-identical across all four and against `src`. The
+Forge jar carries **108** (85 in `forge:`, no overlays: pack format 15 has none). Version `0.11.0`,
+authors `SapperSquad`, no email string anywhere, and no test recipe, structure template or gametest
+class on any of the five. `tools\CheckReleaseJars.py dist\0.11.0` asserts every line of that
+paragraph and must print ALL CLEAN before an upload. These exact files were booted by the dedicated
+test servers in the 0.11.0 verification record below (each boot prints its jar's SHA-1). The
+dev-server suites run the source tree, whose payload matches all five jars apart from the two
+dev-only files `-Prelease` strips.
 Both NeoForge jars declare the food mods as optional AFTER deps (read from the staged jars'
-`neoforge.mods.toml`). The 1.21.1 jar lists **24**: farmersdelight, croptopia, pamhc2foodcore,
-**pamhc2crops, pamhc2trees, pamhc2foodextended** (new in 0.9.0),
-oceansdelight, ends_delight, vinery, farm_and_charm, meadow, brewinandchewin, aquaculture, create,
-bountifulfares, fishofthieves, refurbished_furniture, and from 0.8.0 kaleidoscope_cookery,
-hearthandharvest, culturaldelights, cookscollection, rusticdelight, hybrid_delights and
-biomeswevegone. The 26.x jar
-lists **12** — the 1.21.1 list minus create, bountifulfares and all seven 0.8.0 ids, none of which has a
-**NeoForge** 26.x build (Rustic Delight has a Fabric 26.x build, which a NeoForge dep list cannot
-name) — and still names mods with no 26.x build at all, such as Pam's and Farm & Charm, which is
-harmless for optional deps. Fabric metadata carries no compat entries.
+`neoforge.mods.toml`). The 1.21.1 jar lists **25**: farmersdelight, croptopia, pamhc2foodcore,
+pamhc2crops, pamhc2trees, pamhc2foodextended, oceansdelight, ends_delight, vinery, farm_and_charm,
+meadow, brewinandchewin, aquaculture, create, bountifulfares, fishofthieves, refurbished_furniture,
+kaleidoscope_cookery, hearthandharvest, culturaldelights, cookscollection, rusticdelight,
+hybrid_delights, biomeswevegone and **anvilcraft** (new in 0.11.0). The Forge 1.20.1 jar lists
+**22** — that list minus pamhc2crops, pamhc2trees and bountifulfares, which have no Forge 1.20.1
+build. The 26.x jar lists **12** — the 1.21.1 list minus create, bountifulfares, the three Pam's
+modules added at 0.9.0, the seven 0.8.0 ids and anvilcraft, none of which has a **NeoForge** 26.x
+build (Rustic Delight has a Fabric 26.x build, which a NeoForge dep list cannot name) — and still
+names mods with no 26.x build at all, such as Pam's and Farm & Charm, which is harmless for optional
+deps. Fabric metadata carries no compat entries.
 
 **Also on both stores this release** (store-mirror rule): paste the new Summary and Project description
-below, and replace **gallery 4 only** — at 0.9.0 it is again the single image that changed (roster
-twenty-one → twenty-four). The banner, galleries 1–3 and the icon are byte-identical to what is
-already live (verified by hashing each against the 0.8.0 commit) and must not be re-uploaded.
+below, and replace **gallery 4 only** — the roster moves twenty-four → twenty-five and the label for
+Refurbished Furniture becomes its real name. The banner, galleries 1–3 and the icon regenerate
+byte-identical and must not be re-uploaded; `tools/GenPromo.java` throws if its roster disagrees with
+`FOOD_MOD_COUNT`, so the render refusing to run is the guard working.
 
 Fabric version range: the 1.21.x file declares `>=1.21.1 <1.22` and is tagged 1.21.1–1.21.11 from that
 range; it was booted on 1.21.1, 1.21.10 and 1.21.11 (versions in between were not booted). 2026-08-08:
@@ -367,6 +377,53 @@ Version roadmap: no 1.20.x (pre-`c:`-unification). When FD's NeoForge 26.x port 
 (PR #1374 / Refabricated `neoforge/26.1` branch), boot it on the neo-26 harnesses and add the
 craft-level assert to `tagtest-neo26-compat.txt`.
 
+## 0.11.0 — verification record (2026-12-03/04)
+
+Five jars in `dist/0.11.0`. **Every count was derived on paper before the boot that produced it, and
+every boot matched** — `tools/CheckGateScenarios.py --predict` does that derivation from
+`tools/gate-scenarios.json`, which is now the single machine-readable source for the jar sets.
+
+| leg | boots | result |
+|---|---|---|
+| NeoForge 1.21.1 (`tools/neo-server-1211`, pinned 21.1.241) | 13 | solo neo26 5/0 + nofd 4/1 *(the cake line, by design)*; S1–S4 gates **19/0+7** each, plus s1 7/0+4, s2 15/0+4, s3 18/0+1, s4 9/0+1; s5 16/0+6, **s6 39/0+5**, **s7 21/0+4**, s8 19/0+3, s9 20/0+3, s10 7/0+3, s11 16/0+3, s12 27/0+3 |
+| Fabric (5 harnesses) | 6 | `tagtest-fabric` 7/0 + `fabric-gates` **22/0+10** on four of them; `-12111` `tagtest-fabric-fd` 7/0; the no-Fabric-API boot **refused**, "Mod resolution failed", no world created, harness restored |
+| NeoForge 26.x | 4 | 2612: compat 7/0, gates 7/0+12, solo 5/0 · 262: compat262 5/0, **feedback 36/0**, gates 7/0+12, solo 5/0 |
+| Forge 1.20.1 | 3 | solo **50/0** · compat **348/0** over 84 tags with 20 roster mods · control: byte-identical error set, **32 for 32** |
+
+Log scans clean on all of them — zero hits on `pack.mcmeta` / `overlay` / `pantrywork_gate` /
+`pantrywork:gated` / "Failed to load" / "Missing data pack" / "Tried to load invalid", and the only
+"Couldn't load tag" lines are the documented Kaleidoscope-without-Quark pair. **No `ERROR`/`FATAL`
+line on any boot names Pantrywork.**
+
+**Re-verified 2026-12-04 after the cooking-oil fix**, which landed during the Phase 6 store-copy
+audit and changed two tag files in all five jars (proven by entry-level diff against the first cut:
+`+0 -0 ~2` on each, nothing else):
+
+| boot | result |
+|---|---|
+| dev full, Cultural Delights leg, 11,077 recipes | **`tagtest-kaleido` 207/0+5** — the four new oil assertions, up from 203 — plus feedback 204/0, pams 119/0, reverse 18/0, tagtest 14/0 |
+| neo-1211 solo | neo26 5/0 + nofd 4/1, log clean |
+| neo-1211 S6 | 39/0+5, unchanged |
+| Forge solo | **50/0** |
+| Forge compat | **348/0**, 32-error baseline, 0 naming us |
+
+The other twenty boots were not repeated, and the reason is stated rather than assumed: the added id
+is `culturaldelights:cooking_oil`, Cultural Delights cannot run on any of those harnesses, and the
+entry is `required: false`, so no assertion on them can move. `CheckNegatives.py` (0 of 362
+contradicted), `CheckGateScenarios.py --predict` (ALL CLEAN) and `CheckReleaseJars.py` (ALL CLEAN)
+were all re-run against the rebuilt jars.
+
+Static gates, both platforms, every counter zero, `AuditRoles.ps1` exit 0 on each:
+`seed/sapling 0 · missing required refs 0 · shim containment 0 · cost-floor 0 · non-food 0 ·
+dilution 0 · third-mod 0 · stricter-referrer 0`. **684** Pantrywork (tag, item) routes judged on the
+modern leg (682 before the oil fix — the two new entries were cost-checked like any other), 44 GATE
+verdicts proven conditional on a rescuing mod on every path; 433 routes on `forge1201`.
+
+New instrument this release: **`tools/CheckHandTags.py`**, which set-checks the three hand-authored
+foreign-namespace tags against the generated payload and fails when one falls behind. It is
+mutation-proven — run against the payload as it stood before the fix, it names both missing entries
+and exits 1.
+
 ## 0.9.0 — verification record (2026-11-03)
 
 Four jars in `dist/0.9.0`, staged into all eight harness mods folders (the 0.8.0 jars moved to
@@ -425,6 +482,32 @@ the live pages since 0.1.0, so this is now a standing step):
 
 ## RELEASE BLOCKERS — clear these before first upload
 
+- [x] **0.11.0: the jar audit is now a tool, and it passes.** `python tools\CheckReleaseJars.py
+      dist\0.11.0` prints **ALL CLEAN** on all five jars (2026-12-04, against the post-oil-fix
+      rebuild): version `0.11.0` on each, rosters 25 / 12 / 22, 149 payload files on the four
+      1.21/26.x jars and 108 on the Forge one, payload parity byte-for-byte across the legs and
+      against `src`, no test recipe / structure template / gametest class, authors exactly
+      `SapperSquad` and **no email-shaped string in any entry**. Run it again if anything is rebuilt;
+      it is the gate, not a formality.
+- [ ] **0.11.0 Modrinth: upload all FIVE files, replace gallery 4, repaste summary + description.**
+      Not a one-file release — 0.10.0 was, and that instruction must not be carried forward.
+      Gallery 4 is `2ECD7BA9`, titled **"Twenty-five mods bridged"**; delete the old
+      "Twenty-four mods bridged" card (`CE7A4FD8`) with `DELETE ?url=` using the **`_350.webp`** url.
+      The project endpoint is CDN-cached ~20s, so verify with a cache-buster before redoing a write
+      that already succeeded.
+- [ ] **0.11.0 CurseForge: the same, plus the banner it never got.** Files, summary, description,
+      gallery 4 — **and `promo/banner-1920x640.png` (`1F1466B4`)**, which 0.10.0 uploaded to Modrinth
+      only. The live CurseForge banner still reads "NeoForge & Fabric" on a project whose Forge
+      1.20.1 file has passed 673 downloads, so it is a false claim on a live page, not a cosmetic
+      lag. Media uploads there need a human or careful handling: the **Add media** dialog uses the
+      File System Access API, and `file_upload` will report success against the react-mde input on
+      the *Description* tab instead — check `insideDialog` before believing it. Paste the description
+      **surgically**: CF stores it unwrapped as 41 long lines, so pasting the kit body reflows
+      everything and hides the real diff.
+- [ ] **0.11.0: re-check Fabric API on the two new Fabric files.** Per the standing note below, the
+      only place CurseForge renders it is
+      `authors.curseforge.com/#/projects/1617573/files/<fileId>` → *Related Projects*. Confirm
+      **required** on both new Fabric file ids and **absent** on the three non-Fabric ones.
 - [x] **`pantrywork:test/universal_sandwich` must not ship.** Verified 2026-07-19 against a fresh
       `-Prelease` build: jar audit found 0 matches for universal_sandwich / recipe/test / gametest /
       .nbt; the real data files are intact. Re-verify on every release build. Last re-verified
@@ -486,14 +569,17 @@ the live pages since 0.1.0, so this is now a standing step):
 
 ## Summary (the short-description field)
 
-**The count stays "twenty-four" at 0.10.0.** Summary is one field for the whole page, and 24 is
-what the 1.21.1 file bridges. The Forge file's 21 is stated in the description and the changelog,
-which is where a per-file difference belongs. Do not change one of the three without the others.
+**The count is "twenty-five" at 0.11.0** (AnvilCraft joined). Summary is one field for the whole
+page, and 25 is what the 1.21.1 file bridges. The Forge file's 22 is stated in the description and
+the changelog, which is where a per-file difference belongs. The count lives in **three** places and
+they move together: this line, `FOOD_MOD_COUNT` in `tools/GenPromo.java`, and the Supported list
+below. The jars are the source of truth — `CheckReleaseJars.py` reads 25 / 12 / 22 out of them.
 
 **HARD LIMIT 256 CHARACTERS on Modrinth** — the API rejects a longer one. Measure before pasting;
-the first 0.8.0 draft was 295 and would have failed. The line below is **247** (twenty-one -> twenty-four cost one character; re-measure on every roster change).
+the first 0.8.0 draft was 295 and would have failed. The line below is **247** (twenty-four ->
+twenty-five is the same length, so it did not move; re-measure on every roster change anyway).
 
-> The ore dictionary that food mods never got. Bridges twenty-four mods — Farmer's Delight, Croptopia,
+> The ore dictionary that food mods never got. Bridges twenty-five mods — Farmer's Delight, Croptopia,
 > Pam's, the Let's Do series and more — into one shared tag vocabulary, so one mod's cheese, salt or
 > oil works in another's recipes at a fair price.
 
@@ -515,7 +601,7 @@ NeoForge / Farmer's Delight `c:foods/*` convention, then adds a second layer des
 ingredient *does*. No blocks, no items, no gameplay changes. Just recipes that finally work.
 
 **NeoForge** on Minecraft 1.21.1 and 26.1–26.2, **Fabric** on 1.21.1–1.21.11 and 26.1–26.2 (Fabric
-needs Fabric API), and **Forge** on 1.20.1. The 1.20.1 file bridges 21 of the 24 mods and leaves out
+needs Fabric API), and **Forge** on 1.20.1. The 1.20.1 file bridges 22 of the 25 mods and leaves out
 the swaps that need a conditional overlay, because that version has none — the
 "Forge 1.20.1" section below says exactly which, and the changelog says it again.
 
@@ -524,19 +610,20 @@ the swaps that need a conditional overlay, because that version has none — the
 **Identity** — `c:foods/*`. Extends the built-in convention and translates the others into it.
 Croptopia's plural dialect (`c:cheeses`), Pam's concatenated dialect (`c:rawpork`), and Farm &
 Charm's underscored dialect (`c:raw_pork`) all resolve to canonical names (`c:foods/cheese`,
-`c:foods/raw_pork`). Bridges run in **both** directions: 74 of those mods' own dialect tags gain the
-other mods' equivalent items (84 tag files in all, the other ten being canonical `c:foods/*` leaves
-like `c:foods/corn` and `c:foods/oranges`), so their *own* recipes accept foreign ingredients — Meadow's
+`c:foods/raw_pork`). Bridges run in **both** directions: **70** of those mods' own dialect tags gain
+the other mods' equivalent items, so their *own* recipes accept foreign ingredients — Meadow's
 cheese recipes take Brewin' & Chewin' cheese, Pam's fish recipes take an Aquaculture catch, and
-Croptopia's pineapple recipes take a Fish of Thieves pineapple.
+Croptopia's pineapple recipes take a Fish of Thieves pineapple. The file writes **111** `c:` tags in
+all: **75** in the mods' own dialects, those 70 among them, and **36** canonical `c:foods/*` names
+like `c:foods/corn` and `c:foods/oranges`.
 
 Where a mod reads a tag of its own instead of a shared one, Pantrywork writes that tag. Kaleidoscope
-Cookery's wok checks `#kaleidoscope_cookery:oil` before it will cook, so five mods' cooking oils now
+Cookery's wok checks `#kaleidoscope_cookery:oil` before it will cook, so six mods' cooking oils now
 prime it — and that is the gate in front of all 225 of its wok recipes.
 
 And where a mod grows food but files it in no shared tag at all, Pantrywork files it. Oh The Biomes
 We've Gone's blueberries sat in its own berry tag and in no blueberry tag anywhere, so no other mod
-could see them; they now reach Hearth and Harvest's five blueberry recipes and Croptopia's three.
+could see them; they now reach Hearth and Harvest's seven blueberry recipes and Croptopia's three.
 
 **Fair swaps only.** An item Pantrywork adds to a recipe tag may be at most 1.5x cheaper than the
 cheapest thing each mod that defines that tag already puts there, counting how it is made (a
@@ -575,27 +662,31 @@ Refabricated) · **Pam's HarvestCraft 2 — all four modules: Food Core, Crops, 
 **Ocean's Delight** (full identity module) ·
 **End's Delight** (parent joins) · **[Let's Do] Vinery, Farm & Charm, Meadow** ·
 **Aquaculture 2** · **Brewin' & Chewin'** · **Create** · **Bountiful Fares** · **Fish of Thieves** ·
-**Refurbished Furniture** · **Kaleidoscope Cookery** · **Hearth and Harvest** · **Cultural Delights** ·
-**Cook's Collection** · **Rustic Delight** · **Hybrid Delights** · **Oh The Biomes We've Gone** (a
-worldgen mod, here for the four fruits it grows) · **Origins** (carnivore/vegetarian
-diet tags).
+**MrCrayfish's Furniture Mod: Refurbished** · **Kaleidoscope Cookery** · **Hearth and Harvest** ·
+**Cultural Delights** · **Cook's Collection** · **Rustic Delight** · **Hybrid Delights** ·
+**AnvilCraft** (a tech mod, here for the flour, cream and three chocolates it makes) ·
+**Oh The Biomes We've Gone** (a worldgen mod, here for the four fruits it grows) ·
+**Origins** (carnivore/vegetarian diet tags).
 
 ## 🔧 On Forge 1.20.1
 
 There is a Forge 1.20.1 file, and it is a real port rather than a repackage — on that version the
 shared vocabulary is `forge:` instead of `c:`, and the tag files live in a differently named folder,
 so every file in the payload is rebuilt. The food mods there have the same problem and the same
-four dialects: seven spellings of cheese, seven of milk, four of onion with **no** cross-references
-at all, and Hearth and Harvest filing its cheese in a tag nothing else on that version reads.
+four dialects, with cheese, milk and onion each spelled several incompatible ways and barely a
+cross-reference between them. The sharpest case: Hearth and Harvest files its cheese in
+`forge:foods/cheese`, a tag **nothing else on that version defines or reads** — its own 8 recipes
+are the only ones that can see it — so its cheese is invisible to Pam's and Meadow's cheese recipes
+until something bridges it.
 
-Two things are smaller than on 1.21.1, and worth knowing before you install it. It bridges **21**
-of the 24 mods — Pam's Crops and Trees have no Forge 1.20.1 build and Bountiful Fares is
-Fabric-only there. And 19 swaps that 1.21 ships *conditionally* are left out: some substitutions
+Two things are smaller than on 1.21.1, and worth knowing before you install it. It bridges **22**
+of the 25 mods — Pam's Crops and Trees have no Forge 1.20.1 build and Bountiful Fares is
+Fabric-only there. And **21** swaps that 1.21 ships *conditionally* are left out: some substitutions
 are only fair when a particular mod is installed, 1.21 handles that with a conditional pack
 overlay, and Minecraft 1.20.1 does not have those. Rather than ship them unconditionally and let an
 underpriced item into your recipes, this file leaves them out — cheese, dough, milk, salt, flour,
-cabbage, chicken parts and sashimi each lose one entry or a few. The practical difference, measured
-on a running server: with Farm & Charm installed, the 1.21 file unifies six doughs in Croptopia's
+sashimi and a set of cut vegetables each lose one entry or a few. The practical difference, measured
+on a running server: with Farm & Charm installed, the 1.21 files unify seven doughs in Croptopia's
 dough tag and this one unifies two.
 
 Everything else is the same mod, including the fair-swap rule and the price checks behind it, which
@@ -625,20 +716,26 @@ chicken made from a Fish of Thieves pineapple on NeoForge 26.2; Croptopia's bana
 with Farmer's Delight milk; Hearth and Harvest's blueberry crate and Croptopia's blueberry jam made
 from Oh The Biomes We've Gone berries; and, new at 0.9.0, two of Pam's Food Extended recipes built
 entirely out of other mods' food — fried onions from Croptopia's onion and Cultural Delights' butter,
-and cheese on toast from Croptopia's toast and Meadow's cheese slice. The Fabric build is booted on 1.21.1, 1.21.10, 1.21.11, 26.1.2 and 26.2;
+and cheese on toast from Croptopia's toast and Meadow's cheese slice. New at 0.11.0: Hearth and
+Harvest's two cheese slices answering to Pam's and Croptopia's cheese tags on a release-jar boot,
+and Kaleidoscope Cookery's wok tag answering to all six foreign cooking oils on a boot carrying
+every supported mod. The Fabric build is booted on 1.21.1, 1.21.10, 1.21.11, 26.1.2 and 26.2;
 the NeoForge builds on 1.21.1, 26.1.2 and 26.2 — the 26.1.2 boot on the exact NeoForge build All the
 Mods 11 ships, alongside its Croptopia and Aquaculture 2. Separate runs boot it with **none** of the
 supported mods installed, with Farm & Charm removed, and with and without the mods the conditional
-swaps depend on — twelve such combinations on the 1.21.1 release jar alone, which prove
-thirteen of the fourteen conditions both open and closed. The few they cannot reach are proven on the
-development boot instead, and the changelog says which rather than implying full coverage. Automated
+swaps depend on — twelve such combinations on the 1.21.1 release jar alone, which now prove
+**all fourteen** conditions both open and closed, up from thirteen. Two mods cannot appear in any of
+those runs, and that is said here rather than left to imply otherwise: the harness is pinned to an
+older NeoForge build on purpose, so the file is proven on a build players actually run, and
+**Cultural Delights** and **Bountiful Fares** both require newer ones. Their entries, and Hybrid
+Delights' salt, are proven on the development boot instead. Automated
 GameTests cover role tags, cross-mod identity, reverse bridges, cost floors, and recipe resolution
 through `RecipeManager`.
 
 **Forge 1.20.1** is held to the same standard on its own dedicated server: the file alone passes 50
-tag assertions with a log that carries no errors at all, and with 16 of the roster mods loaded
-it passes 338 across 83 tags. A third boot runs that identical mod set with Pantrywork removed, so
-the 31 errors those mods log are proven to be theirs and not ours — the two lists come back
+tag assertions with a log that carries no errors at all, and with 20 of the roster mods loaded
+it passes 348 across 84 tags. A third boot runs that identical mod set with Pantrywork removed, so
+the 32 errors those mods log are proven to be theirs and not ours — the two lists come back
 identical. On that version the assertions are tag membership rather than crafts (1.20.1 has neither
 the command nor the block the craft tests use), and the suite was shown able to fail by rebuilding
 the file with 1.21's folder name: 39 of the 50 assertions fail, which is every one that asserts
@@ -731,11 +828,24 @@ their claims are untouched and they must not be re-uploaded.
 | File | Caption | Status at 0.9.0 |
 |---|---|---|
 | `promo/icon-512.png` | Project icon: pantry shelf | unchanged (byte-identical, B4D3454C) |
-| `promo/banner-1920x640.png` | Four mods' cheeses converging into one tag | unchanged (byte-identical, 6464C0DC) |
+| `promo/banner-1920x640.png` | Four mods' cheeses converging into one tag, over the derived loader line | unchanged at 0.11.0 (byte-identical, **1F1466B4**) — but **CurseForge still needs it**, see below |
 | `promo/gallery-1-one-tag.png` | The two layers: identity tags bridging four dialects, role tags on top | unchanged (byte-identical, 33EEC10C) |
 | `promo/gallery-2-four-mod-craft.png` | Pam's Grilled Cheese & Ham crafted with Farm & Charm butter and Brewin' & Chewin' cheese | unchanged (byte-identical, 8E75C1B0). The file name keeps "four-mod" so upload scripts and links still match |
 | `promo/gallery-3-role-tags.png` | Recipe JSON targeting `#pantrywork:food_component/protein`, beside the items it accepts | unchanged (byte-identical, 72811F90) |
-| `promo/gallery-4-supported-mods.png` | All twenty-four bridged mods, with the "install all, some, or none" promise | **REPLACE** — was twenty-one mods (B61D16D4); now CE7A4FD8 |
+| `promo/gallery-4-supported-mods.png` | All twenty-five bridged mods, with the "install all, some, or none" promise | **REPLACE** — was twenty-four mods (CE7A4FD8); now **2ECD7BA9** |
+
+**The banner hash above was stale in this table and is corrected here.** It read 6464C0DC, which
+is the 0.9.0 banner; the 0.10.0 pass regenerated it (commit `cb8620e`) because the old one claimed
+"NeoForge & Fabric" on a release whose whole point was shipping a Forge file, and the loader line is
+derived from the metadata templates now. The file on disk has hashed 1F1466B4 since then.
+
+**CARRY-OVER, and it is a false claim on a live page: CurseForge never got that new banner.**
+0.10.0's notes say "the new banner is live on Modrinth, old card deleted" and stop there — CurseForge
+was left showing the two-loader banner, and its Forge 1.20.1 file has since passed 673 downloads. So
+on CurseForge this pass uploads **two** images, not one: gallery 4 **and** the banner. Expect the
+Media-tab trap recorded at 0.10.0 — `file_upload` reports success against the react-mde file input on
+the Description tab, so check `insideDialog` before believing it worked. This is exactly what the
+store-mirror rule exists to prevent, and it still took a release and a half to notice.
 
 **Gallery uploads are manual.** The Modrinth PAT used by `publish.ps1` carries version scopes only
 (create/delete versions); the gallery API returns 401 without project-edit scope. CurseForge has no
@@ -760,9 +870,24 @@ this pass — counted out of the BUILT jar's `neoforge.mods.toml`, not the templ
 
 ## Changelog for the uploads
 
+> **0.11.0 — The shelf moved on, and one mod's headline cheese had been left behind.** Paste-ready
+> body in `tools/changelog-current.md` (0.10.0's body moved to `tools/changelog-0.10.0.md`). Eleven
+> refreshed roster mods; **Hearth and Harvest's cheese bridging on 1.21 at last**, closing the
+> platform divergence, at a price that lands on Meadow's cheese slice to the digit; the wok lighting
+> on a **seventh** oil after Cultural Delights grew one, with the "every guard asks whether an entry
+> is justified, none can ask whether one is missing" lesson said plainly; Cultural Delights' lemon
+> and salt, Vinery's dialect migration, Farm & Charm's wholesale move to `c:foods/*` and its own
+> de-listing of composite dishes; **AnvilCraft joining, roster 25**; the **chocolate** family (61
+> recipes gain sight of each other's bars) and **cream** (which only pays because AnvilCraft's is
+> *dearer*); the **hops fix**, stated as a shipped bug rather than an averted one; D3's 233
+> attribution removals with 233/233 reach proven by a second implementation; the `c:flours/wheat`
+> gap left open **and said so**; the Forge file at 22 of 25 and 21 dropped conditional swaps, seven
+> doughs against two; the boot matrix with all fourteen conditions now proven both ways; and a
+> correction of 0.10.0's own "Create needs a library" claim.
+>
 > **0.10.0 — Forge 1.20.1, and an answer that had been wrong since August.** Paste-ready body in
-> `tools/changelog-current.md` (0.9.0's body was moved to `tools/changelog-0.9.0.md`, since the four
-> 1.21.1/26.x files keep it): the fifth file and what it is; why the refusal was wrong, with the
+> `tools/changelog-0.10.0.md` (0.9.0's body is in `tools/changelog-0.9.0.md`): the fifth file and
+> what it is; why the refusal was wrong, with the
 > number that disproves it (FD's 1.20 branch declares 64 `forge:` tags; 957 `forge:` item-tag files
 > and 336 food tag paths across the nineteen 1.20.1 jars); the roster being 21 not 24 and why; the
 > Hearth and Harvest cheese case and the wok lighting on six mods' oil; **the 19 dropped conditional

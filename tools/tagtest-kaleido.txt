@@ -133,6 +133,15 @@ execute if items block 8 -60 8 container.0 #kaleidoscope_cookery:oil
 # SCOPED OUT 0.11.0 (Cook's Collection cannot boot here - see tools/tagtest-cooks.txt): Cook's oil in the wok tag.
 # item replace block 8 -60 8 container.0 with cookscollection:cooking_oil
 # execute if items block 8 -60 8 container.0 #kaleidoscope_cookery:oil
+# 0.11.0: Cultural Delights 0.19.8 gained a cooking oil of its own (0.18.1 had none, which
+# is what docs/TAXONOMY.md recorded), and its recipe is byte-identical to Cook's Collection's
+# - glass bottle + 4 minecraft:sunflower -> 1 - so it ties the dearest oil already in this
+# tag and cannot fail the floor. It was missing from the hand-authored file until the
+# pre-publish audit; tools/CheckHandTags.py now set-checks that file against c:cookingoil.
+item replace block 8 -60 8 container.0 with culturaldelights:cooking_oil
+execute if items block 8 -60 8 container.0 #kaleidoscope_cookery:oil
+# ... and into the second hand-authored oil tag, Rustic Delight's own (10 readers).
+execute if items block 8 -60 8 container.0 #rusticdelight:cooking_oil
 item replace block 8 -60 8 container.0 with rusticdelight:cooking_oil
 execute if items block 8 -60 8 container.0 #kaleidoscope_cookery:oil
 item replace block 8 -60 8 container.0 with croptopia:olive_oil
@@ -161,6 +170,13 @@ execute unless items block 8 -60 8 container.0 #c:olive_oils
 item replace block 8 -60 8 container.0 with rusticdelight:cooking_oil
 execute if items block 8 -60 8 container.0 #c:cookingoil
 execute unless items block 8 -60 8 container.0 #c:olive_oils
+# 0.11.0: CD's oil reaches BOTH shared names - c:olive_oils too, where Croptopia's 2-olive
+# floor is the tightest in the family and admits only the 4-sunflower recipe. Deliberately
+# NOT asserted on #c:cooking_oil: Cultural Delights defines that tag and lists its own oil
+# in it, so a pass there would be a fact about the game, not about Pantrywork (the D3 rule).
+item replace block 8 -60 8 container.0 with culturaldelights:cooking_oil
+execute if items block 8 -60 8 container.0 #c:cookingoil
+execute if items block 8 -60 8 container.0 #c:olive_oils
 # SCOPED OUT 0.11.0 (Cook's Collection cannot boot here - see tools/tagtest-cooks.txt): Cook's cooking_oil in the
 # two oil names.
 # item replace block 8 -60 8 container.0 with cookscollection:cooking_oil

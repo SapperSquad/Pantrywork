@@ -1088,33 +1088,76 @@ any of the three scenarios. The 32nd is **`anvilcraft:lase_can_pass_though`** - 
 tag, misspelled twice in its own id, listing references that do not resolve. A laser/block tag,
 not a food tag; no Pantrywork tag references it. Baseline on any Forge boot carrying AnvilCraft.
 
-### THE NEXT THING TO DO: Phase 6 - copy, art, publish
+### THE NEXT THING TO DO: UPLOAD 0.11.0. Everything else is done.
 
-**Everything is verified. Nothing is published.** `docs/PHASE5-0.11.0.md` section 8 is the full
-release matrix; sections 1-7 are the dev side and the gate re-cut. **~27 boots across five loader
-lines, every suite at the count predicted BEFORE the boot that produced it.**
+**Phase 6 is complete except the upload itself, which needs an explicit go from SapperSquad.**
+Copy, changelog and art are written, the jars are rebuilt and staged, and
+`publish.ps1 -DryRun` is clean on all five legs. `docs/PHASE6-0.11.0.md` is the record;
+`docs/PHASE5-0.11.0.md` is the boot matrix.
 
-The three audit items found during the D-pass, all still owed:
+The upload, in one command plus two hand steps:
 
-- **The store copy claims Create has never been booted "for want of a library". That is false** -
-  Create bundles flywheel, Ponder, Registrate and mixinextras via jarjar, and its only other
-  dependency, `jei`, is optional. 0.11.0 makes it doubly false: Create now boots on **three**
-  release scenarios (S5, S7 and the Forge compat leg). Same class of error as the 0.8.0
-  "Farmer's Delight has cheese" finding, which sat live on both pages from 0.1.0.
-- Name **"MrCrayfish's Furniture Mod: Refurbished"** properly - the jar's own `displayName`. The
-  string "MrCrayfish" appears zero times in the store copy, on a page with 784 comments.
-- Roster **24 -> 25** (AnvilCraft) in the summary, gallery 4's `FOOD_MOD_COUNT` and the mod list.
-  The jars already say 25 / 12 / 22 and `tools/CheckReleaseJars.py` asserts it, so the promo art
-  and the store page are the only places left disagreeing.
+```
+powershell -ExecutionPolicy Bypass -File tools\publish.ps1 -Version 0.11.0 -ChangelogFile tools\changelog-current.md
+```
 
-**New since the last resume point and worth changelog lines:** the Hearth and Harvest cheese
-headline (closing the 1.20.1-vs-1.21 divergence), the hops fix (a bridge that was live and WRONG
-on the published 1.20.1 build), AnvilCraft's five bridges, and gate `_1` now proven at item level
-on the shipped jar.
+**Do NOT pass `-Only`** - 0.10.0 was a one-file release and this is five. Then, by hand, per the
+blockers list at the top of `PUBLISHING.md`:
+1. **Gallery 4 on both stores** - upload `promo/gallery-4-supported-mods.png` (2ECD7BA9), title
+   "Twenty-five mods bridged", feature it, delete the old twenty-four card. Modrinth's
+   `DELETE ?url=` wants the **`_350.webp`** url; its project GET is CDN-cached ~20s, so verify with
+   a cache-buster before redoing a write that already worked.
+2. **The banner, on CurseForge only** - `promo/banner-1920x640.png` (1F1466B4). 0.10.0 regenerated
+   it because the old one claimed "NeoForge & Fabric" on the release that shipped a Forge file, then
+   uploaded it to Modrinth only. **CurseForge still serves the two-loader banner** while its Forge
+   file has passed 673 downloads. CF's Add-media dialog uses the File System Access API, so
+   `file_upload` reports success against the react-mde input on the *Description* tab instead -
+   check `insideDialog` before believing it.
+
+Paste the CF description **surgically**: it stores the body unwrapped as 41 long lines, so pasting
+the kit reflows everything and hides the real diff.
+
+**The three audit items are done** (roster 24 -> 25 everywhere, MrCrayfish named, the Create
+"needs a library" claim corrected in the new changelog), and the audit found two more things:
+
+- **A fourth claim that was false when published.** "84 tag files in all, the other ten being
+  canonical `c:foods/*` leaves" has never described any shipped jar - it is 74+10 arithmetic, while
+  the real totals are 111 / 113 / 111 across 0.8.0-0.11.0. The *dialect* half of that sentence was
+  measured correctly every time. A number maintained by incrementing is not a measured number.
+- **A real missed bridge, fixed in this release.** `culturaldelights:cooking_oil` was absent from
+  the hand-authored `kaleidoscope_cookery:oil` (gates 225 wok recipes) and `rusticdelight:cooking_oil`,
+  though the generator had already admitted it to `c:cookingoil` and `c:olive_oils`. See below.
 
 Standing store rules: `PUBLISHING.md` copy ships in the same pass as the changelog, and every
-Modrinth change lands on CurseForge in the same pass. `tools/publish.ps1` has five legs and
-`-Only` for a partial release; re-run a `-DryRun` first, CurseForge mints new ids over time.
+Modrinth change lands on CurseForge in the same pass - the stale CF banner is what happens when the
+second half slips.
+
+### Hand-authored foreign-namespace tags are the only unguarded part of the payload
+
+Three tags are written by hand in other mods' namespaces, because those mods read their own tag in
+code rather than a shared one: `kaleidoscope_cookery:oil` (the wok, **225 recipes**),
+`rusticdelight:cooking_oil` (10 readers) and `origins:meat` (the diet predicate). No generator
+refreshes them.
+
+**Every other guard asks whether an entry that IS present is justified; none can ask whether one is
+MISSING**, because an absence leaves nothing to inspect. That is how Cultural Delights 0.19.8's new
+cooking oil - recipe byte-identical to Cook's Collection's, which was already in both tags - got
+left out while the generator correctly bridged it into `c:cookingoil` and `c:olive_oils`.
+`docs/PLAN-0.11.0.md` had flagged the follow-up in as many words ("needs a cost AND a look at
+whether it joins the wok tag we write"); the cost was derived and the tag question was missed.
+
+**`tools/CheckHandTags.py` now closes it** - set-checks each hand tag against the generated `c:`
+family it mirrors, requires every gap to be declared with a reason, and fails on a new hand tag the
+table does not know about. Mutation-proven against the pre-fix payload. Run it with the other
+static checks; it is cheap.
+
+The fix itself: two lines, then `GenerateBridges.ps1 -Platform forge1201` to re-mirror the hand
+layer (verdicts came back identical at 21/64/25, which proves only the hand layer moved), then a
+rebuild. `AuditRoles.ps1` went 682 -> 684 routes with 44 GATE unchanged, so the new entries were
+cost-checked like any other. `tagtest-kaleido.txt` carries the four new assertions and runs
+**207/0+5**, up from 203 - on the DEV boot, because Cultural Delights cannot boot the release
+harness (floor 21.1.247 vs the deliberate 21.1.241 pin) and CD 0.19.8 declares Cook's Collection
+incompatible, so those two are proved on separate dev boots.
 
 ### The gate re-cut (done; here for the index)
 
