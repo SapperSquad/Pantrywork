@@ -161,8 +161,6 @@ item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with farm_and_charm:
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__cabbage
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with farmersdelight:cabbage
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__cabbage
-item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with hearthandharvest:hops
-execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__cabbage
 #   -> forge:cheese
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with hearthandharvest:cheese_slice
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__cheese
@@ -179,6 +177,22 @@ item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with hearthandharves
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__cheeses
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with meadow:piece_of_amethyst_cheese
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__cheeses
+#   -> forge:chocolatebar
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with anvilcraft:chocolate
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__chocolatebar
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with hearthandharvest:chocolate_bar
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__chocolatebar
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with pamhc2foodcore:chocolatebaritem
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__chocolatebar
+#   -> forge:chocolates
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with anvilcraft:chocolate
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__chocolates
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with croptopia:chocolate
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__chocolates
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with hearthandharvest:chocolate_bar
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__chocolates
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with pamhc2foodcore:chocolatebaritem
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__chocolates
 #   -> forge:cooked_fishes
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with minecraft:cooked_cod
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__cooked_fishes
@@ -213,15 +227,6 @@ item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with pamhc2foodcore:
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__cookingoil
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with pamhc2foodextended:mushroomoilitem
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__cookingoil
-#   -> forge:crops/cabbage
-item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with croptopia:cabbage
-execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__crops_cabbage
-item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with farm_and_charm:lettuce
-execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__crops_cabbage
-item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with farmersdelight:cabbage
-execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__crops_cabbage
-item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with hearthandharvest:hops
-execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__crops_cabbage
 #   -> forge:crops/grain
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with minecraft:wheat
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__crops_grain
@@ -238,6 +243,10 @@ execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__crops_grain
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with kaleidoscope_cookery:rice
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__crops_grain
 #   -> forge:dough
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with anvilcraft:dough
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__dough
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with create:dough
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__dough
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with croptopia:dough
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__dough
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with farm_and_charm:dough
@@ -290,26 +299,32 @@ execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__fishes
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with rusticdelight:calamari
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__fishes
 #   -> forge:flour
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with anvilcraft:flour
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flour
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with create:wheat_flour
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flour
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with croptopia:flour
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flour
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with farm_and_charm:flour
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flour
-item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with kaleidoscope_cookery:flour
-execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flour
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with pamhc2foodcore:flouritem
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flour
 #   -> forge:flours
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with anvilcraft:flour
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with create:wheat_flour
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with croptopia:flour
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with farm_and_charm:flour
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with hearthandharvest:corn_meal
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours
-item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with kaleidoscope_cookery:flour
-execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with pamhc2foodcore:flouritem
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours
 #   -> forge:foods
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with anvilcraft:beef_mushroom_stew
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__foods
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with croptopia:cheese
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__foods
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with farmersdelight:cooked_rice
@@ -404,6 +419,8 @@ execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__foods_cookie
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with rusticdelight:cherry_blossom_cookie
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__foods_cookie
 #   -> forge:foods/dough
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with create:dough
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__foods_dough
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with croptopia:dough
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__foods_dough
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with farmersdelight:wheat_dough
@@ -812,6 +829,10 @@ execute as @e[tag=pwprobe,limit=1] unless predicate pwtest:forge__doughs
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with kaleidoscope_cookery:raw_dough
 execute as @e[tag=pwprobe,limit=1] unless predicate pwtest:forge__doughs
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with pamhc2foodcore:doughitem
+execute as @e[tag=pwprobe,limit=1] unless predicate pwtest:forge__doughs
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with create:dough
+execute as @e[tag=pwprobe,limit=1] unless predicate pwtest:forge__doughs
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with anvilcraft:dough
 execute as @e[tag=pwprobe,limit=1] unless predicate pwtest:forge__doughs
 
 kill @e[tag=pwprobe]

@@ -78,6 +78,13 @@ KNOWN_ABSENT = [
     ('forge:doughs', 'kaleidoscope_cookery:raw_dough'),
     ('forge:doughs', 'pamhc2foodcore:doughitem'),
     ('forge:doughs', 'create:dough'),
+    # Added at 0.11.0. AnvilCraft joined the roster in D2 and its dough is the FIFTH entry in
+    # the same gate (pantrywork_gate_9, farm_and_charm -> c:doughs on the modern leg), so it is
+    # dropped here for the identical reason. This list is hand-declared, so a new roster mod's
+    # gated item does not appear in it on its own: the compat boot came back 347/1 naming
+    # exactly this item, which is how it was found. A new GATEd entry on a tag that appears
+    # here needs a line here too.
+    ('forge:doughs', 'anvilcraft:dough'),
 ]
 KNOWN_ABSENT_NOTE = (
     "GATE-DROPPED ON THIS LINE. forge:doughs carries Croptopia's 2.1-wheat floor and these\n"

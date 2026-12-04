@@ -493,3 +493,109 @@ empty, so the re-cut changed tests only.
 **Nothing has been booted.** A prediction that agrees with a header is permission to boot, not
 a result: this resolver reads tag JSON and cannot see mod load order, data-pack load errors,
 recipes, crafts, or a mod that refuses to start.
+
+---
+
+## 8. The release matrix
+
+Every count below was **predicted statically before the boot that produced it**, with
+`tools/CheckGateScenarios.py --predict` on the modern legs and by re-deriving the generated
+suites on the Forge leg. Fresh world and cleared logs before each boot, stopped via RCON, java
+confirmed exited and 25575 free between boots, every suite classified with `CountSuite.ps1`.
+
+Jars: `dist/0.11.0`, verified by `tools/CheckReleaseJars.py` before any of them was staged -
+149 payload files on the four 1.21/26.x legs, byte-identical to each other and to `src`; 108 on
+the Forge leg, byte-identical to its own generated tree.
+
+| leg | SHA-1 | roster |
+|---|---|---|
+| `pantrywork-0.11.0.jar` | `C72D7EAD…` | 25 |
+| `-fabric` | `4D3099A2…` | - |
+| `-fabric-mc26` | `715B172E…` | - |
+| `-neoforge-mc26` | `2457E25E…` | 12 |
+| `-forge-mc1201` | `6EDAE1DC…` | 22 |
+
+### 8.1 NeoForge 1.21.1, 13 boots
+
+| boot | suites |
+|---|---|
+| solo | `tagtest-neo26` 5/0, `tagtest-nofd` 4/1 - the cake line, by design on a release jar |
+| S1-S4 | `tagtest-gates` **19/0+7** on each, plus s1 7/0+4, s2 15/0+4, s3 18/0+1, s4 9/0+1 |
+| S5-S8 | s5 **16/0+6**, s6 **39/0+5**, s7 **21/0+4**, s8 19/0+3 |
+| S9-S12 | s9 20/0+3, s10 7/0+3, s11 **16/0+3**, s12 27/0+3 |
+
+The bolded four are the re-cut ones and every one came out as re-cut. S5 and S7 are the two
+scenarios rebuilt around AnvilCraft; S7's first ever boot proved gate `_1` open at item level,
+which no release-jar boot could do before.
+
+### 8.2 Fabric, 6 boots
+
+`fabric-server`, `-12110`, `-2612`, `-262`: `tagtest-fabric` 7/0 + `tagtest-fabric-gates`
+**22/0+10** each. `-12111`: `tagtest-fabric-fd` **7/0** (9 before the two `c:rawpork` lines came
+out). The two renamed probes answered correctly here, which is what they had stopped doing.
+
+The **no-Fabric-API** boot refused as required: `Mod resolution failed`, `Incompatible mods
+found`, `fabric-api` named, **no world directory created**, and the harness restored to 5 jars
+afterwards.
+
+### 8.3 NeoForge 26.x, 4 boots
+
+`neo-server-2612`: `neo26-compat` 7/0, `neo26-gates` 7/0+12, solo `neo26` 5/0.
+`neo-server-262`: `compat262` 5/0, `neo26-feedback` **36/0** (37 before the `c:butter` line came
+out), `neo26-gates` 7/0+12, solo `neo26` 5/0. Both solo boots moved the other mods aside and
+restored them.
+
+### 8.4 Forge 1.20.1, and the suites had to be re-derived first
+
+The two Forge suites are **generated artefacts** and were last derived against the 0.10.0
+payload - three payload commits earlier (the refresh, D1, D2). `tools/testpack-1201/data` was
+deleted and both halves re-derived; the compat half needs a live server for its runtime existence
+pass, which rejected **15 of 190** candidate items as belonging to mods not in the boot.
+
+| scenario | result |
+|---|---|
+| solo | **50/0**, and a log scan clean on all four upstream categories |
+| compat | **348/0** over 84 tags, up from 338 assertions at 0.10.0 |
+| control | the identical error set with Pantrywork removed |
+
+**Two things the re-derivation found, both stale hand-maintained lists, neither a payload bug:**
+
+**1. `boot-forge1201.ps1` carried an 18-name hardcoded roster, and it had drifted exactly as the
+gate headers had.** It still named Kaleidoscope Cookery 1.6.0 after the refresh moved that jar to
+1.7.0 - so the compat boot died on a missing file - and it had never gained AnvilCraft or Create,
+both of which joined this leg during 0.11.0. A hardcoded list of filenames is a second copy of
+the jar set, and the second copy is the one nobody updates. The roster is now **derived**: every
+jar in `tools/work/jars-1201` minus the four excluded in `gate-scenarios.json`, each with the
+reason it cannot boot. **20 jars**, and those four exclusions are exactly the 7 unsatisfied
+dependencies `CheckJarSet.py` reports as this leg's known baseline.
+
+**2. `KNOWN_ABSENT` was one entry short, and the first compat boot came back 347/1 naming it.**
+That list declares the gate-dropped entries this line deliberately does not deliver - 1.21 ships
+the condition as a pack overlay and **pack format 15 has no overlays at all**, so a GATEd entry
+is dropped rather than conditional. It held four doughs; `anvilcraft:dough` is the fifth, in the
+same gate (`pantrywork_gate_9`), added by D2 after the list was written. The payload is right -
+`forge:doughs` holds `farm_and_charm:dough` and `refurbished_furniture:dough`, and the other two
+of the three probed doughs passed - so the fix is a declaration, not a regeneration. The
+assertion flipped from positive to negative (337/11 from 338/10), which is the whole point of
+that list: the gap is now **tested** rather than implied.
+
+### 8.5 The Forge upstream baseline moved 31 -> 32, and the new one is AnvilCraft's
+
+`-Scenario control` exists to settle this and did: the same 20 jars without Pantrywork produce a
+**byte-identical error set**, 32 for 32, nothing unique to either side, and 0 ERROR/FATAL lines
+naming us on any of the three scenarios.
+
+The 32nd is `anvilcraft:lase_can_pass_though` - AnvilCraft's own tag, misspelled twice in its own
+id, listing references that do not resolve. It is a laser/block tag, not a food tag, no Pantrywork
+tag references it, and nothing of ours cascades from it. Treat it as baseline on any Forge 1.20.1
+boot carrying AnvilCraft, alongside the documented 16 `pamhc2foodextended` berry/citrus lines, the
+6 Pam's recipe parse errors and the 4+5 Cultural Delights empty-file and loot-table errors.
+
+### 8.6 Result
+
+**~27 boots, every suite at the count predicted before it ran.** Log scans clean across the
+modern legs - zero hits on `pack.mcmeta`, `overlay`, `pantrywork_gate`, `pantrywork:gated`,
+"Failed to load", "Missing data pack" or "Tried to load invalid" - with the only
+`Couldn't load tag` lines being the documented Kaleidoscope-without-Quark pair on S9 and S10, and
+the Forge leg's 32 proven upstream by its control boot.
+

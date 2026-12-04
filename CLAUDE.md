@@ -1064,7 +1064,28 @@ pantrywork:gated / "Failed to load" / "Missing data pack" / "Tried to load inval
 the per-line JDK/classifier from `tools/gate-scenarios.json`; `-Solo`/`-NoFabricApi` restore the
 harness in a `finally` block.
 
-### THE NEXT THING TO DO: finish the Forge 1.20.1 leg
+### Forge 1.20.1: DONE. solo 50/0, compat 348/0, control proves the baseline
+
+Its two suites are GENERATED and were last derived against the 0.10.0 payload, three payload
+commits earlier, so both halves were re-derived (`tools/testpack-1201/data` deleted first;
+`write_pack` is additive). The existence pass rejected 15 of 190 candidates as belonging to mods
+not in the boot. **compat went 338 -> 348 assertions** (337 positive / 11 negative) over 84 tags.
+
+**`KNOWN_ABSENT` in `GenForge1201Suites.py` was one entry short** and the first compat boot came
+back 347/1 naming it. That list declares the GATE-dropped entries this line deliberately does not
+deliver - 1.21 ships the condition as a pack overlay and **pack format 15 has no overlays**, so a
+gated entry is dropped rather than conditional. It held four doughs; `anvilcraft:dough` is the
+fifth, same gate (`pantrywork_gate_9`), added by D2 after the list was written. The payload was
+right, so the fix was a declaration: the assertion flipped positive -> negative, which is what
+that list is for. **A new GATEd entry on a tag that appears in KNOWN_ABSENT needs a line there.**
+
+**FORGE BASELINE IS NOW 32 ERRORS, NOT 31.** `-Scenario control` (same 20 jars, Pantrywork
+removed) produced a **byte-identical error set**, 32 for 32, with 0 ERROR/FATAL lines naming us in
+any of the three scenarios. The 32nd is **`anvilcraft:lase_can_pass_though`** - AnvilCraft's own
+tag, misspelled twice in its own id, listing references that do not resolve. A laser/block tag,
+not a food tag; no Pantrywork tag references it. Baseline on any Forge boot carrying AnvilCraft.
+
+### THE NEXT THING TO DO: Phase 6 - copy, art, publish
 
 **It is the only leg left, and it is MID-REGENERATION right now.** Its two suites are GENERATED
 and were last derived against the 0.10.0 payload, three payload commits ago (refresh, D1, D2), so
