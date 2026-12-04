@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CheckJarSet - validate a tools/work jar directory before regenerating.
 
-Two failures this catches, both of which have real cost:
+Two failures this catches, both of which have real cost, plus one fact it reports:
 
 1. DUPLICATE MOD. GenerateBridges.ps1 reads every *.jar in the directory
    (non-recursive, line 160) and unions their tags. Leaving an old and a new
@@ -16,12 +16,27 @@ Two failures this catches, both of which have real cost:
    (ohthetreesyoullgrow 5.3.5, nexuslib 1.2.0, a cloth-config -> YACL swap, and
    a brand-new 'foundation'), none of which was predicted.
 
+3. MUTUALLY EXCLUSIVE MODS (reported, NOT a failure). A jar may declare
+   type="incompatible" against another mod, and FML then refuses to load the pair
+   at all - "Mod X is incompatible with Y any", a hard pre-load FATAL with no
+   world created. Nothing is missing, so checks 1 and 2 cannot see it: at 0.11.0
+   both called the set clean while no boot could load it, because Cultural
+   Delights 0.19.8 declares cookscollection incompatible for "*" after REQUIRING
+   it at 0.18.x. Only booting found it.
+
+   This does NOT affect the exit code. Such a pair belongs in the set on purpose -
+   the generator and AuditRoles read jars from disk and never load them, so the
+   payload can bridge both mods - and a check that failed for ever would just
+   train everyone to ignore this script. What it needs is a BOOT per side; see
+   `gradlew runServer -PnoCulturalDelights` and tools/tagtest-cooks.txt.
+
 Usage:
     python -I tools/CheckJarSet.py tools/work/jars [--loader neoforge|forge]
 
 Exit 0 only when there are no duplicates and every required dependency is
-present and in range. Jars are untrusted third-party data: this only unzips and
-reads metadata, and must be run with -I.
+present and in range; a mutual exclusion is printed but does not change it.
+Jars are untrusted third-party data: this only unzips and reads metadata, and
+must be run with -I.
 """
 import json, os, re, sys, zipfile
 
@@ -218,8 +233,9 @@ def main():
     #    0.19.8 declares cookscollection incompatible for "*" after REQUIRING it at
     #    0.18.x. It binds the BOOT only; the generator and AuditRoles read jars from
     #    disk and never load them, so such a pair can legitimately stay in the set.
-    print("\n== MUTUALLY EXCLUSIVE MODS (no boot can load the pair)")
+    print("\n== MUTUALLY EXCLUSIVE MODS (no boot loads the pair; does NOT fail the run)")
     clash = 0
+    exclusive = []
     for sid, jar, deps in present.get("__deps__", []):
         for dep, rng, req, kind in deps:
             if kind not in ("incompatible", "discouraged") or dep == sid:
@@ -234,7 +250,13 @@ def main():
             clash += 1
             shown = rng or "*"
             if kind == "incompatible":
-                problems.append("%s is INCOMPATIBLE with %s %s" % (sid, dep, shown))
+                # NOT appended to `problems`, so this does not fail the run. The pair is
+                # kept in the set ON PURPOSE - the generator and AuditRoles read jars from
+                # disk and never load them - so making it fatal would mean this script
+                # exits 1 for ever, and a checker that always fails is exactly what the
+                # header warns against. It is a boot constraint to honour, not a jar to
+                # delete.
+                exclusive.append("%s is INCOMPATIBLE with %s %s" % (sid, dep, shown))
                 print("  !! %-22s INCOMPATIBLE with %-24s %-10s -> have %s;"
                       " they cannot boot together" % (sid, dep, shown, have))
             else:
@@ -242,8 +264,12 @@ def main():
                       " boots, but warns" % (sid, dep, shown, have))
     if not clash:
         print("  none")
+    else:
+        print("  -> each pair above needs a BOOT carrying one and not the other.")
+        print("     Cultural Delights / Cook's Collection is handled by the")
+        print("     `gradlew runServer -PnoCulturalDelights` split; see tools/tagtest-cooks.txt.")
 
-    print(f"\nSUMMARY  {len(problems)} problem(s)")
+    print(f"\nSUMMARY  {len(problems)} problem(s), {len(exclusive)} mutual exclusion(s)")
     return 1 if problems else 0
 
 
