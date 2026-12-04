@@ -71,8 +71,13 @@ item replace block 8 -60 8 container.0 with croptopia:cheese
 execute unless items block 8 -60 8 container.0 #c:cheese
 execute if items block 8 -60 8 container.0 #c:cheeses
 item replace block 8 -60 8 container.0 with croptopia:butter
-execute unless items block 8 -60 8 container.0 #c:butter
 execute if items block 8 -60 8 container.0 #c:butters
+# The matching `unless #c:butter` line was removed at 0.11.0. D3 deleted Pantrywork's own
+# c:butter file (one entry, pamhc2foodcore:butteritem, which Pam's lists itself), and the five
+# upstream definers of c:butter - Cultural Delights, Hearth and Harvest, Farm & Charm and the two
+# Pam's modules - are none of them on this harness, so the tag has no definer here and the
+# negative answered "Unknown item tag". That is a FAILED line in CountSuite, not a pass. The
+# c:cheese negative above is unaffected: Pantrywork still generates c:cheese.
 # --- negative control ---
 item replace block 8 -60 8 container.0 with minecraft:stone
 execute unless items block 8 -60 8 container.0 #c:fruits

@@ -1,5 +1,7 @@
 # Gate scenario S1 (tools/neo-server-1211): Pantrywork release jar + Farmer's Delight +
-# Meadow (+ Architectury). NO Pam's, NO Croptopia. See tools/tagtest-gates.txt for setup.
+# Meadow (+ Architectury + Foundation). NO Pam's, NO Croptopia. Jar list: tools/gate-scenarios.json.
+# Foundation is NEW at 0.11.0 - Meadow 1.4.11 hard-requires `foundation [1.1.0,)`, a library that
+# did not exist when this matrix was written. See tools/tagtest-gates.txt for setup.
 # Expected: 7 passed / 0 failed / 4 expected.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest

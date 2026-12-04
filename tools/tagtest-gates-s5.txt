@@ -1,32 +1,72 @@
-# Gate scenario S5 (tools/neo-server-1211): Pantrywork release jar + Create 6.0.10 ONLY
-# (create-1.21.1-6.0.10.jar bundles Flywheel, Ponder and Registrate). No Bountiful Fares,
-# Farm & Charm, Kaleidoscope Cookery, Pam's, FD or Meadow. The only boot where gate _2
-# (Bountiful Fares | Farm & Charm | Kaleidoscope Cookery | Pam's) is CLOSED while its item
-# exists (review TV-2); S7 is its OPEN counterpart, with Kaleidoscope Cookery as the only
-# rescuer. Do NOT run tagtest-gates.txt here. Classify with tools\CountSuite.ps1.
-# Expected: 6 passed / 0 failed / 5 expected.
+# Gate scenario S5 (tools/neo-server-1211). RE-CUT at 0.11.0: Create 6.0.10 + AnvilCraft 1.5.5,
+# where it used to be Create alone. Jar list: tools/gate-scenarios.json. Both mods are
+# self-contained (Create bundles Flywheel/Ponder/Registrate, AnvilCraft bundles anvillib and its
+# own Registrate), so this is still the cheapest boot in the matrix at two jars.
+# Do NOT run tagtest-gates.txt here. Classify with tools\CountSuite.ps1.
+# Expected: 16 passed / 0 failed / 6 expected.
+#
+# WHY ANVILCRAFT WAS ADDED HERE. Gate _3 gates TWO items into c:flour - create:wheat_flour and,
+# since D2, anvilcraft:flour. Create alone proved the closed half for one of them. Adding the mod
+# that owns the other costs no extra boot and makes the closed half complete. It also brings the
+# only release-jar coverage D2's chocolate and cream bridges have, and S7 is now this same pair
+# plus Pam's, which opens the gate.
+#
+# What this boot proves:
+#   gate _3 (bountifulfares|farm_and_charm|pamhc2foodcore) CLOSED while BOTH of its gated flours
+#           exist. The only boot that can show that; S7 is the OPEN counterpart (review TV-2).
+#   gate _1 (anvilcraft|create) OPEN - both rescuers are loaded - and EMPTY, because its single
+#           member is Pam's doughitem and Pam's is absent. An applied-but-empty overlay is the
+#           case a `# expect: Unknown item tag` probe cannot distinguish, so it is asserted as a
+#           real negative instead.
+#   gate _9 (farm_and_charm) CLOSED with Create's AND AnvilCraft's dough both present.
+#   D2's ungated AnvilCraft bridges: three chocolates into c:chocolates and c:chocolatebar, and
+#           anvilcraft:cream into c:cream. Nothing else here defines any of those three tags, so
+#           they exist only because Pantrywork ships them - which is the point.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
+# --- liveness first: both mods really are loaded, or every negative below proves nothing.
+# c:flours is Create's own tag and holds its flour whatever Pantrywork does. ---
 item replace block 8 -60 8 container.0 with create:wheat_flour
-# Create is loaded (its own c:flours holds the flour), or the negatives below prove nothing
 execute if items block 8 -60 8 container.0 #c:flours
-# gate _2 CLOSED: c:flour exists here only through Pantrywork's generated flour.json
+# gate _3 CLOSED: c:flour exists here only through Pantrywork's generated flour.json, and the
+# 2/3-wheat flour has no rescuer
 execute unless items block 8 -60 8 container.0 #c:flour
-# ...and the overlay's own tag is undefined (a leaked overlay answers "Test failed")
+item replace block 8 -60 8 container.0 with anvilcraft:flour
+execute if items block 8 -60 8 container.0 #c:flours
+execute unless items block 8 -60 8 container.0 #c:flour
+# ...and the overlay's own tag is undefined (a LEAKED overlay answers "Test failed" here)
 # expect: Unknown item tag
-execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm_or_kaleidoscope_cookery_or_pamhc2foodcore/c/flour
+execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm_or_pamhc2foodcore/c/flour
+# --- gate _9 CLOSED with both doughs present: neither reaches Croptopia's c:doughs dialect,
+# while both sit in the canonical axis and in Pam's c:dough name (ungated PASSes) ---
 item replace block 8 -60 8 container.0 with create:dough
-# Create's own c:foods/dough, and Pam's c:dough name (ungated PASS; defined by our dough.json)
 execute if items block 8 -60 8 container.0 #c:foods/dough
 execute if items block 8 -60 8 container.0 #c:dough
-# gate _9 (Farm & Charm) CLOSED: Create dough out of Croptopia's c:doughs (our doughs.json)
 execute unless items block 8 -60 8 container.0 #c:doughs
-# gate _5 OPEN: its overlay tag exists (it lists Pam's dough, absent here, so it is empty)
-execute unless items block 8 -60 8 container.0 #pantrywork:gated/create/bridged/foods_dough
-# --- the other 0.8.0 overlays are all closed on a Create-only boot ---
+item replace block 8 -60 8 container.0 with anvilcraft:dough
+execute if items block 8 -60 8 container.0 #c:dough
+execute unless items block 8 -60 8 container.0 #c:doughs
+# --- gate _1 OPEN but EMPTY: the overlay applied (both its rescuers are here), so its tag
+# RESOLVES - and holds only Pam's dough, which is not installed. AnvilCraft's own dough is in
+# the base bridged/foods_dough file, not in the gated one, so it must NOT be a member here. ---
+execute unless items block 8 -60 8 container.0 #pantrywork:gated/anvilcraft_or_create/bridged/foods_dough
+execute if items block 8 -60 8 container.0 #pantrywork:bridged/foods_dough
+# --- D2: the chocolate and cream families, which Pantrywork bridges and nothing here defines ---
+item replace block 8 -60 8 container.0 with anvilcraft:cream
+execute if items block 8 -60 8 container.0 #c:cream
+item replace block 8 -60 8 container.0 with anvilcraft:chocolate
+execute if items block 8 -60 8 container.0 #c:chocolates
+execute if items block 8 -60 8 container.0 #c:chocolatebar
+item replace block 8 -60 8 container.0 with anvilcraft:chocolate_black
+execute if items block 8 -60 8 container.0 #c:chocolates
+item replace block 8 -60 8 container.0 with anvilcraft:chocolate_white
+execute if items block 8 -60 8 container.0 #c:chocolatebar
+# --- the other overlays are all closed on a Create+AnvilCraft boot ---
 item replace block 8 -60 8 container.0 with minecraft:stone
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm/c/flour
+# expect: Unknown item tag
+execute if items block 8 -60 8 container.0 #pantrywork:gated/farm_and_charm/c/doughs
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/farmersdelight/bridged/foods_raw_chicken
 # expect: Unknown item tag

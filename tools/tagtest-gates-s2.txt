@@ -1,5 +1,5 @@
 # Gate scenario S2 (tools/neo-server-1211): S1 + Pam's HarvestCraft 2 Food Core.
-# NO Croptopia. See tools/tagtest-gates.txt for setup.
+# NO Croptopia. Jar list: tools/gate-scenarios.json. See tools/tagtest-gates.txt for setup.
 # Expected: 15 passed / 0 failed / 4 expected.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
@@ -19,11 +19,12 @@ execute if items block 8 -60 8 container.0 #c:cheese
 execute unless items block 8 -60 8 container.0 #c:cheeses
 item replace block 8 -60 8 container.0 with pamhc2foodcore:saltitem
 execute if items block 8 -60 8 container.0 #c:salt
-# gate _4 CLOSED (no Cook's, no Croptopia) and gate _12 CLOSED (no Hearth and Harvest), so
+# gate _5 CLOSED (no Cook's, no Croptopia) and gate _12 CLOSED (no Hearth and Harvest), so
 # Pam's 1/8 salt reaches neither Meadow's c:salts nor the new c:dusts/salt dialect
 execute unless items block 8 -60 8 container.0 #c:salts
 execute unless items block 8 -60 8 container.0 #c:dusts/salt
-# Pam's flour is its own, and its dough is GATEd on Create (closed here); its pasta is EXCLUDEd
+# Pam's flour is its own, and its dough is GATEd on AnvilCraft-or-Create (closed here, which is
+# the CLOSED half of gate _1 at item level; S7 is the open half); its pasta is EXCLUDEd
 item replace block 8 -60 8 container.0 with pamhc2foodcore:flouritem
 execute if items block 8 -60 8 container.0 #c:flour
 item replace block 8 -60 8 container.0 with pamhc2foodcore:doughitem
@@ -39,7 +40,7 @@ item replace block 8 -60 8 container.0 with minecraft:stone
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/cookscollection_or_croptopia/c/salts
 # expect: Unknown item tag
-execute if items block 8 -60 8 container.0 #pantrywork:gated/create/bridged/foods_dough
+execute if items block 8 -60 8 container.0 #pantrywork:gated/anvilcraft_or_create/bridged/foods_dough
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/croptopia/c/cheeses
 # expect: Unknown item tag

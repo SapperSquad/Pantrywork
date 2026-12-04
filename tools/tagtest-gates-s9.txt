@@ -1,6 +1,6 @@
 # Gate scenario S9 (tools/neo-server-1211), NEW in 0.8.0.
-# Pantrywork release jar + Farmer's Delight 1.3.2 + Kaleidoscope Cookery 1.6.0 + Rustic
-# Delight 1.7.1. No Pam's, no Croptopia, no Meadow. Do NOT run tagtest-gates.txt here.
+# Pantrywork release jar + Farmer's Delight + Kaleidoscope Cookery + Rustic Delight. No Pam's,
+# no Croptopia, no Meadow. Jar list: tools/gate-scenarios.json. Do NOT run tagtest-gates.txt here.
 # Expected: 20 passed / 0 failed / 3 expected.
 #
 # What this boot proves, all at ITEM level and all without Croptopia:

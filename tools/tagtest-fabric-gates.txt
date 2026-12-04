@@ -38,13 +38,13 @@ execute unless items block 8 -60 8 container.0 #pantrywork:gated/farmersdelight_
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm/c/flour
 # expect: Unknown item tag
-execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm_or_kaleidoscope_cookery_or_pamhc2foodcore/c/flour
+execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm_or_pamhc2foodcore/c/flour
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/cookscollection/c/salt
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/cookscollection/c/salts
 # expect: Unknown item tag
-execute if items block 8 -60 8 container.0 #pantrywork:gated/create/bridged/foods_dough
+execute if items block 8 -60 8 container.0 #pantrywork:gated/anvilcraft_or_create/bridged/foods_dough
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/culturaldelights_or_rusticdelight/bridged/vegetable
 # expect: Unknown item tag

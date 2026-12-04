@@ -11,15 +11,20 @@ execute if items block 8 -60 8 container.0 #pantrywork:food_component/dairy
 # harness has neither. Both tags are still DEFINED here - Pantrywork's own generated
 # milk.json / milks.json create them - so these lines report "Test passed" when the
 # bottle is absent. An undefined tag would print "Unknown item tag" instead, which is a
-# failure to count, never a pass. Expected on this suite: 9 passed, 0 failed.
+# failure to count, never a pass. Expected on this suite: 7 passed, 0 failed.
+#
+# 0.11.0 REMOVED TWO LINES HERE, and the reason is the same hazard this header describes. They
+# asserted Farmer's Delight's half-porkchop bacon OUT of Pam's whole-chop c:rawpork and vanilla's
+# porkchop IN, and the comment above them said "the tag exists here only through Pantrywork's own
+# file, which still lists the chop". D3 deleted that file: it held one entry, minecraft:porkchop,
+# which Pam's already lists itself. On THIS harness - FD Refabricated and Fabric API, no Pam's -
+# c:rawpork therefore has no definer at all, both lines answered "Unknown item tag", and
+# CountSuite scored them FAILED. No reach was lost, because every recipe reader of c:rawpork is a
+# Pam's module which defines the tag itself; there was simply nothing left to assert. The claim
+# lives on the full dev boot, in tools/tagtest-feedback.txt.
+#   python -I tools/CheckGateScenarios.py --harnesses   # finds this class across every harness
 execute unless items block 8 -60 8 container.0 #c:milk
 execute unless items block 8 -60 8 container.0 #c:milks
-# FD bacon is half a porkchop: kept out of Pam's whole-chop c:rawpork since 0.7.0.
-# The tag exists here only through Pantrywork's own file, which still lists the chop.
-item replace block 8 -60 8 container.0 with farmersdelight:bacon
-execute unless items block 8 -60 8 container.0 #c:rawpork
-item replace block 8 -60 8 container.0 with minecraft:porkchop
-execute if items block 8 -60 8 container.0 #c:rawpork
 item replace block 8 -60 8 container.0 with farmersdelight:bone_broth
 execute if items block 8 -60 8 container.0 #c:stock
 item replace block 8 -60 8 container.0 with minecraft:bread

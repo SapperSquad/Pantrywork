@@ -541,9 +541,18 @@ execute if items block 8 -60 8 container.0 #c:foods
 # Stone in the slot: these five tag ids do not exist with the rescuer sets this version
 # derives. "Test failed" means the overlay exists and leaked; "Test passed" means the gate
 # set moved and every gate suite plus AuditRoles check 5 needs re-cutting with it.
+#
+# Every one of the five is a RETIRED key, not a closed gate: an id this project generated in
+# an older release and must never generate again. That distinction is invisible to CountSuite,
+# which sees the same "Unknown item tag" either way, so each carries a `# retired-id:` marker
+# for tools/CheckGateScenarios.py --probes. Without the marker that tool cannot tell a canary
+# like these from a probe that has simply rotted - and it found four of those elsewhere.
 item replace block 8 -60 8 container.0 with minecraft:stone
+# retired-id: pre-0.8.0 narrow key; widened to cookscollection_or_croptopia when Cook's
+# Collection began defining c:salts as exactly #c:dusts/salt
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/croptopia/c/salts
+# retired-id: pre-0.8.0 narrow key; widened to croptopia_or_kaleidoscope_cookery
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/croptopia/c/vegetables
 # 0.11.0: this canary FIRED, and correctly. Kaleidoscope Cookery 1.7.0 moved its flour
@@ -551,10 +560,13 @@ execute if items block 8 -60 8 container.0 #pantrywork:gated/croptopia/c/vegetab
 # of the rescuer list; the gate rekeyed 4 rescuers -> 3 and its overlay renumbered _2 -> _3.
 # The id this line used to watch is now REAL, so the line now watches the RETIRED 4-rescuer
 # id, which must stay unknown. KC is still a rescuer on c:raw_fishes and c:vegetables.
+# retired-id: the 4-rescuer flour key, retired at 0.11.0 by the Kaleidoscope move above
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm_or_kaleidoscope_cookery_or_pamhc2foodcore/c/flour
+# retired-id: pre-0.8.0 narrow key; the c:raw_fishes gate is keyed on kaleidoscope_cookery
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/croptopia/c/raw_fishes
+# retired-id: pre-0.8.0 narrow key; the c:vegetables gate is keyed on both rescuers
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/kaleidoscope_cookery/c/vegetables
 

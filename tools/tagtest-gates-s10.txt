@@ -1,6 +1,8 @@
 # Gate scenario S10 (tools/neo-server-1211), NEW in 0.8.0.
-# Pantrywork release jar + Let's Do Farm & Charm 1.1.23 + Architectury + Kaleidoscope
-# Cookery 1.6.0. NO Farmer's Delight. Do NOT run tagtest-gates.txt here.
+# Pantrywork release jar + Let's Do Farm & Charm + Architectury + Foundation + Kaleidoscope
+# Cookery. NO Farmer's Delight. Jar list: tools/gate-scenarios.json. Foundation is NEW at 0.11.0:
+# Farm & Charm 1.1.30 and Meadow 1.4.11 both hard-require `foundation [1.1.0,)`, a library that
+# did not exist when this matrix was written. Do NOT run tagtest-gates.txt here.
 # Expected: 7 passed / 0 failed / 3 expected.
 #
 # What this boot proves:
@@ -28,7 +30,7 @@ item replace block 8 -60 8 container.0 with kaleidoscope_cookery:sashimi
 execute unless items block 8 -60 8 container.0 #c:foods/raw_fish
 # --- overlay level ---
 item replace block 8 -60 8 container.0 with minecraft:stone
-# gate _1 is OPEN here (Farm & Charm is a rescuer); its members are Hearth and Harvest's
+# gate _2 is OPEN here (Farm & Charm is a rescuer); its members are Hearth and Harvest's
 # flour and corn meal, absent on this boot, so the tag exists and is empty
 execute unless items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm/c/flour
 # expect: Unknown item tag

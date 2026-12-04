@@ -1,7 +1,10 @@
 # Gate scenario S12 (tools/neo-server-1211), NEW in 0.8.0 - THE BLUEBERRY SCENARIO.
-# Pantrywork release jar + Farmer's Delight 1.3.2 + Hearth and Harvest 1.3.4 + Croptopia 4.2.4
-# + EpheroLib + Oh The Biomes We've Gone 2.6.2 + TerraBlender + CorgiLib + Oh The Trees You'll
-# Grow + GeckoLib. The only release-jar scenario that carries BYG, and the only place the sixth
+# Pantrywork release jar + Farmer's Delight + Hearth and Harvest + Croptopia + EpheroLib + Oh
+# The Biomes We've Gone + TerraBlender + CorgiLib + Oh The Trees You'll Grow + GeckoLib.
+# Jar list: tools/gate-scenarios.json. OTBWG 2.6.4 raised its floor to ohthetreesyoullgrow
+# 5.3.5, so that jar moved too; TerraBlender states its own version only in its MANIFEST, as
+# `${file.jarVersion}` in the toml, which reads as unsatisfied to a naive checker.
+# The only release-jar scenario that carries BYG, and the only place the sixth
 # player report ("blueberries from BYG are incompatible with any other modded blueberry") is
 # proven on the shipped bytes rather than on the dev classpath.
 # Do NOT run tagtest-gates.txt here. Expected: 27 passed / 0 failed / 3 expected.
@@ -24,7 +27,7 @@
 #   * The c:blueberry (SINGULAR) trap: that is Croptopia's SEED tag, and nothing of BYG's is
 #     allowed into it or into c:seeds/blueberry.
 #   * Gate overlays behave normally in a mod set nobody had booted before: _12 and _6 and _10
-#     applied (hearthandharvest, croptopia, farmersdelight all present), _13, _3 and _9 absent.
+#     applied (hearthandharvest, croptopia, farmersdelight all present), _13, _4 and _9 absent.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
 # --- THE FIX: BYG blueberries reach the three blueberry/fruit tags ---
@@ -72,7 +75,7 @@ execute if items block 8 -60 8 container.0 #pantrywork:gated/hearthandharvest/c/
 item replace block 8 -60 8 container.0 with minecraft:stone
 execute unless items block 8 -60 8 container.0 #pantrywork:gated/farmersdelight/bridged/foods_raw_chicken
 execute unless items block 8 -60 8 container.0 #pantrywork:gated/croptopia/c/cheeses
-# --- _13, _3 and _9 CLOSED: no Kaleidoscope Cookery, no Cook's Collection, no Farm & Charm ---
+# --- _13, _4 and _9 CLOSED: no Kaleidoscope Cookery, no Cook's Collection, no Farm & Charm ---
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/kaleidoscope_cookery/c/raw_fishes
 # expect: Unknown item tag

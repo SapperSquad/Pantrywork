@@ -1,5 +1,5 @@
 # Gate scenario S4 (tools/neo-server-1211): S1 + Croptopia (+ EpheroLib) - Croptopia
-# WITHOUT Pam's. See tools/tagtest-gates.txt for setup.
+# WITHOUT Pam's. Jar list: tools/gate-scenarios.json. See tools/tagtest-gates.txt for setup.
 # Expected: 9 passed / 0 failed / 1 expected.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
@@ -19,7 +19,7 @@ execute unless items block 8 -60 8 container.0 #c:dusts/salt
 item replace block 8 -60 8 container.0 with farmersdelight:cabbage_leaf
 execute if items block 8 -60 8 container.0 #pantrywork:gated/croptopia_or_kaleidoscope_cookery/c/vegetables
 execute if items block 8 -60 8 container.0 #c:vegetables
-# --- overlay level: gate _4 is OPEN by Croptopia even with no Pam's salt to put in it ---
+# --- overlay level: gate _5 is OPEN by Croptopia even with no Pam's salt to put in it ---
 item replace block 8 -60 8 container.0 with minecraft:stone
 execute unless items block 8 -60 8 container.0 #pantrywork:gated/cookscollection_or_croptopia/c/salts
 # expect: Unknown item tag

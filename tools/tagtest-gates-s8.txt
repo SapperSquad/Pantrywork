@@ -1,7 +1,7 @@
 # Gate scenario S8 (tools/neo-server-1211), NEW in 0.8.0.
-# Pantrywork release jar + Farmer's Delight 1.3.2 + Rustic Delight 1.7.1 + Pam's HarvestCraft 2
-# Food Core. No Kaleidoscope Cookery, no Croptopia, no Meadow. (Rustic Delight hard-requires
-# farmersdelight.) Do NOT run tagtest-gates.txt here.
+# Pantrywork release jar + Farmer's Delight + Rustic Delight + Pam's HarvestCraft 2 Food Core.
+# No Kaleidoscope Cookery, no Croptopia, no Meadow. (Rustic Delight hard-requires farmersdelight.)
+# Jar list: tools/gate-scenarios.json. Do NOT run tagtest-gates.txt here.
 # Expected: 19 passed / 0 failed / 3 expected.
 #
 # What this boot proves:
@@ -15,7 +15,7 @@
 #   item 8: Pam's 1/2 cooking oil inside Rustic Delight's OWN #rusticdelight:cooking_oil tag
 #           (10 readers). RD's oil is 3/4, so Pam's is exactly x1.50 - the knife-edge PASS
 #           the 0.8.0 refutation accepted rather than invent a mechanism to drop.
-#   gates _4, _12, _13 CLOSED; gate _14 OPEN.
+#   gates _5, _12, _13 CLOSED; gate _14 OPEN.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
 # --- item 11: whole peppers in, cuts out (gate _7 closed: no Croptopia, no KC) ---
@@ -46,7 +46,7 @@ item replace block 8 -60 8 container.0 with farmersdelight:cod_slice
 execute unless items block 8 -60 8 container.0 #c:raw_fishes
 item replace block 8 -60 8 container.0 with rusticdelight:calamari_slice
 execute unless items block 8 -60 8 container.0 #c:raw_fishes
-# --- gate _14 OPEN (Pam's); gates _4 and _12 CLOSED (no Cook's, Croptopia or H&H) ---
+# --- gate _14 OPEN (Pam's); gates _5 and _12 CLOSED (no Cook's, Croptopia or H&H) ---
 item replace block 8 -60 8 container.0 with farmersdelight:milk_bottle
 execute if items block 8 -60 8 container.0 #c:milk
 item replace block 8 -60 8 container.0 with pamhc2foodcore:saltitem

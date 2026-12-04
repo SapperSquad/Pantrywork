@@ -1,157 +1,82 @@
-# =============================================================================
-# !! STALE AS OF 0.11.0 - DO NOT TRUST THE TABLE OR THE SCENARIOS BELOW !!
-# Nothing in this file has been run since the 0.11.0 payload was cut. Three
-# independent reasons, all established in docs/PHASE5-0.11.0.md section 2:
-#
-# 1. THE OVERLAYS RENUMBERED. Overlay numbers are assigned in sorted gate-key
-#    order, so AnvilCraft joining (D2) created a new alphabetically-first key and
-#    shifted everything after it. The gate NUMBERS below are off by one from _1 on.
-#    The tag IDS are what the suites actually assert, so re-cut from this table,
-#    which was re-derived from pack.mcmeta + the overlay directories on 2026-12-03:
-#
-#      _1  anvilcraft|create                        bridged/foods_dough <- Pam's doughitem
-#      _2  bountifulfares|farm_and_charm            c:flour <- H&H flour + corn_meal
-#      _3  bountifulfares|farm_and_charm|pamhc2foodcore
-#                                                   c:flour <- anvilcraft:flour, create:wheat_flour
-#      _4  cookscollection                          c:salt + c:salts <- H&H salt
-#      _5  cookscollection|croptopia                c:salts <- Pam's saltitem
-#      _6  croptopia                                c:cheeses <- Pam's cheese;
-#                                                   c:milks <- FD bottle, H&H goat bottle, Pam's fresh milk
-#      _7  croptopia|kaleidoscope_cookery           c:vegetables <- FD cabbage leaf, CD's 4 cuts,
-#                                                   RD's 9 pepper slices + potato slices
-#      _8  culturaldelights|rusticdelight           bridged/vegetable <- FD cabbage leaf
-#      _9  farm_and_charm                           c:doughs <- anvilcraft, Create, CD, FD, KC, Pam's
-#      _10 farmersdelight                           bridged/foods_raw_chicken <- F&C chicken_parts
-#      _11 farmersdelight|rusticdelight             bridged/raw_fishes <- KC sashimi
-#      _12 hearthandharvest                         c:dusts/salt <- Croptopia salt, Pam's saltitem
-#      _13 kaleidoscope_cookery                     c:raw_fishes <- FD cod/salmon slice,
-#                                                   CD raw calamari, RD calamari slice
-#      _14 pamhc2foodcore                           c:milk <- FD bottle, H&H goat bottle
-#
-#    Two keys CHANGED, not just moved: _1 widened create -> anvilcraft_or_create and
-#    _9 gained anvilcraft:dough (both D2), and _3 LOST kaleidoscope_cookery.
-#
-# 2. EVERY SCENARIO PINS A JAR VERSION THAT MOVED. Substitute throughout:
-#      FarmersDelight-1.21.1-1.3.2.jar          -> 1.3.4
-#      letsdo-meadow-neoforge-1.4.8.jar         -> 1.4.11   (+ letsdo-foundation-neoforge-1.1.0.jar,
-#                                                  a NEW hard dep of Meadow, Vinery and Farm & Charm)
-#      hearthandharvest-1.21.1-1.3.4.jar        -> 1.4.3
-#      kaleidoscopecookery-1.6.0-...            -> 1.7.0
-#      letsdo-farm_and_charm-neoforge-1.1.23.jar-> 1.1.30
-#      Oh-The-Biomes-Weve-Gone-NeoForge-2.6.2   -> 2.6.4
-#      Oh-The-Trees-Youll-Grow-...-5.3.4.jar    -> 5.3.6   (OTBWG 2.6.4 requires >= 5.3.5)
-#    Run tools/CheckJarSet.py over whatever set a scenario ends up with before booting it.
-#
-# 3. S7 IS INVALID AND MUST BE REPLACED, NOT RE-PINNED. It exists to prove the flour
-#    gate OPEN "with Kaleidoscope Cookery as the ONLY rescuer". KC 1.7.0 moved its flour
-#    from c:flour to c:flours/wheat, so it no longer DEFINES c:flour, states no floor on
-#    it, and is not a rescuer there at all - which is exactly why key _3 shrank in (1).
-#    KC remains a rescuer on c:raw_fishes (_13) and c:vegetables (_7), which it still
-#    defines, so S9 and the KC half of S7's intent survive there.
-#
-# ALSO NEW, and it narrows this harness further: NexusLib 1.2.2 raised its floor to
-# [21.1.243,), so BOUNTIFUL FARES now joins Cultural Delights ([21.1.247,)) in being
-# unable to boot tools/neo-server-1211 at all, which is pinned to 21.1.241 on purpose.
-# The note at the end of the scenario list already says Bountiful Fares is never loaded
-# here; it is now impossible rather than merely unscheduled.
-#
-# AND: Cultural Delights 0.19.8 declares cookscollection INCOMPATIBLE for "*", so no
-# boot anywhere can carry both. On the dev side that split tagtest-kaleido.txt and the
-# new tools/tagtest-cooks.txt. It does not bite this harness, where CD cannot boot anyway.
-# =============================================================================
 # Cost-floor GATE scenarios on the NeoForge 1.21.1 RELEASE jar (tools/neo-server-1211,
 # NeoForge 21.1.241, JDK 21). GATEd entries live in pack overlays
-# (src/generated/resources/pantrywork_gate_<n>/, declared in pack.mcmeta) that apply
-# only while one of <mods> is loaded, so a gate is proven only by booting WITH and
-# WITHOUT its mods. One clean boot per scenario (stop, confirm java exited, swap jars).
+# (src/generated/resources/pantrywork_gate_<n>/, declared in pack.mcmeta) that apply only while
+# one of <mods> is loaded, so a gate is proven only by booting WITH and WITHOUT its mods. One
+# clean boot per scenario (stop, confirm java exited, swap jars).
 #
-# 0.8.0 re-cut: 5 overlays became 14, so the matrix grew from S1-S5 to S1-S12. Every
-# `pantrywork:gated/*` id below was read out of src/generated/resources after the phase-C
-# generator run; the overlay NUMBERS are not asserted anywhere (they renumber whenever a
-# gate set is added), only the tag ids, which carry the rescuer list.
+# THE JAR LIST FOR EVERY SCENARIO IS NOW tools/gate-scenarios.json, NOT THIS HEADER.
+# It used to live here as prose, which meant nothing read it: between 0.8.0 and 0.11.0 thirteen
+# pinned jar versions moved and this header still named the old ones. Before booting anything:
+#     python -I tools/CheckGateScenarios.py                 # jars exist, deps closed, floors met
+#     python -I tools/CheckGateScenarios.py --predict        # every suite resolved statically
+#     python -I tools/CheckGateScenarios.py --stage S7       # the mods/ copy list
+# `--predict` resolves the payload + overlays + that scenario's jars and evaluates every
+# assertion, so one run reports every stale line instead of one boot reporting one.
 #
-# THE 14 GATES (overlay number : rescuers : what is gated)
-#   _1  bountifulfares|farm_and_charm                 c:flour <- H&H flour + corn_meal (1/2 wheat)
-#   _2  bountifulfares|farm_and_charm|kaleidoscope_cookery|pamhc2foodcore
-#                                                     c:flour <- create:wheat_flour (2/3 wheat)
-#   _3  cookscollection                               c:salt + c:salts <- H&H salt (1/32)
-#   _4  cookscollection|croptopia                     c:salts <- Pam's saltitem (1/8)
-#   _5  create                                        bridged/foods_dough <- Pam's doughitem
-#   _6  croptopia                                     c:cheeses <- Pam's cheese; c:milks <- FD
-#                                                     bottle, H&H goat bottle, Pam's fresh milk
-#   _7  croptopia|kaleidoscope_cookery                c:vegetables <- FD cabbage leaf, CD's 4
-#                                                     cuts, RD's 9 pepper slices + potato slices
-#   _8  culturaldelights|rusticdelight                bridged/vegetable <- FD cabbage leaf
-#   _9  farm_and_charm                                c:doughs <- Create, CD, FD, KC, Pam's dough
-#   _10 farmersdelight                                bridged/foods_raw_chicken <- F&C chicken_parts
-#   _11 farmersdelight|rusticdelight                  bridged/raw_fishes <- KC sashimi (1/3 fish)
-#   _12 hearthandharvest                              c:dusts/salt <- Croptopia salt, Pam's saltitem
-#   _13 kaleidoscope_cookery                          c:raw_fishes <- FD cod/salmon slice, CD raw
-#                                                     calamari, RD calamari slice (all 1/2 fish)
-#   _14 pamhc2foodcore                                c:milk <- FD bottle, H&H goat bottle
+# THE 14 GATES (overlay number : rescuers : what is gated). The NUMBERS are re-assigned in
+# sorted gate-key order on every generator run, so they move whenever the gate set changes -
+# AnvilCraft joining at 0.11.0 created a new alphabetically-first key and shifted five of them.
+# Suites therefore assert the tag IDS, which carry the rescuer list, and never the numbers.
+#   _1  anvilcraft|create                      bridged/foods_dough <- Pam's doughitem
+#   _2  bountifulfares|farm_and_charm          c:flour <- H&H flour + corn_meal (1/2 wheat)
+#   _3  bountifulfares|farm_and_charm|pamhc2foodcore
+#                                              c:flour <- anvilcraft:flour, create:wheat_flour
+#   _4  cookscollection                        c:salt + c:salts <- H&H salt (1/32)
+#   _5  cookscollection|croptopia              c:salts <- Pam's saltitem (1/8)
+#   _6  croptopia                              c:cheeses <- Pam's cheese; c:milks <- FD bottle,
+#                                              H&H goat bottle, Pam's fresh milk
+#   _7  croptopia|kaleidoscope_cookery         c:vegetables <- FD cabbage leaf, CD's 4 cuts,
+#                                              RD's 9 pepper slices + potato slices
+#   _8  culturaldelights|rusticdelight         bridged/vegetable <- FD cabbage leaf
+#   _9  farm_and_charm                         c:doughs <- anvilcraft, Create, CD, FD, KC, Pam's
+#   _10 farmersdelight                         bridged/foods_raw_chicken <- F&C chicken_parts
+#   _11 farmersdelight|rusticdelight           bridged/raw_fishes <- KC sashimi (1/3 fish)
+#   _12 hearthandharvest                       c:dusts/salt <- Croptopia salt, Pam's saltitem
+#   _13 kaleidoscope_cookery                   c:raw_fishes <- FD cod/salmon slice, CD raw
+#                                              calamari, RD calamari slice (all 1/2 fish)
+#   _14 pamhc2foodcore                         c:milk <- FD bottle, H&H goat bottle
 #
-# SCENARIOS. mods/ holds pantrywork-<version>.jar (the -Prelease build, not a dev jar) plus
-# exactly these jars from tools/work/jars. Dependency-complete as shipped (read out of each
-# jar's neoforge.mods.toml): Cook's Collection, Hearth and Harvest and Rustic Delight each
-# require farmersdelight; Farm & Charm and Meadow require architectury; Croptopia requires
-# epherolib; Create bundles Flywheel/Ponder/Registrate; Kaleidoscope Cookery and Pam's
-# require nothing.
-#   S1  FarmersDelight-1.21.1-1.3.2.jar, letsdo-meadow-neoforge-1.4.8.jar,
-#       architectury-13.0.11-neoforge.jar                      (no Pam's, no Croptopia)
-#   S2  S1 + pamhc2foodcore-NEOFORGE-1.21.1-1.0.4.jar          (Pam's, no Croptopia)
-#   S3  S2 + croptopia-neoforge-1.21.1-4.2.4.jar + EpheroLib-1.21.1-NEO-FORGE-1.2.0.jar
-#                                                              (Pam's AND Croptopia)
-#   S4  S1 + croptopia-neoforge-1.21.1-4.2.4.jar + EpheroLib-1.21.1-NEO-FORGE-1.2.0.jar
-#                                                              (Croptopia, no Pam's)
-#   S5  create-1.21.1-6.0.10.jar ONLY: the one boot where gate _2 is CLOSED while Create's
-#       flour exists. Run ONLY tagtest-gates-s5.txt there.
-#   S6  FarmersDelight-1.21.1-1.3.2.jar, hearthandharvest-1.21.1-1.3.4.jar,
-#       cookscollection-0.6.1.jar, pamhc2foodcore-NEOFORGE-1.21.1-1.0.4.jar
-#       THE SALT FAMILY: gates _3, _4 (by Cook's, not Croptopia) and _12 OPEN; _1 CLOSED
-#       while H&H's flour exists. Run ONLY tagtest-gates-s6.txt (no Meadow, no Croptopia).
-#   S7  create-1.21.1-6.0.10.jar + kaleidoscopecookery-1.6.0-neoforge+mc1.21.1.jar
-#       gate _2 OPEN with Kaleidoscope Cookery as the ONLY rescuer. Only s7.
-#   S8  FarmersDelight + rusticdelight-neoforge-1.21-1.7.1.jar + pamhc2foodcore
-#       Rustic Delight's whole bell peppers IN c:vegetables while gate _7 is CLOSED (so its
-#       slices are out), gate _8 OPEN by Rustic Delight, Pam's oil in RD's own oil tag. Only s8.
-#   S9  FarmersDelight + kaleidoscopecookery + rusticdelight-neoforge-1.21-1.7.1.jar
-#       gates _7 (by KC, no Croptopia), _11 and _13 OPEN at item level. Only s9.
-#   S10 letsdo-farm_and_charm-neoforge-1.1.23.jar, architectury-13.0.11-neoforge.jar,
-#       kaleidoscopecookery-1.6.0-neoforge+mc1.21.1.jar
-#       gate _10 CLOSED while F&C's chicken_parts exists and Kaleidoscope Cookery (a reader
-#       of c:foods/raw_chicken) is loaded; gate _9 OPEN. Only s10.
-#   S11 S10 minus Kaleidoscope Cookery, plus FarmersDelight-1.21.1-1.3.2.jar and
-#       hearthandharvest-1.21.1-1.3.4.jar
-#       gates _1 and _10 OPEN at item level. Only s11.
-#   S12 FarmersDelight-1.21.1-1.3.2.jar, hearthandharvest-1.21.1-1.3.4.jar,
-#       croptopia-neoforge-1.21.1-4.2.4.jar, EpheroLib-1.21.1-NEO-FORGE-1.2.0.jar,
-#       Oh-The-Biomes-Weve-Gone-NeoForge-2.6.2.jar, TerraBlender-neoforge-1.21.1-4.1.0.8.jar,
-#       Corgilib-NeoForge-1.21.1-5.0.0.9.jar, Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.4.jar,
-#       geckolib-neoforge-1.21.1-4.9.3.jar
-#       THE BLUEBERRY SCENARIO: the only release-jar boot that carries Oh The Biomes We've
-#       Gone (its floor is 21.1.173, so unlike Cultural Delights it CAN boot here), with two
-#       real crafts and the soul_fruit exclusion. BYG's last four jars are its hard deps.
-#       Gates _6, _10 and _12 OPEN; _3, _9 and _13 CLOSED. Only s12.
-# Bountiful Fares is never loaded, so the bountifulfares half of gates _1 and _2 is covered
-# only by the dev boots. Cultural Delights CANNOT boot on this harness at all: its
-# neoforge.mods.toml requires neoforge >= 21.1.247 and tools/neo-server-1211 is 21.1.241 on
-# purpose, so the culturaldelights half of gate _8 and CD's four 1/2 cuts in gate _7 are
-# proven only on the dev boot (which pins 21.1.247). Gate _5 is proven CLOSED at item level
-# here (S2) and OPEN at item level only on the dev boot, which carries Create and Pam's.
+# ALL FOURTEEN now get BOTH an open and a closed proof at item level on the release jar, up from
+# thirteen. Gate _1 was the exception: it needs Create-or-AnvilCraft AND Pam's on one boot, which
+# no scenario had, so its open half was dev-boot-only. The 0.11.0 S7 is that boot.
+#
+# TWO MODS CAN NEVER APPEAR IN ANY SCENARIO, and release copy should say so rather than imply the
+# release jar was proven against them. This harness is pinned to 21.1.241 on purpose, so the jar
+# is proven on an older build players actually run:
+#   * Cultural Delights requires neoforge >= 21.1.247. So the culturaldelights half of gate _8 and
+#     CD's four 1/2 cuts in gate _7 are dev-boot proofs only.
+#   * Bountiful Fares, NEW at 0.11.0: NexusLib 1.2.2 raised its floor to >= 21.1.243. So the
+#     bountifulfares half of gates _2 and _3 is now impossible here rather than merely unscheduled.
+# Also dev-boot-only, and for a different reason: Hybrid Delights' three salt bridges (its jar
+# needs hapi + Kotlin for Forge, and its salt item exists only alongside Hybrid Aquatic).
 #
 # On S1-S4 run THIS file (every assertion is true in all four scenarios), then
 # tagtest-gates-s<N>.txt for that scenario, and classify each output with CountSuite:
-#   tools\rcon.ps1 -File tools\tagtest-gates.txt > gates.out
-#   powershell -File tools\CountSuite.ps1 -Suite tools\tagtest-gates.txt -Output gates.out
+#   powershell -ExecutionPolicy Bypass -File tools\rcon.ps1 -File tools\tagtest-gates.txt > gates.out
+#   powershell -ExecutionPolicy Bypass -File tools\CountSuite.ps1 -Suite tools\tagtest-gates.txt -Output gates.out
+# (plain `powershell -File` dies with "running scripts is disabled on this system".)
 # EXPECTED COUNTS (passed / failed / expected):
 #   this file 19/0/7 on each of S1-S4
 #   s1 7/0/4   s2 15/0/4   s3 18/0/1 (incl. one craft)   s4 9/0/1 (incl. one craft)
-#   s5 6/0/5   s6 30/0/5   s7 16/0/4   s8 19/0/3   s9 20/0/3   s10 7/0/3   s11 17/0/3
+#   s5 16/0/6   s6 39/0/5   s7 21/0/4   s8 19/0/3   s9 20/0/3   s10 7/0/3   s11 16/0/3
 #   s12 27/0/3 (incl. two crafts)
-# Every negative below targets a tag that IS defined in that scenario (by Meadow, FD,
-# NeoForge or a Pantrywork file of our own): an undefined tag prints "Unknown item tag"
-# instead of "Test passed" - a failure, never a silent pass. Closed-gate probes are the
-# `# expect: Unknown item tag` lines; a LEAKED overlay answers "Test failed" there.
+# Expected: 19 passed / 0 failed / 7 expected  (this file, on each of S1-S4)
+#
+# A NEGATIVE MUST TARGET A TAG THAT IS DEFINED IN THAT SCENARIO. An undefined tag answers
+# "Unknown item tag", which CountSuite scores FAILED, never a silent pass - so a negative on a tag
+# nobody defines tests nothing and reports a failure. 0.11.0 proved this is not hypothetical: D3
+# deleted three generated files (c:butter, c:rawchicken, c:rawpork) that each held one entry the
+# owning mod already listed. No reach was lost - every recipe reader of all three is a Pam's
+# module, which defines them itself - but on a boot WITHOUT Pam's those tags stopped existing, and
+# four assertions in three release suites were left asserting nothing. S11 was one of them.
+#   python -I tools/CheckGateScenarios.py --harnesses     # proves every asserted tag is defined
+#
+# Closed-gate probes are the `# expect: Unknown item tag` lines, with stone in the slot, so a
+# LEAKED overlay answers "Test failed" (review TV-3). A probe naming an id the payload no longer
+# generates passes for ever while testing nothing - four had rotted that way by 0.11.0:
+#   python -I tools/CheckGateScenarios.py --probes
+# A probe that deliberately watches a RETIRED id must be marked `# retired-id: <why>`.
+#
 # Wipe world/ between scenarios if a chest ever holds an item from a removed mod (spurious
 # "Tried to load invalid item" log line).
 forceload add 0 0
@@ -199,7 +124,7 @@ item replace block 8 -60 8 container.0 with minecraft:stone
 # gates _10 and _11 are OPEN in S1-S4 (Farmer's Delight is loaded in all four)
 execute unless items block 8 -60 8 container.0 #pantrywork:gated/farmersdelight/bridged/foods_raw_chicken
 execute unless items block 8 -60 8 container.0 #pantrywork:gated/farmersdelight_or_rusticdelight/bridged/raw_fishes
-# gate _1: no Bountiful Fares, no Farm & Charm
+# gate _2: no Bountiful Fares, no Farm & Charm
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm/c/flour
 # gate _8: no Cultural Delights, no Rustic Delight
@@ -214,7 +139,7 @@ execute if items block 8 -60 8 container.0 #pantrywork:gated/farm_and_charm/c/do
 # gate _12: no Hearth and Harvest
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/hearthandharvest/c/dusts/salt
-# gate _3: no Cook's Collection (both of its tags)
+# gate _4: no Cook's Collection (both of its tags)
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/cookscollection/c/salt
 # expect: Unknown item tag

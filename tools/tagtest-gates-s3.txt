@@ -1,5 +1,5 @@
 # Gate scenario S3 (tools/neo-server-1211): S2 + Croptopia (+ EpheroLib) - Pam's AND
-# Croptopia. See tools/tagtest-gates.txt for setup.
+# Croptopia. Jar list: tools/gate-scenarios.json. See tools/tagtest-gates.txt for setup.
 # Expected: 18 passed / 0 failed / 1 expected.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
@@ -11,7 +11,7 @@ item replace block 8 -60 8 container.0 with pamhc2foodcore:freshmilkitem
 execute if items block 8 -60 8 container.0 #c:milks
 # gate _6 OPEN for Pam's cheese in the plural tag. Croptopia's c:cheeses has no other path to
 # Pam's cheese, so that line proves the gate. Pam's salt ALSO reaches c:salts without any
-# overlay (Croptopia's c:salts -> #c:salt -> Pam's #c:salt/salt), so gate _4 is proven on the
+# overlay (Croptopia's c:salts -> #c:salt -> Pam's #c:salt/salt), so gate _5 is proven on the
 # overlay's OWN tag and the #c:salts line is reachability only (review TV-1). 0.8.0 renamed
 # that overlay from `croptopia` to `cookscollection_or_croptopia`: Cook's Collection files
 # c:salts as exactly #c:dusts/salt, which with Hearth and Harvest loaded carries a 1/32 salt,

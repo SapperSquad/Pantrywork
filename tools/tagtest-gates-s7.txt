@@ -1,59 +1,86 @@
-# Gate scenario S7 (tools/neo-server-1211), NEW in 0.8.0.
-# Pantrywork release jar + Create 6.0.10 + Kaleidoscope Cookery 1.6.0. Nothing else - both
-# mods require only minecraft/neoforge, so this is the cheapest boot in the matrix.
-# Do NOT run tagtest-gates.txt here. Expected: 16 passed / 0 failed / 4 expected.
+# Gate scenario S7 (tools/neo-server-1211). REPLACED WHOLESALE at 0.11.0.
+# Create 6.0.10 + AnvilCraft 1.5.5 + Pam's HarvestCraft 2 Food Core - S5's pair plus the one
+# rescuer of gate _3 that can boot this harness. Jar list: tools/gate-scenarios.json.
+# Do NOT run tagtest-gates.txt here. Expected: 21 passed / 0 failed / 4 expected.
+#
+# WHY THE OLD S7 COULD NOT BE RE-PINNED. It existed to prove the flour gate OPEN "with
+# Kaleidoscope Cookery as the ONLY rescuer". Kaleidoscope Cookery 1.7.0 moved its flour from
+# c:flour to c:flours/wheat, so it no longer DEFINES c:flour, states no floor on it, and is not a
+# rescuer there at all - which is why that gate key shrank from four rescuers to three. There is
+# no such scenario any more, so re-pinning the jar version would have produced a boot that proved
+# the opposite of its own header. KC remains a rescuer on c:raw_fishes (_13) and c:vegetables
+# (_7), which it still defines, and S9 covers both.
+#
+# Of gate _3's three rescuers, Bountiful Fares cannot boot this harness (NexusLib 1.2.2 needs
+# neoforge >= 21.1.243) and Farm & Charm would drag in architectury + foundation and open gates
+# _2 and _9 as well, muddying the one thing this boot is for. Pam's Food Core is self-contained
+# and rescues on its own.
 #
 # What this boot proves:
-#   gate _2 OPEN with KALEIDOSCOPE COOKERY AS THE ONLY RESCUER - the 0.8.0 churn row that
-#           renamed the flour overlay. KC's millstone flour is exactly 1 wheat, so Create's
-#           2/3 flour is x1.50, inside tolerance. S5 is the same item with the gate CLOSED.
-#   gate _13 and gate _7 OPEN at overlay level (their items all belong to mods not loaded here)
-#   gate _9  CLOSED with Create's AND KC's dough present
-#   gate _11 CLOSED with KC's sashimi present (its rescuers FD and Rustic Delight are absent)
-#   plus the ungated 0.8.0 phase-A/B bridges that need no other mod: KC's fried egg into
-#   c:foods/cooked_egg, its tomato into FD's narrowed c:foods/tomato slot, its raw dough into
-#   c:foods/dough, and its own oil in the wok tag Pantrywork hand-authors.
+#   gate _3 OPEN with PAM'S AS THE ONLY RESCUER, at item level, for BOTH of its gated flours.
+#           Pam's own flour is exactly 1 wheat, so Create's 2/3 is x1.50 - inside tolerance, the
+#           knife-edge the cost model accepts. S5 is the same two items with the gate CLOSED.
+#   gate _1 OPEN AT ITEM LEVEL, which no release-jar boot could do before 0.11.0: it needs
+#           Create-or-AnvilCraft AND Pam's together, and no scenario had both. Pam's doughitem
+#           reaches pantrywork:bridged/foods_dough and so canonical c:foods/dough. S2 is the
+#           same item with the gate closed, so _1 is now the fourteenth of fourteen overlays
+#           with an open AND a closed item-level proof on the shipped jar.
+#   gate _9 CLOSED with THREE doughs present (Create's, AnvilCraft's and Pam's).
+#   gate _14 OPEN but EMPTY - Pam's is loaded so the overlay applies, and its members are FD's
+#           and Hearth and Harvest's milk bottles, neither installed here.
+#   D2's AnvilCraft bridges beside Pam's own equivalents, which is the case that matters: the
+#           chocolate and cream families with two mods in them rather than one.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
+# --- gate _3 OPEN: the overlay's own tag first (the proof), then the dialect tag it feeds ---
 item replace block 8 -60 8 container.0 with create:wheat_flour
-# Create is loaded (its own c:flours holds the flour), or the lines below prove nothing
 execute if items block 8 -60 8 container.0 #c:flours
-# gate _2 OPEN: the overlay's own tag first, then the dialect tag it feeds
-execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm_or_kaleidoscope_cookery_or_pamhc2foodcore/c/flour
+execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm_or_pamhc2foodcore/c/flour
 execute if items block 8 -60 8 container.0 #c:flour
-item replace block 8 -60 8 container.0 with kaleidoscope_cookery:flour
+item replace block 8 -60 8 container.0 with anvilcraft:flour
+execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm_or_pamhc2foodcore/c/flour
 execute if items block 8 -60 8 container.0 #c:flour
-# gate _9 CLOSED: neither Create's nor KC's dough reaches Croptopia's c:doughs dialect
+# the rescuer itself, which is in c:flour on its own authority and needs no overlay
+item replace block 8 -60 8 container.0 with pamhc2foodcore:flouritem
+execute if items block 8 -60 8 container.0 #c:flour
+# --- gate _1 OPEN at item level: Pam's dough through the gated list into the canonical axis ---
+item replace block 8 -60 8 container.0 with pamhc2foodcore:doughitem
+execute if items block 8 -60 8 container.0 #pantrywork:gated/anvilcraft_or_create/bridged/foods_dough
+execute if items block 8 -60 8 container.0 #pantrywork:bridged/foods_dough
+execute if items block 8 -60 8 container.0 #c:foods/dough
+# ...and gate _9 is CLOSED for it at the same time: Croptopia's c:doughs dialect still refuses it
+execute unless items block 8 -60 8 container.0 #c:doughs
+# --- gate _9 CLOSED with all three doughs present ---
 item replace block 8 -60 8 container.0 with create:dough
-execute unless items block 8 -60 8 container.0 #c:doughs
 execute if items block 8 -60 8 container.0 #c:foods/dough
-item replace block 8 -60 8 container.0 with kaleidoscope_cookery:raw_dough
 execute unless items block 8 -60 8 container.0 #c:doughs
-execute if items block 8 -60 8 container.0 #c:dough
+item replace block 8 -60 8 container.0 with anvilcraft:dough
 execute if items block 8 -60 8 container.0 #c:foods/dough
-# ungated 0.8.0 bridges that need nothing else loaded
-item replace block 8 -60 8 container.0 with kaleidoscope_cookery:fried_egg
-execute if items block 8 -60 8 container.0 #c:foods/cooked_egg
-item replace block 8 -60 8 container.0 with kaleidoscope_cookery:tomato
-execute if items block 8 -60 8 container.0 #c:foods/tomato
-item replace block 8 -60 8 container.0 with kaleidoscope_cookery:oil
-execute if items block 8 -60 8 container.0 #kaleidoscope_cookery:oil
-# gate _11 CLOSED: KC's 1/3-fish sashimi stays out of c:foods/raw_fish without FD or RD
-item replace block 8 -60 8 container.0 with kaleidoscope_cookery:sashimi
-execute unless items block 8 -60 8 container.0 #c:foods/raw_fish
+execute unless items block 8 -60 8 container.0 #c:doughs
+# --- D2's chocolate and cream bridges, with Pam's own items in the same tags ---
+item replace block 8 -60 8 container.0 with anvilcraft:cream
+execute if items block 8 -60 8 container.0 #c:cream
+item replace block 8 -60 8 container.0 with pamhc2foodcore:creamitem
+execute if items block 8 -60 8 container.0 #c:cream
+item replace block 8 -60 8 container.0 with anvilcraft:chocolate
+execute if items block 8 -60 8 container.0 #c:chocolates
+execute if items block 8 -60 8 container.0 #c:chocolatebar
+item replace block 8 -60 8 container.0 with anvilcraft:chocolate_white
+execute if items block 8 -60 8 container.0 #c:chocolates
+item replace block 8 -60 8 container.0 with create:bar_of_chocolate
+execute if items block 8 -60 8 container.0 #c:chocolatebar
 # --- overlay level ---
 item replace block 8 -60 8 container.0 with minecraft:stone
-# OPEN because Kaleidoscope Cookery is loaded (both tags are empty here: their members are
-# Farmer's Delight / Cultural Delights / Rustic Delight cuts, none of which is installed)
-execute unless items block 8 -60 8 container.0 #pantrywork:gated/kaleidoscope_cookery/c/raw_fishes
-execute unless items block 8 -60 8 container.0 #pantrywork:gated/croptopia_or_kaleidoscope_cookery/c/vegetables
-# OPEN because Create is loaded
-execute unless items block 8 -60 8 container.0 #pantrywork:gated/create/bridged/foods_dough
+# gate _14 is OPEN (Pam's is loaded) and empty: its members are FD's and H&H's milk bottles
+execute unless items block 8 -60 8 container.0 #pantrywork:gated/pamhc2foodcore/c/milk
+# gate _5's rescuers are Cook's Collection and Croptopia, neither of which is here, so it is
+# CLOSED even though Pam's saltitem - its only member - IS installed. That combination is worth a
+# probe: it is the one shape where a leak would look like a plausible pass.
 # expect: Unknown item tag
-execute if items block 8 -60 8 container.0 #pantrywork:gated/farmersdelight_or_rusticdelight/bridged/raw_fishes
+execute if items block 8 -60 8 container.0 #pantrywork:gated/cookscollection_or_croptopia/c/salts
+# expect: Unknown item tag
+execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm/c/flour
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/farm_and_charm/c/doughs
 # expect: Unknown item tag
-execute if items block 8 -60 8 container.0 #pantrywork:gated/farmersdelight/bridged/foods_raw_chicken
-# expect: Unknown item tag
-execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm/c/flour
+execute if items block 8 -60 8 container.0 #pantrywork:gated/kaleidoscope_cookery/c/raw_fishes
