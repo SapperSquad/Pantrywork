@@ -34,19 +34,18 @@ if (-not (Test-Path (Join-Path $srv $forgeArgs))) {
         "  java -jar forge-1.20.1-47.4.28-installer.jar --installServer `"$srv`""
 }
 
-# The 18 roster jars that actually load on Forge 1.20.1. Everything excluded is excluded for a
-# measured reason - see tools/work/jars-1201/SOURCES.md.
-$compatJars = @(
-  'FarmersDelight-1.20.1-1.3.4.jar', 'BrewinAndChewin-1.20.1-3.2.1.jar', 'cookscollection-0.6.1.jar',
-  'culturaldelights-0.16.7.jar', 'ends_delight-2.6.1+forge.1.20.1.jar',
-  'hearthandharvest-1.20.1-1.4.3.jar', 'oceansdelight-1.0.2-1.20.jar',
-  'rusticdelight-forge-1.20.1-1.7.0.jar', 'kaleidoscopecookery-1.6.0-forge+mc1.20.1.jar',
-  'pamhc2foodcore-1.20.4-1.0.5.jar', 'pamhc2foodextended-1.20.4-1.0.1.jar',
-  'Aquaculture-1.20.1-2.5.7.jar', 'Croptopia-1.20.1-FORGE-4.0.1.jar',
-  'EpheroLib-1.20.1-FORGE-1.2.0.jar', 'letsdo-farm_and_charm-forge-1.0.14.jar',
-  'letsdo-meadow-forge-1.3.25.jar', 'letsdo-vinery-forge-1.4.41.jar',
-  'architectury-9.2.14-forge.jar'
-)
+# The roster is DERIVED: every jar in tools/work/jars-1201 except the ones tools/gate-scenarios.json
+# excludes, each with the reason it cannot boot. This used to be an 18-name hardcoded list and it
+# drifted exactly the way the gate-scenario headers did: after the 0.11.0 refresh it still named
+# Kaleidoscope Cookery 1.6.0 (the jar is now 1.7.0, so the compat boot died on a missing file),
+# and it had never gained AnvilCraft or Create, both of which joined this leg during 0.11.0. A
+# hardcoded list of filenames is a second copy of the jar set, and the second copy is the one
+# nobody updates.
+$spec = Get-Content (Join-Path $root 'tools\gate-scenarios.json') -Raw | ConvertFrom-Json
+$excluded = $spec.forge1201.excluded.PSObject.Properties.Name
+$compatJars = Get-ChildItem $jars -Filter *.jar | Where-Object { $excluded -notcontains $_.Name } |
+              Sort-Object Name | Select-Object -ExpandProperty Name
+if ($compatJars.Count -lt 15) { throw "derived roster is only $($compatJars.Count) jars - check tools\work\jars-1201" }
 
 if (-not $Suite) {
   $Suite = switch ($Scenario) {

@@ -35,68 +35,162 @@
       "name": "neo-server-1211",
       "dir": "tools/neo-server-1211",
       "loader": "neoforge",
-      "suites": ["tagtest-neo26.txt", "tagtest-nofd.txt"],
+      "suites": [
+        "tagtest-neo26.txt",
+        "tagtest-nofd.txt"
+      ],
       "platformJars": [
         "tools/neo-server-1211/libraries/net/neoforged/neoforge/21.1.241/neoforge-21.1.241-universal.jar",
         "tools/neo-server-1211/libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-extra.jar"
-      ]
+      ],
+      "launch": {
+        "kind": "neoforge",
+        "argfile": "libraries/net/neoforged/neoforge/21.1.241/win_args.txt",
+        "jdk": "jdk-21.0.11",
+        "classifier": ""
+      }
     },
     {
       "name": "neo-server-2612",
       "dir": "tools/neo-server-2612",
       "loader": "neoforge",
-      "suites": ["tagtest-neo26-compat.txt", "tagtest-neo26-gates.txt"],
-      "platformJars": ["tools/neo-server-2612/libraries/net/neoforged/neoforge/26.1.2.94/neoforge-26.1.2.94-universal.jar"]
+      "suites": [
+        "tagtest-neo26-compat.txt",
+        "tagtest-neo26-gates.txt"
+      ],
+      "platformJars": [
+        "tools/neo-server-2612/libraries/net/neoforged/neoforge/26.1.2.94/neoforge-26.1.2.94-universal.jar"
+      ],
+      "launch": {
+        "kind": "neoforge",
+        "argfile": "libraries/net/neoforged/neoforge/26.1.2.94/win_args.txt",
+        "jdk": "jdk-26.0.1",
+        "classifier": "neoforge-mc26"
+      }
     },
     {
       "name": "neo-server-262",
       "dir": "tools/neo-server-262",
       "loader": "neoforge",
-      "suites": ["tagtest-neo26-compat262.txt", "tagtest-neo26-feedback.txt", "tagtest-neo26-gates.txt"],
-      "platformJars": ["tools/neo-server-262/libraries/net/neoforged/neoforge/26.2.0.64/neoforge-26.2.0.64-universal.jar"]
+      "suites": [
+        "tagtest-neo26-compat262.txt",
+        "tagtest-neo26-feedback.txt",
+        "tagtest-neo26-gates.txt"
+      ],
+      "platformJars": [
+        "tools/neo-server-262/libraries/net/neoforged/neoforge/26.2.0.64/neoforge-26.2.0.64-universal.jar"
+      ],
+      "launch": {
+        "kind": "neoforge",
+        "argfile": "libraries/net/neoforged/neoforge/26.2.0.64/win_args.txt",
+        "jdk": "jdk-26.0.1",
+        "classifier": "neoforge-mc26"
+      }
     },
     {
       "name": "fabric-server",
       "dir": "tools/fabric-server",
       "loader": "fabric",
-      "suites": ["tagtest-fabric.txt", "tagtest-fabric-gates.txt"],
-      "platformJars": ["tools/fabric-server/versions/1.21.1/server-1.21.1.jar"]
+      "suites": [
+        "tagtest-fabric.txt",
+        "tagtest-fabric-gates.txt"
+      ],
+      "platformJars": [
+        "tools/fabric-server/versions/1.21.1/server-1.21.1.jar"
+      ],
+      "launch": {
+        "kind": "fabric",
+        "serverJar": "fabric-server-1.21.1.jar",
+        "jdk": "jdk-26.0.1",
+        "classifier": "fabric"
+      }
     },
     {
       "name": "fabric-server-12110",
       "dir": "tools/fabric-server-12110",
       "loader": "fabric",
-      "suites": ["tagtest-fabric.txt", "tagtest-fabric-gates.txt"],
-      "platformJars": ["tools/fabric-server-12110/versions/*/server-*.jar"]
+      "suites": [
+        "tagtest-fabric.txt",
+        "tagtest-fabric-gates.txt"
+      ],
+      "platformJars": [
+        "tools/fabric-server-12110/versions/*/server-*.jar"
+      ],
+      "launch": {
+        "kind": "fabric",
+        "serverJar": "fabric-server-1.21.10.jar",
+        "jdk": "jdk-26.0.1",
+        "classifier": "fabric"
+      }
     },
     {
       "name": "fabric-server-12111",
       "dir": "tools/fabric-server-12111",
       "loader": "fabric",
-      "suites": ["tagtest-fabric-fd.txt"],
-      "platformJars": ["tools/fabric-server-12111/versions/1.21.11/server-1.21.11.jar"]
+      "suites": [
+        "tagtest-fabric-fd.txt"
+      ],
+      "platformJars": [
+        "tools/fabric-server-12111/versions/1.21.11/server-1.21.11.jar"
+      ],
+      "launch": {
+        "kind": "fabric",
+        "serverJar": "fabric-server-1.21.11.jar",
+        "jdk": "jdk-26.0.1",
+        "classifier": "fabric"
+      }
     },
     {
       "name": "fabric-server-2612",
       "dir": "tools/fabric-server-2612",
       "loader": "fabric",
-      "suites": ["tagtest-fabric.txt", "tagtest-fabric-gates.txt"],
-      "platformJars": ["tools/fabric-server-2612/versions/*/server-*.jar"]
+      "suites": [
+        "tagtest-fabric.txt",
+        "tagtest-fabric-gates.txt"
+      ],
+      "platformJars": [
+        "tools/fabric-server-2612/versions/*/server-*.jar"
+      ],
+      "launch": {
+        "kind": "fabric",
+        "serverJar": "fabric-server-26.1.2.jar",
+        "jdk": "jdk-26.0.1",
+        "classifier": "fabric-mc26"
+      }
     },
     {
       "name": "fabric-server-262",
       "dir": "tools/fabric-server-262",
       "loader": "fabric",
-      "suites": ["tagtest-fabric.txt", "tagtest-fabric-gates.txt"],
-      "platformJars": ["tools/fabric-server-262/versions/*/server-*.jar"]
+      "suites": [
+        "tagtest-fabric.txt",
+        "tagtest-fabric-gates.txt"
+      ],
+      "platformJars": [
+        "tools/fabric-server-262/versions/*/server-*.jar"
+      ],
+      "launch": {
+        "kind": "fabric",
+        "serverJar": "fabric-server-26.2.jar",
+        "jdk": "jdk-26.0.1",
+        "classifier": "fabric-mc26"
+      }
     }
   ],
   "scenarios": [
     {
       "name": "S1",
       "why": "FD + Meadow, no Pam's and no Croptopia: the bucket floor holds in both of Meadow's milk tags.",
-      "suites": ["tagtest-gates.txt", "tagtest-gates-s1.txt"],
-      "mods": ["farmersdelight", "meadow", "architectury", "foundation"],
+      "suites": [
+        "tagtest-gates.txt",
+        "tagtest-gates-s1.txt"
+      ],
+      "mods": [
+        "farmersdelight",
+        "meadow",
+        "architectury",
+        "foundation"
+      ],
       "jars": [
         "FarmersDelight-1.21.1-1.3.4.jar",
         "letsdo-meadow-neoforge-1.4.11.jar",
@@ -107,8 +201,17 @@
     {
       "name": "S2",
       "why": "S1 + Pam's Food Core. Gate _14 OPEN, gate _6 CLOSED; gate _1 CLOSED with Pam's dough present.",
-      "suites": ["tagtest-gates.txt", "tagtest-gates-s2.txt"],
-      "mods": ["farmersdelight", "meadow", "architectury", "foundation", "pamhc2foodcore"],
+      "suites": [
+        "tagtest-gates.txt",
+        "tagtest-gates-s2.txt"
+      ],
+      "mods": [
+        "farmersdelight",
+        "meadow",
+        "architectury",
+        "foundation",
+        "pamhc2foodcore"
+      ],
       "jars": [
         "FarmersDelight-1.21.1-1.3.4.jar",
         "letsdo-meadow-neoforge-1.4.11.jar",
@@ -120,8 +223,19 @@
     {
       "name": "S3",
       "why": "S2 + Croptopia: Pam's AND Croptopia, both milk gates open, plus a real GATEd craft.",
-      "suites": ["tagtest-gates.txt", "tagtest-gates-s3.txt"],
-      "mods": ["farmersdelight", "meadow", "architectury", "foundation", "pamhc2foodcore", "croptopia", "epherolib"],
+      "suites": [
+        "tagtest-gates.txt",
+        "tagtest-gates-s3.txt"
+      ],
+      "mods": [
+        "farmersdelight",
+        "meadow",
+        "architectury",
+        "foundation",
+        "pamhc2foodcore",
+        "croptopia",
+        "epherolib"
+      ],
       "jars": [
         "FarmersDelight-1.21.1-1.3.4.jar",
         "letsdo-meadow-neoforge-1.4.11.jar",
@@ -135,8 +249,18 @@
     {
       "name": "S4",
       "why": "S1 + Croptopia WITHOUT Pam's: the two milk gates split, _6 open and _14 closed.",
-      "suites": ["tagtest-gates.txt", "tagtest-gates-s4.txt"],
-      "mods": ["farmersdelight", "meadow", "architectury", "foundation", "croptopia", "epherolib"],
+      "suites": [
+        "tagtest-gates.txt",
+        "tagtest-gates-s4.txt"
+      ],
+      "mods": [
+        "farmersdelight",
+        "meadow",
+        "architectury",
+        "foundation",
+        "croptopia",
+        "epherolib"
+      ],
       "jars": [
         "FarmersDelight-1.21.1-1.3.4.jar",
         "letsdo-meadow-neoforge-1.4.11.jar",
@@ -149,8 +273,13 @@
     {
       "name": "S5",
       "why": "Create + AnvilCraft, the two mods that own gate _1 and nothing else. The only boot where gate _3 is CLOSED while BOTH of its gated flours exist. Re-cut at 0.11.0: AnvilCraft added (D2), so both members are now covered, not just Create's.",
-      "suites": ["tagtest-gates-s5.txt"],
-      "mods": ["create", "anvilcraft"],
+      "suites": [
+        "tagtest-gates-s5.txt"
+      ],
+      "mods": [
+        "create",
+        "anvilcraft"
+      ],
       "jars": [
         "create-1.21.1-6.0.10.jar",
         "anvilcraft-neoforge-1.21.1-1.5.5.jar"
@@ -159,8 +288,15 @@
     {
       "name": "S6",
       "why": "THE SALT FAMILY: FD + Hearth and Harvest + Cook's Collection + Pam's. Gates _4, _5 (by Cook's, no Croptopia) and _12 OPEN; _2 CLOSED while H&H's half-wheat flour exists. Since 0.11.0 also the H&H cheese headline and the hops fix.",
-      "suites": ["tagtest-gates-s6.txt"],
-      "mods": ["farmersdelight", "hearthandharvest", "cookscollection", "pamhc2foodcore"],
+      "suites": [
+        "tagtest-gates-s6.txt"
+      ],
+      "mods": [
+        "farmersdelight",
+        "hearthandharvest",
+        "cookscollection",
+        "pamhc2foodcore"
+      ],
       "jars": [
         "FarmersDelight-1.21.1-1.3.4.jar",
         "hearthandharvest-1.21.1-1.4.3.jar",
@@ -171,8 +307,14 @@
     {
       "name": "S7",
       "why": "REPLACED at 0.11.0. Create + AnvilCraft + Pam's Food Core. Gate _3 OPEN with Pam's as the only rescuer that can boot this harness, and gate _1 OPEN AT ITEM LEVEL - which no release-jar boot could do before, because it needs Create-or-AnvilCraft and Pam's together. Also the only release-jar coverage of D2's AnvilCraft bridges. The old S7 proved the flour gate open with Kaleidoscope Cookery as the only rescuer; KC 1.7.0 moved its flour to c:flours/wheat, stopped defining c:flour and is no longer a rescuer there at all, so that scenario cannot exist.",
-      "suites": ["tagtest-gates-s7.txt"],
-      "mods": ["create", "anvilcraft", "pamhc2foodcore"],
+      "suites": [
+        "tagtest-gates-s7.txt"
+      ],
+      "mods": [
+        "create",
+        "anvilcraft",
+        "pamhc2foodcore"
+      ],
       "jars": [
         "create-1.21.1-6.0.10.jar",
         "anvilcraft-neoforge-1.21.1-1.5.5.jar",
@@ -182,8 +324,14 @@
     {
       "name": "S8",
       "why": "FD + Rustic Delight + Pam's: whole bell peppers IN c:vegetables while gate _7 is CLOSED, gate _8 OPEN by Rustic Delight, Pam's oil in RD's own oil tag.",
-      "suites": ["tagtest-gates-s8.txt"],
-      "mods": ["farmersdelight", "rusticdelight", "pamhc2foodcore"],
+      "suites": [
+        "tagtest-gates-s8.txt"
+      ],
+      "mods": [
+        "farmersdelight",
+        "rusticdelight",
+        "pamhc2foodcore"
+      ],
       "jars": [
         "FarmersDelight-1.21.1-1.3.4.jar",
         "rusticdelight-neoforge-1.21-1.7.1.jar",
@@ -193,8 +341,14 @@
     {
       "name": "S9",
       "why": "FD + Kaleidoscope Cookery + Rustic Delight: gates _7 (by KC, no Croptopia), _11 and _13 OPEN at item level.",
-      "suites": ["tagtest-gates-s9.txt"],
-      "mods": ["farmersdelight", "kaleidoscope_cookery", "rusticdelight"],
+      "suites": [
+        "tagtest-gates-s9.txt"
+      ],
+      "mods": [
+        "farmersdelight",
+        "kaleidoscope_cookery",
+        "rusticdelight"
+      ],
       "jars": [
         "FarmersDelight-1.21.1-1.3.4.jar",
         "kaleidoscopecookery-1.7.0-neoforge+mc1.21.1.jar",
@@ -204,8 +358,15 @@
     {
       "name": "S10",
       "why": "Farm & Charm + Kaleidoscope Cookery, NO Farmer's Delight: gate _10 CLOSED while F&C's chicken_parts exists and a reader of c:foods/raw_chicken is loaded; gate _9 OPEN.",
-      "suites": ["tagtest-gates-s10.txt"],
-      "mods": ["farm_and_charm", "architectury", "foundation", "kaleidoscope_cookery"],
+      "suites": [
+        "tagtest-gates-s10.txt"
+      ],
+      "mods": [
+        "farm_and_charm",
+        "architectury",
+        "foundation",
+        "kaleidoscope_cookery"
+      ],
       "jars": [
         "letsdo-farm_and_charm-neoforge-1.1.30.jar",
         "architectury-13.0.11-neoforge.jar",
@@ -216,8 +377,16 @@
     {
       "name": "S11",
       "why": "S10 minus Kaleidoscope Cookery, plus FD + Hearth and Harvest: gates _2 and _10 OPEN at item level. The OPEN half of S10's and S6's assertions.",
-      "suites": ["tagtest-gates-s11.txt"],
-      "mods": ["farm_and_charm", "architectury", "foundation", "farmersdelight", "hearthandharvest"],
+      "suites": [
+        "tagtest-gates-s11.txt"
+      ],
+      "mods": [
+        "farm_and_charm",
+        "architectury",
+        "foundation",
+        "farmersdelight",
+        "hearthandharvest"
+      ],
       "jars": [
         "letsdo-farm_and_charm-neoforge-1.1.30.jar",
         "architectury-13.0.11-neoforge.jar",
@@ -229,8 +398,20 @@
     {
       "name": "S12",
       "why": "THE BLUEBERRY SCENARIO: FD + H&H + Croptopia + Oh The Biomes We've Gone and its four hard deps. The only release-jar boot carrying BYG, with two real crafts and the soul_fruit exclusion.",
-      "suites": ["tagtest-gates-s12.txt"],
-      "mods": ["farmersdelight", "hearthandharvest", "croptopia", "epherolib", "biomeswevegone", "terrablender", "corgilib", "ohthetreesyoullgrow", "geckolib"],
+      "suites": [
+        "tagtest-gates-s12.txt"
+      ],
+      "mods": [
+        "farmersdelight",
+        "hearthandharvest",
+        "croptopia",
+        "epherolib",
+        "biomeswevegone",
+        "terrablender",
+        "corgilib",
+        "ohthetreesyoullgrow",
+        "geckolib"
+      ],
       "jars": [
         "FarmersDelight-1.21.1-1.3.4.jar",
         "hearthandharvest-1.21.1-1.4.3.jar",
@@ -243,5 +424,28 @@
         "geckolib-neoforge-1.21.1-4.9.3.jar"
       ]
     }
-  ]
+  ],
+  "forge1201": {
+    "_comment": [
+      "The Forge 1.20.1 leg. Its roster is DERIVED: every jar in jarsDir except the ones listed",
+      "under 'excluded', each with the reason it cannot boot. boot-forge1201.ps1 used to carry an",
+      "18-name hardcoded list and it drifted exactly as the gate headers did - it still named",
+      "Kaleidoscope Cookery 1.6.0 after the refresh moved that jar to 1.7.0, and it never gained",
+      "AnvilCraft or Create, both of which joined this leg during 0.11.0.",
+      "",
+      "The four exclusions are the 7 unsatisfied dependencies tools/CheckJarSet.py reports on this",
+      "set; that count is the known-good baseline for the Forge leg. A NEW jar that cannot boot",
+      "belongs here with its reason, not quietly left out."
+    ],
+    "dir": "tools/forge-server-1201",
+    "jarsDir": "tools/work/jars-1201",
+    "jdk": "jdk-21.0.11",
+    "argfile": "libraries/net/minecraftforge/forge/1.20.1-47.4.28/win_args.txt",
+    "excluded": {
+      "Oh-The-Biomes-Weve-Gone-Forge-1.8.3.jar": "requires terrablender, corgilib, ohthetreesyoullgrow and geckolib; none has a 1.20.1 build in this set",
+      "fish_of_thieves-mc1.20.1-v3.4.1-forge.jar": "requires yet_another_config_lib_v3",
+      "hybrid_delights-forge-1.20.1-1.3.3.jar": "requires hapi",
+      "refurbished_furniture-forge-1.20.1-1.0.20.jar": "requires framework"
+    }
+  }
 }

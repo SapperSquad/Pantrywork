@@ -150,7 +150,11 @@ if ($ours.Count) { $ours | ForEach-Object { "      $($_.Line)" } }
 if (-not $KeepRunning) {
   & powershell -ExecutionPolicy Bypass -File (Join-Path $root 'tools\rcon.ps1') -Command 'stop' | Out-Null
   for ($i = 0; $i -lt 30 -and -not $p.HasExited; $i++) { Start-Sleep -Seconds 1 }
-  $free = -not (Test-NetConnection -ComputerName 127.0.0.1 -Port 25575 -ErrorAction SilentlyContinue)
-  "stopped    : java exited = $($p.HasExited)"
+  # 25575 must be free before the next scenario boots, or the second server fails to bind RCON
+  # and every suite silently answers against the first one. A raw TcpClient is used rather than
+  # Test-NetConnection, which is not present on every PowerShell on this machine.
+  $busy = $false
+  try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('127.0.0.1', 25575); $busy = $true; $c.Close() } catch { }
+  "stopped    : java exited = $($p.HasExited), port 25575 $(if ($busy) { 'STILL BUSY' } else { 'free' })"
 }
 exit $failed

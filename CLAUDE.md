@@ -1031,7 +1031,69 @@ Log scan clean: zero hits on pack.mcmeta / overlay / pantrywork_gate / pantrywor
 `milkshim 15/0` closes the `c:milk` question the last resume point flagged: its definer
 swapped *inside* this release and it is now live-proven.
 
-### THE NEXT THING TO DO: re-cut the gate suites, then the release harness
+### Phase 5 release side: 24 of ~27 boots DONE and GREEN (2026-12-03)
+
+**The gate suites are re-cut and the whole modern release matrix is booted.** `docs/PHASE5-0.11.0.md`
+section 7 is the record. Jars are built, verified and staged in `dist/0.11.0`:
+
+| leg | SHA-1 | roster |
+|---|---|---|
+| `pantrywork-0.11.0.jar` | C72D7EADB6AB79978FF1EA9F6DA8143417648AD3 | 25 |
+| `-fabric` | 4D3099A251A6E41631426CB5F6A8A23381678C60 | — |
+| `-fabric-mc26` | 715B172E13EA4221C086680F27FFC327AEAACEA5 | — |
+| `-neoforge-mc26` | 2457E25EDBA7ACAA5ECE6E722A51ADD1C48DCD5B | 12 |
+| `-forge-mc1201` | 6EDAE1DCCC746E612A92349DB205B9466268EFC6 | 22 |
+
+149 payload files on the four 1.21/26.x jars (byte-identical to each other and to src), 108 on the
+Forge jar. **Every count below was predicted statically BEFORE booting and every boot matched.**
+
+neo-server-1211 (13 boots): solo neo26 5/0 + nofd 4/1 (the cake line, by design); S1-S4 each
+gates **19/0+7** plus s1 7/0+4, s2 15/0+4, s3 18/0+1, s4 9/0+1; **s5 16/0+6**, **s6 39/0+5**,
+**s7 21/0+4**, s8 19/0+3, s9 20/0+3, s10 7/0+3, **s11 16/0+3**, s12 27/0+3.
+Fabric (5 harnesses): fabric-server / -12110 / -2612 / -262 each tagtest-fabric 7/0 +
+fabric-gates **22/0+10**; -12111 tagtest-fabric-fd **7/0**. No-Fabric-API boot: refused, "Mod
+resolution failed", no world created, harness restored.
+neo-server-2612: compat 7/0, neo26-gates 7/0+12, solo 5/0. neo-server-262: compat262 5/0,
+**neo26-feedback 36/0**, neo26-gates 7/0+12, solo 5/0.
+Log scans clean on all 24 - zero hits on pack.mcmeta / overlay / pantrywork_gate /
+pantrywork:gated / "Failed to load" / "Missing data pack" / "Tried to load invalid", and the only
+"Couldn't load tag" lines are the documented KC-without-Quark pair on S9 and S10.
+
+**New drivers - use them, do not hand-boot.** `tools/boot-neo1211.ps1 -Scenario S7`,
+`tools/boot-harness.ps1 -Harness fabric-server [-Solo|-NoFabricApi]`. Both take the jar list and
+the per-line JDK/classifier from `tools/gate-scenarios.json`; `-Solo`/`-NoFabricApi` restore the
+harness in a `finally` block.
+
+### THE NEXT THING TO DO: finish the Forge 1.20.1 leg
+
+**It is the only leg left, and it is MID-REGENERATION right now.** Its two suites are GENERATED
+and were last derived against the 0.10.0 payload, three payload commits ago (refresh, D1, D2), so
+they had to be re-cut:
+
+- `tools/testpack-1201/data` was DELETED and `GenForge1201Suites.py solo` re-run: the solo suite is
+  current (**50 assertions, 20 tags**) and the pack holds **20 predicates**.
+- **The compat half is NOT regenerated.** `write_pack` is additive, so the compat predicates are
+  gone and `tools/tagtest-forge1201-compat.txt` (338 assertions) cannot pass until it is re-derived.
+  Do not interpret a failure there as a payload defect.
+
+The four-step procedure, which needs a RUNNING compat server for the middle step:
+```
+powershell -ExecutionPolicy Bypass -File tools\boot-forge1201.ps1 -Scenario compat -KeepRunning
+python -I tools\GenForge1201Suites.py compat --candidates
+powershell -ExecutionPolicy Bypass -File tools\rcon.ps1 -File tools\work\forge1201-existence.txt > tools\work\forge1201-existence.out
+python -I tools\GenForge1201Suites.py compat --final tools\work\forge1201-existence.out
+```
+Then **re-boot** (regenerating the pack against a running server invalidates that world) and run
+`-Scenario solo`, `-Scenario compat` and `-Scenario control`.
+
+**Already fixed on the way in:** `boot-forge1201.ps1` carried an 18-name hardcoded roster that had
+drifted exactly as the gate headers did - it still named Kaleidoscope Cookery 1.6.0 (the jar is
+1.7.0, so the compat boot died on a missing file) and had never gained AnvilCraft or Create, both
+of which joined this leg in 0.11.0. The roster is now DERIVED: every jar in `tools/work/jars-1201`
+minus the four `gate-scenarios.json` excludes, each with its reason. **20 jars**, and the four
+exclusions are exactly the 7 unsatisfied deps `CheckJarSet.py` reports as that leg's baseline.
+
+### The gate re-cut (done; here for the index)
 
 **`tagtest-gates.txt` and `tagtest-gates-s1..s12.txt` are stale, and they BLOCK the whole
 release harness** - S1-S12 are what that harness runs. Three separate reasons:
