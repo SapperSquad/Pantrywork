@@ -1,3 +1,64 @@
+# =============================================================================
+# !! STALE AS OF 0.11.0 - DO NOT TRUST THE TABLE OR THE SCENARIOS BELOW !!
+# Nothing in this file has been run since the 0.11.0 payload was cut. Three
+# independent reasons, all established in docs/PHASE5-0.11.0.md section 2:
+#
+# 1. THE OVERLAYS RENUMBERED. Overlay numbers are assigned in sorted gate-key
+#    order, so AnvilCraft joining (D2) created a new alphabetically-first key and
+#    shifted everything after it. The gate NUMBERS below are off by one from _1 on.
+#    The tag IDS are what the suites actually assert, so re-cut from this table,
+#    which was re-derived from pack.mcmeta + the overlay directories on 2026-12-03:
+#
+#      _1  anvilcraft|create                        bridged/foods_dough <- Pam's doughitem
+#      _2  bountifulfares|farm_and_charm            c:flour <- H&H flour + corn_meal
+#      _3  bountifulfares|farm_and_charm|pamhc2foodcore
+#                                                   c:flour <- anvilcraft:flour, create:wheat_flour
+#      _4  cookscollection                          c:salt + c:salts <- H&H salt
+#      _5  cookscollection|croptopia                c:salts <- Pam's saltitem
+#      _6  croptopia                                c:cheeses <- Pam's cheese;
+#                                                   c:milks <- FD bottle, H&H goat bottle, Pam's fresh milk
+#      _7  croptopia|kaleidoscope_cookery           c:vegetables <- FD cabbage leaf, CD's 4 cuts,
+#                                                   RD's 9 pepper slices + potato slices
+#      _8  culturaldelights|rusticdelight           bridged/vegetable <- FD cabbage leaf
+#      _9  farm_and_charm                           c:doughs <- anvilcraft, Create, CD, FD, KC, Pam's
+#      _10 farmersdelight                           bridged/foods_raw_chicken <- F&C chicken_parts
+#      _11 farmersdelight|rusticdelight             bridged/raw_fishes <- KC sashimi
+#      _12 hearthandharvest                         c:dusts/salt <- Croptopia salt, Pam's saltitem
+#      _13 kaleidoscope_cookery                     c:raw_fishes <- FD cod/salmon slice,
+#                                                   CD raw calamari, RD calamari slice
+#      _14 pamhc2foodcore                           c:milk <- FD bottle, H&H goat bottle
+#
+#    Two keys CHANGED, not just moved: _1 widened create -> anvilcraft_or_create and
+#    _9 gained anvilcraft:dough (both D2), and _3 LOST kaleidoscope_cookery.
+#
+# 2. EVERY SCENARIO PINS A JAR VERSION THAT MOVED. Substitute throughout:
+#      FarmersDelight-1.21.1-1.3.2.jar          -> 1.3.4
+#      letsdo-meadow-neoforge-1.4.8.jar         -> 1.4.11   (+ letsdo-foundation-neoforge-1.1.0.jar,
+#                                                  a NEW hard dep of Meadow, Vinery and Farm & Charm)
+#      hearthandharvest-1.21.1-1.3.4.jar        -> 1.4.3
+#      kaleidoscopecookery-1.6.0-...            -> 1.7.0
+#      letsdo-farm_and_charm-neoforge-1.1.23.jar-> 1.1.30
+#      Oh-The-Biomes-Weve-Gone-NeoForge-2.6.2   -> 2.6.4
+#      Oh-The-Trees-Youll-Grow-...-5.3.4.jar    -> 5.3.6   (OTBWG 2.6.4 requires >= 5.3.5)
+#    Run tools/CheckJarSet.py over whatever set a scenario ends up with before booting it.
+#
+# 3. S7 IS INVALID AND MUST BE REPLACED, NOT RE-PINNED. It exists to prove the flour
+#    gate OPEN "with Kaleidoscope Cookery as the ONLY rescuer". KC 1.7.0 moved its flour
+#    from c:flour to c:flours/wheat, so it no longer DEFINES c:flour, states no floor on
+#    it, and is not a rescuer there at all - which is exactly why key _3 shrank in (1).
+#    KC remains a rescuer on c:raw_fishes (_13) and c:vegetables (_7), which it still
+#    defines, so S9 and the KC half of S7's intent survive there.
+#
+# ALSO NEW, and it narrows this harness further: NexusLib 1.2.2 raised its floor to
+# [21.1.243,), so BOUNTIFUL FARES now joins Cultural Delights ([21.1.247,)) in being
+# unable to boot tools/neo-server-1211 at all, which is pinned to 21.1.241 on purpose.
+# The note at the end of the scenario list already says Bountiful Fares is never loaded
+# here; it is now impossible rather than merely unscheduled.
+#
+# AND: Cultural Delights 0.19.8 declares cookscollection INCOMPATIBLE for "*", so no
+# boot anywhere can carry both. On the dev side that split tagtest-kaleido.txt and the
+# new tools/tagtest-cooks.txt. It does not bite this harness, where CD cannot boot anyway.
+# =============================================================================
 # Cost-floor GATE scenarios on the NeoForge 1.21.1 RELEASE jar (tools/neo-server-1211,
 # NeoForge 21.1.241, JDK 21). GATEd entries live in pack overlays
 # (src/generated/resources/pantrywork_gate_<n>/, declared in pack.mcmeta) that apply

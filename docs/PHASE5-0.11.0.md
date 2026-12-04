@@ -1,0 +1,369 @@
+# Phase 5 — the live suites (0.11.0)
+
+Companion to `docs/DECISIONS-0.11.0.md` (D1–D4, the payload decisions) and
+`docs/REFRESH-0.11.0.md` (GATE 1, the jar refresh). Those two are about **paper**:
+arithmetic, static gates, diffs. This one is about **booting it**.
+
+SapperSquad's brief for the release: *"i would rather do a big update. i just want the
+time and effort spent making sure everything works flawlessly before we publish."*
+Phase 5 is where that effort goes.
+
+---
+
+## 1. Three defects found BEFORE a single boot succeeded
+
+Each one would have made a passing boot meaningless. They are listed first because the
+order matters: none of the suite results below could be trusted until all three were fixed.
+
+### 1.1 build.gradle had drifted 13 jars behind the measurement base
+
+The Phase 1 refresh moved 13 jars to new versions in `tools/work/jars`. `build.gradle`
+still named the old filenames, and **nothing compared the two.**
+
+Gradle's `runtimeOnly files('…/foo.jar')` does **not** fail when the path does not exist.
+The entry is silently dropped, FML never discovers the mod, and `runServer` boots happily
+without it. `CountSuite.ps1` then scores an assertion against a missing mod's item as
+*expected* (the `item replace` errors with "Unknown item", so nothing is asserted) rather
+than as *failed*. **A dev boot missing thirteen mods would have read as a clean run.**
+
+Fixed by re-pinning all 13, adding AnvilCraft (D2), and bumping
+`farmers_delight_version` 1.21.1-1.3.2 → 1.3.4 to match the jar the payload was generated
+from. `tools/CheckDevClasspath.py` is the new instrument: it proves every pinned path
+exists, that no mod is pinned at two versions, and that the maven-resolved Farmer's
+Delight is the same one the jar set holds. Mutation-tested against all four faults
+including a reconstruction of this exact bug.
+
+Three dependency facts the refresh had introduced, each read out of a `mods.toml`:
+
+| fact | consequence |
+|---|---|
+| `letsdo-foundation` is a NEW hard dep of Vinery (≥1.0.7), Meadow and Farm & Charm (≥1.1.0) | added; none of the three required it at 0.10.0 |
+| Fish of Thieves 21.1.3.1 swapped Cloth Config for `yet_another_config_lib_v3` (≥3.8) | added. **Cloth Config is now required by nothing** — kept because it has always booted here, not because anything needs it |
+| Cultural Delights 0.19.8 DROPPED its `cookscollection` hard dep | Cook's stays on its own merits: it owns `cookscollection:cooking_oil`, which is costed |
+
+Also measured, and it narrows the release harness: **NexusLib 1.2.2 raised its floor to
+`[21.1.243,)`**, so Bountiful Fares now joins Cultural Delights (`[21.1.247,)`) in being
+unable to boot `tools/neo-server-1211` at all, which is pinned to 21.1.241 on purpose.
+
+### 1.2 Cultural Delights 0.19.8 now BREAKS Cook's Collection
+
+The first boot that got past Gradle died before Minecraft started:
+
+```
+Mod culturaldelights is incompatible with cookscollection any
+```
+
+CD 0.18.x **required** `cookscollection`. CD 0.19.8 declares
+`type = "incompatible", modId = "cookscollection", versionRange = "*"`. A hard pre-load
+FATAL, no world created. The two can never be loaded together again.
+
+**Neither existing instrument saw it.** An `incompatible` block is not a required
+dependency, so `CheckJarSet.py` called the set clean — and so did a required-dependency
+scan written during the investigation. Only booting found it. `CheckJarSet.py` now has a
+third check, `MUTUALLY EXCLUSIVE MODS`.
+
+It binds the **boot** only. The generator and `AuditRoles.ps1` read jars from disk and
+never load them, so the payload still bridges both mods and `tools/work/jars` keeps both
+jars on purpose.
+
+So the 0.8.0 addon suite split, one suite per boot:
+
+```
+gradlew runServer                      -> Cultural Delights -> tools/tagtest-kaleido.txt
+gradlew runServer -PnoCulturalDelights -> Cook's Collection -> tools/tagtest-cooks.txt
+```
+
+CD takes the default because it is much the bigger payload contributor (four ½ cuts in
+gate `_7`, `raw_calamari` in `_13`, `corn_dough` in `_9`, rescuer on `_8`, plus the D1
+oil and salt costs). Cook's is not optional either: it **keys gate `_4`**, which nothing
+else can open. The matching negative — that `_4` does not exist without Cook's — is
+asserted by kaleido's "must stay UNKNOWN" block, so between the two boots the gate is
+proven both ways, which is the standing rule for every gate.
+
+### 1.3 Gradle's own build state
+
+Three different tasks (`generateModMetadata`, `processResources`, `compileJava`) failed in
+turn with "Failed to clean up stale outputs" / "Unable to delete directory". Clearing
+`.gradle/buildOutputCleanup` and then `build/` wholesale fixed it. Nothing to do with the
+payload — recorded only so the next person does not go hunting. `dist/` already held every
+jar in `build/libs`, so nothing was lost.
+
+---
+
+## 2. The gate overlays renumbered, and one rescuer left
+
+`tagtest-gates.txt` documents 14 gates by number. The numbers are assigned in sorted
+gate-key order, so changing the key set renumbers directories. **The table in that file is
+now off by one from `_1` onward, and `S7` is no longer possible.** Re-derived from
+`src/generated/resources/pack.mcmeta` + the overlay directories:
+
+| now | rescuers | gated | was |
+|---|---|---|---|
+| `_1` | `anvilcraft\|create` | `bridged/foods_dough` ← Pam's doughitem | `_5` (create only) |
+| `_2` | `bountifulfares\|farm_and_charm` | `c:flour` ← H&H flour + corn_meal | `_1` |
+| `_3` | `bountifulfares\|farm_and_charm\|pamhc2foodcore` | `c:flour` ← **anvilcraft:flour**, create:wheat_flour | `_2`, **which also had `kaleidoscope_cookery`** |
+| `_4` | `cookscollection` | `c:salt` + `c:salts` ← H&H salt | `_3` |
+| `_5` | `cookscollection\|croptopia` | `c:salts` ← Pam's saltitem | `_4` |
+| `_6`–`_14` | unchanged keys | `_9` gained **anvilcraft:dough** | same numbers |
+
+Two causes: AnvilCraft joining (D2) created a new alphabetically-first key, and
+**Kaleidoscope Cookery 1.7.0 moved its flour from `c:flour` to `c:flours/wheat`**, so it
+stopped being a `c:flour` *definer* and dropped out of that gate's rescuer list. Its floor
+(1 wheat, the strictest on the tag) became fictional and was removed in D1 — correctly,
+and note it **loosens** `c:flour` rather than tightening it.
+
+`tagtest-kaleido.txt`'s "GATE IDENTITY (must stay UNKNOWN)" canary **fired on exactly
+this**, which is what it is for. It now watches the retired four-rescuer id.
+
+**STILL TO DO:** `tagtest-gates.txt` and `tagtest-gates-s1..s12.txt` have not been
+re-cut. Beyond the renumbering, the scenario definitions pin jar versions that all moved
+(FD 1.3.2, Meadow 1.4.8, H&H 1.3.4, KC 1.6.0, F&C 1.1.23, OTBWG 2.6.2, OTTYG 5.3.4), and
+**S7 is invalid**: it exists to prove gate `_2` open "with Kaleidoscope Cookery as the ONLY
+rescuer", and KC is no longer a rescuer there at all.
+
+---
+
+## 3. Dev boot 1 — Cultural Delights leg
+
+NeoForge 21.1.247, JDK 21, fresh world, logs deleted, `Done (1.340s)`.
+**11,077 recipes** (9,742 at 0.9.0). All 25 roster mods loaded bar Cook's, by design.
+
+All 16 suites at their documented counts, zero unexplained failures:
+
+| suite | result | | suite | result |
+|---|---|---|---|---|
+| tagtest | 14/0 | | brewaqua | 24/0 |
+| multi | 14/0 | | seedfix | 10/0 |
+| reverse | 18/0 | | collisions | 17/0 |
+| crafttest-reverse | 4/0 | | **milkshim** | **15/0** |
+| crafttest | 4/0 | | feedback | 204/0 |
+| addons | 8/0 | | kaleido | 203/0 + 5 expected |
+| origins | 11/0 | | nofandc | 18/3 *by design* |
+| **letsdo** | **51/0** | | pams | 119/0 |
+
+`milkshim 15/0` is the one the resume point singled out: `c:milk`'s definer swapped
+*inside* this release (Farm & Charm 1.1.30 dropped it, Vinery 1.5.6 picked it up at the
+identical floor) and it carries the hand-written gate. **Live-proven.**
+
+`nofandc 18/3` is its documented full-boot result — the three open-gate
+`unless #c:doughs` lines.
+
+### 3.1 Farm & Charm 1.1.30 taught the release a rule
+
+`letsdo` came in at **45/5** against its documented 50/0. All five traced to Farm & Charm,
+none to the payload — GATE 2 had already classified every one of them
+(`DECISIONS-0.11.0.md` row 7, and the farmers_bread passage at 204–212). The *suite* was
+asserting the 1.1.23 world.
+
+`TagDiff --dialect item`, 1.1.23 → 1.1.30: **47 tags added (39 shared), 3 removed, 21
+changed.** Farm & Charm has adopted the `c:foods/*` convention wholesale, and in the same
+pass re-curated its old flat tags, de-listing every composite dish from `c:cooked_chicken`,
+`c:cooked_pork`, `c:cooked_beef` and `c:cooked_mutton` while keeping simple cuts.
+
+Two failures were upstream **removing a claim**, so Pantrywork rightly stopped bridging:
+`stuffed_chicken` out of `c:foods/cooked_chicken` and `c:cookedchicken` (our
+`c:cookedchicken` file was emptied and deleted; Pam's two modules still define the tag so
+it resolves), and `bacon_with_eggs` out of `c:foods/cooked_pork`. The items still exist —
+it is the claim that went away.
+
+Two were upstream **overriding a Pantrywork judgment**, and these are the interesting ones:
+`roasted_chicken` is in `c:foods/cooked_meat` and `farmers_bread` is in `c:foods/bread`
+because Farm & Charm files them there itself — though Pantrywork costs roasted_chicken at
+~1/9 of a chicken, far below FD's half-cut floor, and `AuditRoles.ps1` has carried
+`never = farm_and_charm:farmers_bread` since the 0.7.0 pass.
+
+> **THE RULE, now written into the suite because it generalises.** A cost floor governs
+> only what **Pantrywork** adds. A tag is a union and a mod's own entry cannot be
+> withdrawn, so no floor and no `never=` can keep an item out of a tag its own mod
+> publishes it into. An assertion about a `c:*` tag is therefore a statement about the
+> **game**, not about our judgment. To hold the judgment under test, assert on
+> `pantrywork:bridged/*` instead.
+
+So the suite now also carries `execute unless items … #pantrywork:bridged/foods_bread`,
+which passes — proving the `never=` still holds everywhere it can be held. 51/0.
+
+### 3.2 Log scan
+
+Zero lines matching `pack.mcmeta`, `overlay`, `pantrywork_gate`, `pantrywork:gated`,
+`Failed to load`, `Missing data pack`, `Tried to load invalid`. Two `Couldn't load tag`
+lines, and both are the documented **KC-without-Quark** pair — one lands on
+`carryon:block_blacklist` and one on `kaleidoscope_cookery:cookery_mod_items`, and both
+list only `kaleidoscope_cookery:kalc/quark/*` references. Recipe parse errors: exactly the
+documented `brewinandchewin:pizza_from_dough` baseline.
+
+Eight `ERROR` lines in total. Two documented (`pamhc2crops`' unreadable
+`minecraft:rabbit_food`, the pizza recipe) plus the KC pair. **Four were not catalogued
+anywhere; none is Pantrywork-attributable, and they are recorded here so a future boot can
+tell a new error from a known one:**
+
+- `RegisterSpawnPlacementsEvent` — NeoForge nagging that some mod's entity has a spawn
+  entry without a registered placement.
+- `Failed to decode origins:power_type: No key effect in MapLike[…stacking_effect…]` —
+  Origins' own data.
+- `Missing translations: fishofthieves:shoal_spawning` — Fish of Thieves' own lang.
+- `No key layers in MapLike[{}]` — vanilla reading empty `generator-settings`.
+
+---
+
+## 3.3 Dev boots 2–4
+
+Fresh world, logs deleted, RCON stop and java confirmed exited between each.
+
+| boot | flags | recipes | suites |
+|---|---|---|---|
+| 2 | `-PnoCulturalDelights` | 10,907 | **cooks 11/0/0** — the new suite's first run, exactly its written expectation |
+| 3 | `-PnoFarmAndCharm` | 10,857 | **nofandc 21/0**, **feedback 204/0** |
+| 4 | `-PnoCompatMods` | **1,291** | **nofd 5/0** |
+| 5 | `runGameTestServer` | 11,079 | **All 7 required tests passed** — after two fixes, below |
+
+Boot 2 came up with the mod set inverted exactly as intended — `cookscollection` present,
+`culturaldelights` absent — so gate `_4` is now proven **open** here and **closed** on
+boot 1 by kaleido's canary.
+
+Boot 4's 1,291 recipes is the documented figure to the recipe, and `nofd 5/0` is the
+proof that matters most for a data-only mod: the whole payload loads with **zero** compat
+mods present, which is what `required = false` on every cross-mod entry buys.
+
+`runGameTestServer` consistently loads **2** more recipes than `runServer` on the same
+classpath (11,079 vs 11,077) on both of its runs. Only one dev-only recipe exists
+(`pantrywork/recipe/test/universal_sandwich.json`) and `runServer` loads it too, so the
+extra two are GameTest-framework overhead. Stable, not chased.
+
+### 3.2a The GameTests failed three times, and each failure was a different stale claim
+
+Worth recording because a GameTest **stops at its first failed assertion**, so one run
+reveals one problem. All three were stale assertions, none a payload defect:
+
+1. `pamhc2foodcore:doughitem missing from #pantrywork:gated/create/bridged/foods_dough` —
+   D2 widened that gate `create` → `anvilcraft_or_create` when AnvilCraft's dough measured
+   at exactly Create's 2/3.
+2. The flour gate id, masked by (1): `…_or_kaleidoscope_cookery_or_pamhc2foodcore/c/flour`
+   → `bountifulfares_or_farm_and_charm_or_pamhc2foodcore/c/flour`, the KC rekey.
+3. `farm_and_charm:farmers_bread must NOT be in #c:foods/bread` — **the same finding as
+   §3.1, in a second place.** Re-pointed at `bridgedTag("foods_bread")`, and a `bridgedTag`
+   helper added beside `gatedTag` with the rule in its javadoc.
+
+After (1) and (2) I stopped discovering these one run at a time and cross-checked **all
+nine** `gatedTag(...)` ids against the generated overlays: all nine real, and the 7 gates no
+GameTest asserts are the ones the S1–S12 scenario suites own. Then, for (3),
+`tools/CheckNegatives.py` was written to find the whole class at once.
+
+### 3.4 Static gates re-run from this state
+
+Both generators reproduce the committed payload **byte-identically** — `git status
+src/generated` reports 0 changed files after regenerating both legs — and both audits exit
+0 with every one of the eight counters at zero:
+
+| | modern | forge1201 |
+|---|---|---|
+| `GenerateBridges.ps1` | 109 files, 16 gated in 14 overlays, 44 GATE / 86 EXCLUDE / 4 rescued PASS | 68 files, 21 / 64 / 25 |
+| `AuditRoles.ps1` | exit 0, eight counters zero | exit 0, eight counters zero |
+| regeneration drift | **0 files** | **0 files** |
+
+Phase 5 has changed **no payload file**: `git diff --name-only` over the whole phase
+reports 0 files under `src/generated` and `src/main/resources`. Everything above is
+harness, instruments, suites and docs. The bytes the suites exercised are the bytes D1–D4
+produced.
+
+---
+
+## 4. OPEN FINDING — `c:flours/wheat` is bridged in neither direction
+
+Not a regression and not a Phase 5 blocker, but the clearest *player-visible* interop hole
+the release has turned up, and it wants its own pass.
+
+Kaleidoscope Cookery 1.7.0 moved its flour from `c:flour` to **`c:flours/wheat`**, a
+two-level leaf of exactly the shape Pantrywork already handles for Pam's
+(`c:<family>/<leaf>`). The generator's flour category discovers definers through
+`tags = flour, flours, flour/flour, foods/flour` — `flours/wheat` is not in that list, so:
+
+| direction | effect |
+|---|---|
+| **KC's flour out** | `kaleidoscope_cookery:flour` is in **no** Pantrywork-bridged tag. It never reaches `c:flour` / `c:flours` / `c:foods/flour`, a family with **292 reader recipes**. It was in `c:flours` through 0.10.0. |
+| **others' flour in** | `c:flours/wheat` has **6 reader recipes** — 4 in **Create 6.0.10** and 2 in KC — and the only item in it is KC's own flour. Pantrywork's five other flours never arrive. |
+
+Both halves are precisely what Pantrywork exists to fix, and the cost is already measured:
+`kaleidoscope_cookery:flour` is costed at 1 wheat ("millstone: 1 wheat → 1").
+
+**Proven in-game**, not inferred — probed on dev boot 2 rather than left as a static claim:
+
+```
+kaleidoscope_cookery:flour      #c:flours/wheat  PASS     #c:flour  FAIL
+                                #c:flours        FAIL     #c:foods/flour  FAIL
+croptopia:flour                 #c:flour         PASS     #c:flours/wheat FAIL
+pamhc2foodcore:flouritem                                  #c:flours/wheat FAIL
+refurbished_furniture:wheat_flour                         #c:flours/wheat FAIL
+anvilcraft:flour                                          #c:flours/wheat FAIL
+```
+
+So in a world with Kaleidoscope Cookery and Create installed, KC's flour works in neither
+mod's 292 flour recipes, and no other mod's flour works in the 6 recipes that read
+`c:flours/wheat`. That is the exact failure Pantrywork is for.
+
+**The safe half of the fix** is to add `flours/wheat` as a *discovery* source, which lets
+KC's flour reach the 292-reader family. It cannot tighten anything: floors come from
+definers, and KC still defines no `c:flour`, so it states no floor there.
+
+**The other half needs judgment, not a one-liner.** Emitting into `c:flours/wheat` means
+asserting the emitted item *is wheat flour*, and the family is not uniformly wheat —
+`hearthandharvest:corn_meal` sits in `c:flour` and is not. KC's own flour is also the
+strictest floor on that tag at 1 wheat, so most candidates (Farm & Charm's ¼) would GATE
+or EXCLUDE anyway.
+
+Deliberately **not** done inside Phase 5: it is a payload change, so it needs its own
+regeneration, its own GATE 2 diff on both legs, and a re-run of the suites above. Doing it
+mid-matrix would have invalidated the boot it was found on.
+
+---
+
+## 5. What is still owed
+
+The dev side is **done**: 5 boots (4 server + GameTests), 18 suites, every count at its
+documented value, both static gates clean, zero payload drift. What remains is the release
+side, which is the larger half of the matrix.
+
+- **Re-cut `tagtest-gates.txt` + `s1..s12`** for the new gate numbering, the moved jar
+  versions, and the invalid S7 (section 2). **This blocks the whole release harness**, since
+  S1–S12 are what that harness runs.
+- **The release-harness matrix**: `tools/neo-server-1211` (21.1.241 — cannot take Cultural
+  Delights *or*, now, Bountiful Fares), the two 26.x harnesses, the five Fabric harnesses,
+  the no-Fabric-API boot, and the Forge 1.20.1 leg via `tools/forge-server-1201` +
+  `tools/boot-forge1201.ps1` (needs JDK 21, not the machine default).
+- Those harnesses' `mods/` folders still hold 0.10.0-era jars and `pantrywork-0.9.0`.
+
+`tools/tagtest-gates.txt` now opens with a **STALE AS OF 0.11.0** banner carrying the
+re-derived gate table, the full jar-version substitution list, and why S7 must be replaced
+rather than re-pinned — so the re-cut starts from data rather than from re-derivation.
+
+---
+
+## 6. New instruments from this phase
+
+- **`tools/CheckDevClasspath.py`** — §1.1. Proves `build.gradle`'s pinned jar paths exist,
+  that no mod is pinned twice, and that `farmers_delight_version` resolves the same Farmer's
+  Delight the jar set holds. Mutation-tested on all four faults.
+- **`CheckJarSet.py`'s third check, `MUTUALLY EXCLUSIVE MODS`** — §1.2. Reports any
+  `incompatible`/`discouraged` declaration whose target is present, honouring a
+  version-scoped range.
+- **`tools/CheckNegatives.py`** — written because the same cause (upstream adopting
+  `c:foods/*`) falsified assertions in **two** places, and the GameTest's
+  stop-at-first-failure behaviour made it a three-run hunt. One run finds the whole class,
+  with no server: it scans the Java GameTests and every `tagtest*`/`crafttest*` suite for
+  negative assertions on a shared-namespace tag, and reports any where the item's **own
+  mod** now files it there — which no floor and no `never=` can undo.
+
+  Mutation-tested against the real bug: restoring the pre-fix `tagtest-letsdo.txt` makes it
+  name both `roasted_chicken`/`c:foods/cooked_meat` and `farmers_bread`/`c:foods/bread`,
+  attribute each to `letsdo-farm_and_charm-neoforge-1.1.30.jar`, and exit 1.
+
+  **Its own first run was wrong, and that is recorded in its docstring.** It reported 12
+  confident contradictions on the forge1201 leg and all 12 were false positives: it read
+  `#c:` out of modern-leg suites and looked them up in the `forge:` index. Fixed by making
+  the namespace follow the dialect and skipping the modern-only Java tests on that leg.
+  `CheckJarSet.py` already carries the same warning — a checker that is wrong twelve times
+  out of twelve gets ignored, which is worse than not having one.
+
+  Both legs now exit 0. The forge leg legitimately scans **zero**: 1.20.1 has no
+  `execute if items` — that command arrived in 1.21 — so those suites assert through
+  `tools/testpack-1201` predicates instead, and the tool prints that explanation rather
+  than a bare zero that would look like a scanner failure.

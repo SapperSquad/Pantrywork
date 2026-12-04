@@ -235,14 +235,20 @@ public class PantryworkGameTests {
         assertInTag(helper, fdMilk, gatedTag("pamhc2foodcore/c/milk"));
         assertInTag(helper, fdMilk, gatedTag("croptopia/c/milks"));
         assertInTag(helper, fdDough, gatedTag("farm_and_charm/c/doughs"));
-        assertInTag(helper, pamDough, gatedTag("create/bridged/foods_dough"));
+        // 0.11.0 D2: AnvilCraft's dough is exactly Create's 2/3, so it joined this gate's
+        // rescuer list and the id widened create -> anvilcraft_or_create.
+        assertInTag(helper, pamDough, gatedTag("anvilcraft_or_create/bridged/foods_dough"));
         // 0.8.0 phase C renamed three of these gate sets (the rescuer list is part of the tag
         // id): Kaleidoscope Cookery's millstone flour is exactly 1 wheat, so Create's 2/3 flour
         // hits x1.50 and KC joins the c:flour rescuers; Cook's Collection's c:salt / c:salts are
         // literally #c:dusts/salt, so it rescues c:salts; KC floors c:vegetables at 1/2 through
         // its own #c:crops/cabbage ref, so it joins Croptopia there.
+        // 0.11.0: Kaleidoscope Cookery 1.7.0 moved its flour from c:flour to c:flours/wheat, so
+        // it stopped DEFINING c:flour and left this rescuer list - four rescuers down to three.
+        // Its 1-wheat floor was the strictest here, so losing it LOOSENS the tag. KC is still a
+        // rescuer on c:raw_fishes and c:vegetables, which it still defines.
         assertInTag(helper, createFlour,
-            gatedTag("bountifulfares_or_farm_and_charm_or_kaleidoscope_cookery_or_pamhc2foodcore/c/flour"));
+            gatedTag("bountifulfares_or_farm_and_charm_or_pamhc2foodcore/c/flour"));
         assertInTag(helper, modItem(helper, "pamhc2foodcore:cheeseitem"), gatedTag("croptopia/c/cheeses"));
         assertInTag(helper, modItem(helper, "pamhc2foodcore:saltitem"), gatedTag("cookscollection_or_croptopia/c/salts"));
         Item cabbageLeaf = modItem(helper, "farmersdelight:cabbage_leaf");
@@ -277,7 +283,14 @@ public class PantryworkGameTests {
         assertNotInTag(helper, modItem(helper, "farm_and_charm:dough"), PantryworkTagKeys.DOUGH);
         assertNotInTag(helper, modItem(helper, "farm_and_charm:raw_pasta"), commonTag("foods/pasta"));
         assertNotInTag(helper, modItem(helper, "pamhc2foodcore:pastaitem"), commonTag("foods/pasta"));
-        assertNotInTag(helper, modItem(helper, "farm_and_charm:farmers_bread"), commonTag("foods/bread"));
+        // 0.11.0: this used to assert commonTag("foods/bread") and that assertion is now FALSE
+        // in-game. Farm & Charm 1.1.30 adopted the c:foods/* convention and files farmers_bread
+        // in its OWN c:foods/bread, and a tag is a UNION - a mod's own entry cannot be withdrawn,
+        // so no cost floor and no AuditRoles never= can keep it out. The judgment (never =
+        // farm_and_charm:farmers_bread, standing since the 0.7.0 pass) is about what PANTRYWORK
+        // adds, so it is tested where it can be: on our own bridged tag. Same correction as the
+        // one made to tools/tagtest-letsdo.txt; docs/PHASE5-0.11.0.md section 3.1 has the rule.
+        assertNotInTag(helper, modItem(helper, "farm_and_charm:farmers_bread"), bridgedTag("foods_bread"));
         assertNotInTag(helper, modItem(helper, "farm_and_charm:roasted_chicken"), commonTag("foods/cooked_chicken"));
         assertNotInTag(helper, modItem(helper, "farm_and_charm:bacon_with_eggs"), commonTag("cookedpork"));
         // the cabbage leaf is NO LONGER an EXCLUDE here: 0.8.0's Cultural Delights and Rustic
@@ -346,5 +359,16 @@ public class PantryworkGameTests {
     /** A cost-floor gate overlay's own tag: defined only while that overlay applies. */
     private static TagKey<Item> gatedTag(String path) {
         return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Pantrywork.MOD_ID, "gated/" + path));
+    }
+
+    /**
+     * A tag Pantrywork OWNS, under pantrywork:bridged/*. Use this, not {@link #commonTag},
+     * whenever the thing under test is Pantrywork's own judgment rather than the state of the
+     * game: a c: tag is a union that any mod can add to, so an assertion about one can be
+     * falsified by an upstream release without anything here changing. Farm & Charm 1.1.30
+     * did exactly that to c:foods/bread at 0.11.0.
+     */
+    private static TagKey<Item> bridgedTag(String path) {
+        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Pantrywork.MOD_ID, "bridged/" + path));
     }
 }
