@@ -239,8 +239,8 @@ hash in a table rather than by anything automatic. The blockers list now carries
 | Fabric API relation | **required** on exactly the two Fabric files, absent on the other three | sent with each Fabric upload by `publish.ps1` |
 | summary | **done**, 247 chars, read back identical | **done**, reads twenty-five |
 | description | **done**, PATCHed and read back **byte-identical** to the kit | **done**, replaced and verified after a reload; public page serves it |
-| gallery 4 | **done** — new card featured, old one deleted, five images | **NEEDS A HUMAN** |
-| banner | already correct since 0.10.0 | **NEEDS A HUMAN** — still the two-loader one |
+| gallery 4 | **done** — new card featured, old one deleted, five images | **done** — uploaded by hand, caption set from here |
+| banner | already correct since 0.10.0 | **done** — the two-loader claim is closed |
 | source link | already correct | **fixed** — was "not publicly available" |
 
 **The pre-write diff is worth keeping as a practice.** Before touching Modrinth, the live body was
@@ -282,7 +282,28 @@ The headline ones:
   until it was re-fetched with Python. The same trap corrupted a summary piped through a console,
   which is why `ExtractStoreCopy.py` writes with `-o`.
 
-### 5.3 Still owed
+### 5.3 The CurseForge images, and the captions nobody would have checked
 
-Only the two CurseForge images. Instructions are in the blockers list at the top of
-`PUBLISHING.md`.
+SapperSquad uploaded both by hand — still the only part of either store that needs a person.
+Both replaced in place (new attachment ids `2335/694` and `2335/695`, five images total, no stale
+card left behind), and each was downloaded from the CDN and **looked at** rather than hashed,
+because CF re-encodes on upload. Gallery 4 reads "Twenty-five mods bridged". The banner now reads
+**"The food-mod interop layer - NeoForge, Fabric & Forge"**, closing a claim that had been false on
+that page since 0.10.0, by then on a project whose Forge 1.20.1 file had reached **757** downloads.
+
+**The captions then needed fixing, which is the part worth recording.** They came up as "25 mods"
+and "Banner" against Modrinth's "Twenty-five mods bridged" and "One cheese. Every recipe." —
+accurate, but live cross-store drift of exactly the kind the mirror rule exists to prevent, and
+invisible unless someone compares the two pages. Both were corrected from here and verified after a
+reload; all five captions now match on both stores.
+
+Mechanics, since the recorded ones had moved again: the editor opens on the image you clicked (not
+at 1/N as in October) and pages with the circular arrows; the Title input's reported bounding-box
+centre is **off by about 22px**, which swallowed two clicks and a typed title before being caught,
+so click and then assert `document.activeElement` before typing; select with `ctrl+End` then
+`ctrl+shift+Home`, never `ctrl+a`; **Apply needs the button's own `.click()` from JS**, after which
+it reports "Edit successful" and deliberately leaves the dialog open.
+
+### 5.4 Still owed
+
+Nothing. Both stores are complete and verified, public pages included.

@@ -503,18 +503,26 @@ the live pages since 0.1.0, so this is now a standing step):
       *Under Review* queue for a while). Summary now reads twenty-five; description replaced and
       verified after a reload; the public page serves all of it. **Two drifts were found and fixed
       while there** — see the next two entries.
-- [ ] **0.11.0 CurseForge: THE TWO IMAGES STILL NEED A HUMAN.** Everything else on CF is done.
-      Upload by hand at *Media → Add media → Upload or Drag Image*:
-      1. `promo/gallery-4-supported-mods.png` — set Title to **"Twenty-five mods bridged"**, star it
-         as Feature Media, then delete the old "Twenty-four mods bridged" card.
-      2. `promo/banner-1920x640.png` — the live one still reads **"NeoForge & Fabric"** (verified by
-         downloading it from the CDN and looking at it, 2026-12-04) on a project whose Forge 1.20.1
-         file is now at **757** downloads. 0.10.0 uploaded the corrected banner to Modrinth only.
-      **Re-confirmed this pass that it cannot be scripted:** with the Add media dialog open the page
-      contains **no `input[type=file]` at all** and `window.showOpenFilePicker` is present, so
-      `file_upload` has nothing to target. After uploading, the Title defaults to the filename and
-      must be fixed, and **Apply needs the button's own `.click()` from JS** — a coordinate click
-      silently does nothing.
+- [x] **0.11.0 CurseForge images: DONE 2026-12-04.** SapperSquad uploaded both by hand (the only
+      part of either store that still needs a person); titles were then set from here and verified
+      after a reload. Both replaced in place — new attachment ids `2335/694` and `2335/695`, five
+      images total, no stale card left behind. Each was downloaded from the CDN and **looked at**
+      to confirm the right version went up: gallery 4 reads "Twenty-five mods bridged", and the
+      banner now reads **"The food-mod interop layer - NeoForge, Fabric & Forge"**, closing the
+      two-loader claim that had been live there since 0.10.0 — by then on a project whose Forge
+      1.20.1 file had reached **757** downloads.
+      **Why a person is still needed:** with the Add media dialog open the page contains **no
+      `input[type=file]` at all** and `window.showOpenFilePicker` is present, so `file_upload` has
+      nothing to target. Third release running.
+      **The captions needed fixing afterwards, and that is the normal case** — they came up as
+      "25 mods" and "Banner" against Modrinth's "Twenty-five mods bridged" and "One cheese. Every
+      recipe.", which is live cross-store drift of exactly the kind the mirror rule is for. All
+      five captions now match on both stores. Mechanics that mattered: the editor opens on the
+      image you clicked (not at 1/N any more) and pages with the circular arrows; the Title input's
+      reported bounding-box centre is **wrong by ~22px** — clicking it missed twice, so click then
+      assert `document.activeElement` before typing; select with `ctrl+End` then
+      `ctrl+shift+Home`, never `ctrl+a`; and **Apply needs the button's own `.click()` from JS**,
+      after which it prints "Edit successful" but does **not** close the dialog.
 - [x] **0.11.0 CurseForge was missing a whole paragraph, since 0.10.0.** Its "Verified, not assumed"
       section had the opening paragraph and then jumped straight to the closer: **the entire Forge
       1.20.1 verification paragraph was absent** (the one with the 50 / 338 / 83 / 31 numbers). That

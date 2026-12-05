@@ -1088,25 +1088,30 @@ any of the three scenarios. The 32nd is **`anvilcraft:lase_can_pass_though`** - 
 tag, misspelled twice in its own id, listing references that do not resolve. A laser/block tag,
 not a food tag; no Pantrywork tag references it. Baseline on any Forge boot carrying AnvilCraft.
 
-### 0.11.0 IS PUBLISHED (2026-12-04). One job left, and it needs a human.
+### 0.11.0 IS PUBLISHED AND COMPLETE ON BOTH STORES (2026-12-04)
 
-**Both stores are live** - five files each, summary, description, and on Modrinth the gallery too.
-`docs/PHASE6-0.11.0.md` is the record; `docs/PHASE5-0.11.0.md` is the boot matrix.
+Five files, summary, description, gallery and source link, on Modrinth **and** CurseForge.
+Nothing is outstanding. `docs/PHASE6-0.11.0.md` is the record; `docs/PHASE5-0.11.0.md` is the boot
+matrix. Next release starts from the open `c:flours/wheat` finding below.
 
-**THE ONE REMAINING THING: two images on CurseForge, which cannot be scripted.**
-Re-confirmed this pass - with the *Add media* dialog open the page contains **no
-`input[type=file]` at all** and `window.showOpenFilePicker` is present, so `file_upload` has
-nothing to target, and the 0.9.0 pass already proved synthetic drops do nothing (27 DragEvents
-across 9 targets). By hand, at *Media -> Add media -> Upload or Drag Image*:
+**The only step that still needs a person is uploading images to CurseForge** - with the *Add
+media* dialog open the page contains **no `input[type=file]` at all** and
+`window.showOpenFilePicker` is present, so `file_upload` has nothing to target, and the 0.9.0 pass
+already proved synthetic drops do nothing (27 DragEvents across 9 targets). Third release running.
+Everything else on both stores is scriptable from here.
 
-1. `promo/gallery-4-supported-mods.png` -> Title **"Twenty-five mods bridged"**, star as Feature
-   Media, delete the old "Twenty-four mods bridged" card.
-2. `promo/banner-1920x640.png` -> **the live CF banner still reads "NeoForge & Fabric"**, verified
-   by downloading it from the CDN and looking at it. Its Forge 1.20.1 file is at **757** downloads.
-   0.10.0 sent the corrected banner to Modrinth only.
+**After a human uploads, the captions need checking** - they came up as "25 mods" and "Banner"
+against Modrinth's "Twenty-five mods bridged" and "One cheese. Every recipe.", which is live
+cross-store drift. Fixed from here; all five captions now match on both stores. The CF media
+editor opens on the image you clicked, the Title input's reported bounding box is **off by ~22px**
+(click, then assert `document.activeElement` before typing), select with `ctrl+End` +
+`ctrl+shift+Home` never `ctrl+a`, and **Apply needs the button's own `.click()`** - it then says
+"Edit successful" and leaves the dialog open.
 
-After uploading, the Title defaults to the filename, and **Apply needs the button's own `.click()`
-from JS** - a coordinate click silently does nothing.
+**The CF banner claim is closed.** It read "NeoForge & Fabric" from 0.10.0 until now, on a project
+whose Forge 1.20.1 file had reached 757 downloads; it now reads "NeoForge, Fabric & Forge".
+Verified by downloading it from the CDN and looking at it - **CF re-encodes images on upload, so a
+live SHA-1 never matches `promo/`.**
 
 **Two CurseForge drifts were found and fixed during the publish**, both of the kind only a
 deliberate check catches:
