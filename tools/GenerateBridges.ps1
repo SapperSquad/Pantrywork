@@ -442,8 +442,10 @@ $categories = @(
   @{ name='cheese';         tags=@('cheeses','cheese','foods/cheese');                extra=@('refurbished_furniture:cheese');      emit=@('cheeses','cheese') },
   # CHOCOLATE (0.11.0, D1). The cheese problem untouched until now: four mods ship a plain
   # chocolate bar under three tag spellings with ZERO references between them, and the two
-  # spellings players actually use have 61 readers between them - c:chocolates 34 (all
+  # spellings players actually use have 32 readers between them - c:chocolates 5 (all
   # Croptopia) and c:chocolatebar 27 (Pam Extended 22, Core 5). The canonical c:foods/chocolate
+  # (CORRECTED 2026-12-05: this said 61 and 34. The 34 was never a measurement and it shipped in
+  # the 0.11.0 changelog; tools/CountReaders.py measures it, and the 27 beside it was right.)
   # has 0 readers and is judged moot, so it is a SOURCE only, exactly like foods/cheese: both
   # hearthandharvest and create define it, and their bars flow out of it into the spellings that
   # are consumed. Cost-ordered, the four bars are croptopia 0.3125, Pam 1, create 1.35, H&H 2.45,
@@ -593,6 +595,32 @@ $categories = @(
   # empty, which looked like "correctly unaffected" and was actually the bug surviving. Each leaf
   # is a no-op on the leg that does not use it, so naming both is free.
   @{ name='flour';          tags=@('flour','flours','flour/flour','foods/flour','flours/wheat','flour/wheat'); extra=@('refurbished_furniture:wheat_flour'); emit=@('flours','flour','foods/flour') },
+  # FLOUR, WHEAT LEAF (half two of the c:flours/wheat fix). The flour category above emits its
+  # whole union, and that union is NOT uniformly wheat: Pam's flouritem is '1 c:flour_plants'
+  # (potato, apple, acorn, 20-odd more), Croptopia's is '2 flourable grain', Bountiful Fares' is
+  # '1 wheat OR maize'. Emitting that union into a wheat leaf would assert something false, and
+  # THE COST FLOOR CANNOT CATCH IT - Croptopia's 2 and Pam's 1 are DEARER than the floor, so both
+  # would sail through. Price is not identity.
+  #
+  # So this is a separate, narrow category whose SOURCES are the two wheat leaves themselves, and
+  # its union is therefore the identity filter: upstream has already curated these tags to wheat,
+  # and every member is provably wheat by its own recipe - create:wheat_flour (milling wheat),
+  # hearthandharvest:flour (cutting board, 1 wheat -> 2), kaleidoscope_cookery:flour (millstone,
+  # 1 wheat -> 1), anvilcraft:flour (item_crush of #c:crops/wheat). H&H drawing that line for us
+  # is visible in its own files: flour goes in the leaf, corn_meal stays in the parent c:flours.
+  # The one 'extra' is refurbished_furniture:wheat_flour, in no shared tag at all (the same reason
+  # the flour category has to name it) and 3 wheat in a bowl by its own recipe.
+  #
+  # BOTH LEAVES ARE EMITTED INTO although each is dead on one leg, because the legs spell it the
+  # other way round: on 1.21 c:flours/wheat has 5 readers (Create 3, KC 2) and c:flour/wheat has
+  # 0; on 1.20.1 forge:flour/wheat has the 5 and forge:flours/wheat has 0. One category serves
+  # both legs, so the unread spelling on each leg is the price of the read one - the same
+  # reciprocity already recorded for c:foods/flour in cost-floors.json.
+  #
+  # NOT included, and worth saying: farm_and_charm:flour IS provably wheat (mincer, 1 wheat -> 4)
+  # but at 1/4 it is four times too cheap against KC's floor of 1, so the floor excludes it -
+  # correctly, since letting it in would buy every wheat recipe at a quarter price.
+  @{ name='flour_wheat';    tags=@('flours/wheat','flour/wheat');                     extra=@('refurbished_furniture:wheat_flour'); emit=@('flours/wheat','flour/wheat') },
   @{ name='rice_grain';     tags=@('rice','crops/rice');                              emit=@('rice') },
   @{ name='vegetables';     tags=@('vegetables','foods/vegetable');                   emit=@('vegetables') },
   @{ name='fruits';         tags=@('fruits','foods/fruit');                           emit=@('fruits') },

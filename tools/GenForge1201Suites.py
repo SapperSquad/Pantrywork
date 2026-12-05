@@ -73,30 +73,65 @@ SOLO_PINNED = [
 
 # The COMPAT merged graph says these belong in the tag; this line deliberately does not deliver
 # them. Asserted as negatives so the gap is tested rather than implied.
+def _note(*lines):
+    """One note, written as plain lines. The suite writer puts it in a comment, so
+    continuations carry the comment column. Built with chr(10) on purpose: this file has
+    been mangled once by a backslash escape that did not survive the tool writing it."""
+    return (chr(10) + '#     ').join(lines)
+
+
+DOUGH_NOTE = _note(
+    "GATE-DROPPED ON THIS LINE. forge:doughs carries Croptopia's 2.1-wheat floor and these",
+    "doughs all undercut it (FD 1.083, Kaleidoscope 1.013, Pam's 0.6, Create 2/3), so they",
+    "are legitimate only alongside Farm & Charm, which declares its own 0.094 floor. 1.21",
+    "ships that condition as a pack overlay; pack format 15 has no overlays at all, so on",
+    "1.20.1 the four entries are dropped instead (docs/FORGE-1201.md). Upstream compounds",
+    "it: Croptopia's forge:doughs -> #forge:dough edge is OPTIONAL and sits in a cycle with",
+    "Kaleidoscope's forge:dough -> #forge:doughs, so the game drops that edge in silence.",
+    "Net effect, measured: forge:dough holds all six doughs, forge:doughs holds two. This",
+    "is a real capability difference between the 1.21 and 1.20.1 jars, not an oversight.",
+)
+
+FLOUR_NOTE = _note(
+    "GATE-DROPPED ON THIS LINE. Kaleidoscope's flour (1 wheat) undercuts the dearest floors",
+    "on forge:flour - Croptopia 2 and Pam's 1 - so on 1.21 it ships behind a gate on any of",
+    "five rescuing mods. Pack format 15 has no overlays, so here it is dropped instead.",
+    "This is half one of the c:flours/wheat fix: KC 1.7.0 moved its flour out of the shared",
+    "flour tags into its own wheat leaf, and sourcing that leaf puts it back - but on this",
+    "line only into the targets where it is ungated (forge:flours, forge:foods/flour).",
+    "It loses nothing here it had before: KC never reached forge:flour on 1.20.1 either.",
+)
+
+FLOUR_WHEAT_NOTE = _note(
+    "GATE-DROPPED ON THIS LINE. forge:flour/wheat is the spelling 1.20.1 actually READS - 5",
+    "recipes, Create 3 and Kaleidoscope 2 - and its floors are AnvilCraft 2/3, Create 2/3",
+    "and Kaleidoscope 1. Hearth and Harvest's flour at 1/2 clears the first two and fails",
+    "the third, so 1.21 would ship it behind an anvilcraft-or-create gate and with no",
+    "overlays it is dropped. The other entrant on this tag, Refurbished Furniture's wheat",
+    "flour at 3.35, PASSES outright and IS delivered here.",
+)
+
+
+# Each entry carries its OWN note. They shared one until 0.12.0, and that one was
+# dough-specific prose - so the moment a second tag was gate-dropped it would have printed a
+# paragraph about Croptopia's dough floor underneath a flour assertion.
 KNOWN_ABSENT = [
-    ('forge:doughs', 'farmersdelight:wheat_dough'),
-    ('forge:doughs', 'kaleidoscope_cookery:raw_dough'),
-    ('forge:doughs', 'pamhc2foodcore:doughitem'),
-    ('forge:doughs', 'create:dough'),
+    ('forge:doughs', 'farmersdelight:wheat_dough', DOUGH_NOTE),
+    ('forge:doughs', 'kaleidoscope_cookery:raw_dough', DOUGH_NOTE),
+    ('forge:doughs', 'pamhc2foodcore:doughitem', DOUGH_NOTE),
+    ('forge:doughs', 'create:dough', DOUGH_NOTE),
     # Added at 0.11.0. AnvilCraft joined the roster in D2 and its dough is the FIFTH entry in
     # the same gate (pantrywork_gate_9, farm_and_charm -> c:doughs on the modern leg), so it is
     # dropped here for the identical reason. This list is hand-declared, so a new roster mod's
     # gated item does not appear in it on its own: the compat boot came back 347/1 naming
     # exactly this item, which is how it was found. A new GATEd entry on a tag that appears
     # here needs a line here too.
-    ('forge:doughs', 'anvilcraft:dough'),
+    ('forge:doughs', 'anvilcraft:dough', DOUGH_NOTE),
+    # Added at 0.12.0 by the c:flours/wheat work. TWO different drops, two different
+    # reasons - which is what forced the per-entry notes above.
+    ('forge:flour', 'kaleidoscope_cookery:flour', FLOUR_NOTE),
+    ('forge:flour/wheat', 'hearthandharvest:flour', FLOUR_WHEAT_NOTE),
 ]
-KNOWN_ABSENT_NOTE = (
-    "GATE-DROPPED ON THIS LINE. forge:doughs carries Croptopia's 2.1-wheat floor and these\n"
-    "#     doughs all undercut it (FD 1.083, Kaleidoscope 1.013, Pam's 0.6, Create 2/3), so they\n"
-    '#     are legitimate only alongside Farm & Charm, which declares its own 0.094 floor. 1.21\n'
-    '#     ships that condition as a pack overlay; pack format 15 has no overlays at all, so on\n'
-    '#     1.20.1 the four entries are dropped instead (docs/FORGE-1201.md). Upstream compounds\n'
-    "#     it: Croptopia's forge:doughs -> #forge:dough edge is OPTIONAL and sits in a cycle with\n"
-    "#     Kaleidoscope's forge:dough -> #forge:doughs, so the game drops that edge in silence.\n"
-    '#     Net effect, measured: forge:dough holds all six doughs, forge:doughs holds two. This\n'
-    '#     is a real capability difference between the 1.21 and 1.20.1 jars, not an oversight.')
-
 # Cases from the design record. Asserted by name so sampling can never drop them.
 NAMED = [
     ('forge:fruits', ['croptopia:strawberry', 'farm_and_charm:strawberry'],
@@ -327,10 +362,10 @@ def gen_compat(phase, existence_out):
     for it in NONFOOD:
         add('purity', it, 'pantrywork:food_component', False)
 
-    absent = {(t, i) for t, i in KNOWN_ABSENT}
+    absent = {(t, i) for t, i, _ in KNOWN_ABSENT}
     probes = [p for p in probes if (p[2], p[1]) not in absent]
-    for tid, it in KNOWN_ABSENT:
-        add('gate', it, tid, False, KNOWN_ABSENT_NOTE)
+    for tid, it, why in KNOWN_ABSENT:
+        add('gate', it, tid, False, why)
 
     seen, uniq = set(), []
     for p in probes:

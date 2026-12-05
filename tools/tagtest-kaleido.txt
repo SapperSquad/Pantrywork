@@ -291,6 +291,55 @@ execute if items block 8 -60 8 container.0 #c:cheeses
 item replace block 8 -60 8 container.0 with hearthandharvest:flour
 execute if items block 8 -60 8 container.0 #c:flour
 execute if items block 8 -60 8 container.0 #c:flours
+# 0.12.0, THE c:flours/wheat FIX, BOTH HALVES. Kaleidoscope Cookery 1.7.0 moved its flour out
+# of c:flour into the two-level leaf c:flours/wheat, which nothing bridged, so from 0.11.0 its
+# flour sat in no Pantrywork-bridged tag at all and no other mod's flour reached the leaf.
+#
+# HALF ONE: sourcing the leaf puts KC's flour back in all three shared spellings. c:flour is
+# GATED there (Croptopia's 2-wheat floor binds at x1.333) and this boot carries all three
+# rescuers, so the overlay is live and the item is in.
+item replace block 8 -60 8 container.0 with kaleidoscope_cookery:flour
+execute if items block 8 -60 8 container.0 #c:flours
+execute if items block 8 -60 8 container.0 #c:foods/flour
+execute if items block 8 -60 8 container.0 #c:flour
+# HALF TWO: emitting INTO the leaves. KC's own flour is upstream's in c:flours/wheat; what
+# Pantrywork adds there is AnvilCraft's (2/3 wheat - exactly x1.50 against KC's floor of 1, so
+# it passes on the tolerance line itself) and Refurbished Furniture's (3.35).
+execute if items block 8 -60 8 container.0 #c:flour/wheat
+item replace block 8 -60 8 container.0 with anvilcraft:flour
+execute if items block 8 -60 8 container.0 #c:flours/wheat
+item replace block 8 -60 8 container.0 with refurbished_furniture:wheat_flour
+execute if items block 8 -60 8 container.0 #c:flours/wheat
+execute if items block 8 -60 8 container.0 #c:flour/wheat
+item replace block 8 -60 8 container.0 with create:wheat_flour
+execute if items block 8 -60 8 container.0 #c:flour/wheat
+# NEGATIVES, AND THEY ARE THE POINT OF A SEPARATE NARROW CATEGORY. All three of these flours
+# are AFFORDABLE against the leaf's floors - Croptopia's 2 and Pam's 1 are DEARER than KC's 1,
+# and Bountiful Fares' 1/2 clears Create and Hearth & Harvest - so the cost floor would wave
+# every one of them through. They are out on IDENTITY: Croptopia's is '2 flourable grain',
+# Pam's is '1 c:flour_plants' (potato, apple, acorn and twenty more), Bountiful Fares' is
+# '1 wheat OR maize'. Only the narrow category's own union keeps them out, so these lines are
+# what guards the design - a price check never could.
+item replace block 8 -60 8 container.0 with croptopia:flour
+execute unless items block 8 -60 8 container.0 #c:flours/wheat
+execute unless items block 8 -60 8 container.0 #c:flour/wheat
+item replace block 8 -60 8 container.0 with pamhc2foodcore:flouritem
+execute unless items block 8 -60 8 container.0 #c:flours/wheat
+item replace block 8 -60 8 container.0 with bountifulfares:flour
+execute unless items block 8 -60 8 container.0 #c:flours/wheat
+# NEGATIVE: corn meal IS a flour - Hearth & Harvest files it in c:flours by its own hand - and
+# it is not wheat. Upstream draws that line for us (H&H puts flour in the leaf and corn_meal
+# only in the parent); this asserts we did not blur it on the way through.
+item replace block 8 -60 8 container.0 with hearthandharvest:corn_meal
+execute unless items block 8 -60 8 container.0 #c:flours/wheat
+execute unless items block 8 -60 8 container.0 #c:flour/wheat
+# NEGATIVE: farm_and_charm:flour IS provably wheat (mincer, 1 wheat -> 4), so identity alone
+# would admit it. It is out because it is in neither leaf, so the narrow union never offers
+# it - and had it been offered, 1/4 against KC's floor of 1 is x4.00 and the floor would have
+# excluded it anyway. Both guards point the same way here, which is worth having on record.
+item replace block 8 -60 8 container.0 with farm_and_charm:flour
+execute unless items block 8 -60 8 container.0 #c:flours/wheat
+execute unless items block 8 -60 8 container.0 #c:flour/wheat
 item replace block 8 -60 8 container.0 with hearthandharvest:goat_milk_bottle
 execute if items block 8 -60 8 container.0 #c:milk
 execute if items block 8 -60 8 container.0 #c:milks

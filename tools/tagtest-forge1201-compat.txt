@@ -309,6 +309,13 @@ item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with farm_and_charm:
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flour
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with pamhc2foodcore:flouritem
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flour
+#   -> forge:flour/wheat
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with anvilcraft:flour
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flour_wheat
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with create:wheat_flour
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flour_wheat
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with kaleidoscope_cookery:flour
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flour_wheat
 #   -> forge:flours
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with anvilcraft:flour
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours
@@ -320,8 +327,19 @@ item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with farm_and_charm:
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with hearthandharvest:corn_meal
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with kaleidoscope_cookery:flour
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with pamhc2foodcore:flouritem
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours
+#   -> forge:flours/wheat
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with anvilcraft:flour
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours_wheat
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with create:wheat_flour
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours_wheat
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with hearthandharvest:flour
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours_wheat
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with kaleidoscope_cookery:flour
+execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__flours_wheat
 #   -> forge:foods
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with anvilcraft:beef_mushroom_stew
 execute as @e[tag=pwprobe,limit=1] if predicate pwtest:forge__foods
@@ -834,6 +852,25 @@ item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with create:dough
 execute as @e[tag=pwprobe,limit=1] unless predicate pwtest:forge__doughs
 item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with anvilcraft:dough
 execute as @e[tag=pwprobe,limit=1] unless predicate pwtest:forge__doughs
+# GATE-DROPPED ON THIS LINE. Kaleidoscope's flour (1 wheat) undercuts the dearest floors
+#     on forge:flour - Croptopia 2 and Pam's 1 - so on 1.21 it ships behind a gate on any of
+#     five rescuing mods. Pack format 15 has no overlays, so here it is dropped instead.
+#     This is half one of the c:flours/wheat fix: KC 1.7.0 moved its flour out of the shared
+#     flour tags into its own wheat leaf, and sourcing that leaf puts it back - but on this
+#     line only into the targets where it is ungated (forge:flours, forge:foods/flour).
+#     It loses nothing here it had before: KC never reached forge:flour on 1.20.1 either.
+#   -> forge:flour
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with kaleidoscope_cookery:flour
+execute as @e[tag=pwprobe,limit=1] unless predicate pwtest:forge__flour
+# GATE-DROPPED ON THIS LINE. forge:flour/wheat is the spelling 1.20.1 actually READS - 5
+#     recipes, Create 3 and Kaleidoscope 2 - and its floors are AnvilCraft 2/3, Create 2/3
+#     and Kaleidoscope 1. Hearth and Harvest's flour at 1/2 clears the first two and fails
+#     the third, so 1.21 would ship it behind an anvilcraft-or-create gate and with no
+#     overlays it is dropped. The other entrant on this tag, Refurbished Furniture's wheat
+#     flour at 3.35, PASSES outright and IS delivered here.
+#   -> forge:flour/wheat
+item replace entity @e[tag=pwprobe,limit=1] weapon.mainhand with hearthandharvest:flour
+execute as @e[tag=pwprobe,limit=1] unless predicate pwtest:forge__flour_wheat
 
 kill @e[tag=pwprobe]
 forceload remove 0 0

@@ -1,0 +1,6 @@
+{
+  "values": [
+    { "id": "anvilcraft:flour", "required": false },
+    { "id": "refurbished_furniture:wheat_flour", "required": false }
+  ]
+}
