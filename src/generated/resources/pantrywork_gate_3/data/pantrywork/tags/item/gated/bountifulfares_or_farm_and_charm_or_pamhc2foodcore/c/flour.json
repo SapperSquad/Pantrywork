@@ -1,6 +1,7 @@
 {
   "values": [
     { "id": "anvilcraft:flour", "required": false },
-    { "id": "create:wheat_flour", "required": false }
+    { "id": "create:wheat_flour", "required": false },
+    { "id": "kaleidoscope_cookery:flour", "required": false }
   ]
 }

@@ -575,7 +575,24 @@ $categories = @(
   # 1.20.1 jar (1.4.0) still dual-publishes. Without this source its flour reaches nothing, which
   # is exactly the half of the player report that was right - and c:flour has 292 readers, more
   # than any other tag in the project, so this is the single largest bridge in D2.
-  @{ name='flour';          tags=@('flour','flours','flour/flour','foods/flour');      extra=@('refurbished_furniture:wheat_flour'); emit=@('flours','flour','foods/flour') },
+  # flours/wheat added 0.12.0, as a SOURCE only. Kaleidoscope Cookery 1.7.0 moved its flour
+  # out of c:flours and into c:flours/wheat, so from 0.11.0 kaleidoscope_cookery:flour sat in
+  # NO Pantrywork-bridged tag at all - it reached none of c:flour (94 readers), c:flours or
+  # c:foods/flour, having been in c:flours through 0.10.0. Proven in game on dev boot 2, not
+  # inferred. Adding the path as a source cannot tighten anything: floors are declared per
+  # EMIT TARGET from that target's definers, and KC defines none of the three targets, so it
+  # states no floor on any of them. The only new union member is kaleidoscope_cookery:flour -
+  # create:wheat_flour and hearthandharvest:flour are in that leaf too but already arrive via
+  # c:flours. Emitting INTO flours/wheat is the reciprocal half and is deliberately separate:
+  # it asserts the item IS wheat flour, and this family is not uniformly wheat.
+  # BOTH wheat leaves are sources, because the two legs spell it differently and the first cut
+  # of this fix only added the plural one and silently left the Forge leg still broken:
+  #   modern   KC 1.7.0 files its flour in c:floursS/wheat     (anvilcraft uses c:flour/wheat)
+  #   1.20.1   KC 1.7.0 files it in forge:flour/wheat, singular, alongside create and anvilcraft
+  # Adding only `flours/wheat` fixed modern and changed nothing on forge - the payload diff was
+  # empty, which looked like "correctly unaffected" and was actually the bug surviving. Each leaf
+  # is a no-op on the leg that does not use it, so naming both is free.
+  @{ name='flour';          tags=@('flour','flours','flour/flour','foods/flour','flours/wheat','flour/wheat'); extra=@('refurbished_furniture:wheat_flour'); emit=@('flours','flour','foods/flour') },
   @{ name='rice_grain';     tags=@('rice','crops/rice');                              emit=@('rice') },
   @{ name='vegetables';     tags=@('vegetables','foods/vegetable');                   emit=@('vegetables') },
   @{ name='fruits';         tags=@('fruits','foods/fruit');                           emit=@('fruits') },

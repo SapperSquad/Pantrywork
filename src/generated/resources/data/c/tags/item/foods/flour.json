@@ -5,6 +5,7 @@
     { "id": "croptopia:flour", "required": false },
     { "id": "hearthandharvest:corn_meal", "required": false },
     { "id": "hearthandharvest:flour", "required": false },
+    { "id": "kaleidoscope_cookery:flour", "required": false },
     { "id": "pamhc2foodcore:flouritem", "required": false },
     { "id": "refurbished_furniture:wheat_flour", "required": false }
   ]
