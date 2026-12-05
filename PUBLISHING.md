@@ -908,7 +908,7 @@ this pass — counted out of the BUILT jar's `neoforge.mods.toml`, not the templ
 > on a **seventh** oil after Cultural Delights grew one, with the "every guard asks whether an entry
 > is justified, none can ask whether one is missing" lesson said plainly; Cultural Delights' lemon
 > and salt, Vinery's dialect migration, Farm & Charm's wholesale move to `c:foods/*` and its own
-> de-listing of composite dishes; **AnvilCraft joining, roster 25**; the **chocolate** family (61
+> de-listing of composite dishes; **AnvilCraft joining, roster 25**; the **chocolate** family (32
 > recipes gain sight of each other's bars) and **cream** (which only pays because AnvilCraft's is
 > *dearer*); the **hops fix**, stated as a shipped bug rather than an averted one; D3's 233
 > attribution removals with 233/233 reach proven by a second implementation; the `c:flours/wheat`
@@ -1310,6 +1310,70 @@ API for images. **Read it back with Python, not PowerShell:** PS 5.1 `Invoke-Res
 JSON as Latin-1, so every em-dash and emoji comes back mangled and a correct page looks broken. The
 same trap bites `ExtractStoreCopy.py --summary` piped through a console, which is why it writes with
 `-o` instead.
+
+**Correction, 2026-12-05: Modrinth needed the browser after all.** `MODRINTH_TOKEN` now answers
+`401 invalid_credentials` on *every* endpoint, `GET /v2/user` included - one day after that same
+token uploaded five files and PATCHed the description. It is expired or rotated, not merely
+unscoped. The API route above is still the right one, but only with a live PAT; the browser route
+below needs none.
+
+## Correcting a published changelog, 2026-12-05 (five files on each store)
+
+Two numbers in the 0.11.0 changelog were wrong - `c:flour` readers given as 292 when it is **94**,
+and the chocolate family's 61 recipes when it is **32** - and the body had already shipped to ten
+live pages. The repair is worth recording, because **the selection technique recorded above is now
+stale on both stores and fails silently, in two different ways**.
+
+**Modrinth, by browser:** version page -> the **Edit** icon button -> **Edit details** -> a modal
+holding a **CodeMirror 6** editor (`.cm-content[data-language="markdown"]`, raw markdown) ->
+**Save changes**, which answers with a *Project version saved* toast.
+
+**CurseForge, by browser:** `authors.curseforge.com/#/projects/1617573/files/<fileId>` -> the
+Changelog box (TipTap/ProseMirror, format dropdown reading *Markdown*, holding the raw markdown as
+literal text) -> **Submit**, which redirects to the files list on success.
+
+**`ctrl+End` -> `ctrl+shift+Home` no longer selects the document, on EITHER store**, and it reports
+no error when it fails:
+
+- On Modrinth's CodeMirror it under-selected, and the paste left a **16,755-character hybrid** of
+  old and new - 66 lines where there should be 42, the old `**61**` still in it and the corrected
+  body welded on after.
+- On CurseForge's ProseMirror it selected **nothing**, and the paste appended: **52 paragraphs**
+  where there should be 26, both copies whole, `292` and `94` both present.
+
+**`ctrl+a` is what works now**, and on both stores it scopes to the focused editor - proven rather
+than assumed: `ctrl+a` then `ctrl+c` inside the Modrinth editor copied out exactly that editor's
+own document and nothing of the page around it. This **reverses the "never `ctrl+a`" rule** written
+at 0.11.0; that rule dates from when the Home/End selection still worked.
+
+**CodeMirror 6 is virtualized, so reading it from the DOM lies.** Only the lines near the viewport
+exist as elements: `.cm-content` reported an `innerText` of 1,281 characters for a 10,296-character
+document, and even a scroll-and-collect sweep came back wrong (27 "unique" lines totalling more
+text than the document holds). The honest read is to select the document and **copy it out**, then
+diff locally - which is how the hybrid above was caught *before* it was saved. Height is not a
+check either: the same editor measured 3,672px before and 6,001px after, purely from re-measuring.
+
+**CurseForge's editors are not positionally stable.**
+`document.querySelectorAll('.tiptap.ProseMirror')` puts the changelog at **index 1** on an
+edit-form load and at **index 0** after a save-and-return, the other editor being empty. Indexing
+by position read the empty one once and nearly reported a wiped changelog. Pick the editor by
+content length.
+
+**CurseForge re-serializes markdown through its rich editor**, so a CF changelog cannot be compared
+byte-for-byte with the kit after one round trip: `*is*` comes back `_is_`, and `- item` comes back
+`*   item`. Fourteen of twenty-six lines differ that way, +20 characters, and **the render is
+unchanged** - an edited file and an untouched one both show 41 `<strong>` elements and no literal
+asterisks. Compare the rendered page, not the source.
+
+**What was verified, and the one thing that lagged.** Modrinth: all five versions read back
+**byte-identical** to `tools/changelog-current.md` through the public API. CurseForge: all five
+editors hashed to the same normalised SHA-1 (`0c841b9d...`, non-blank lines joined) *before*
+Submit, and the public file pages were then read for the corrected numbers. Four were right within
+a minute; the Forge 1.20.1 page kept serving `292` for a quarter of an hour, and `?cb=` does not
+bust it. **`legacy.curseforge.com` has its own cache** and served the corrected text immediately,
+which is how the save was proven real rather than hoped for. The one page that lagged was also the
+only one loaded on `www` *before* its edit - warming a stale entry is self-inflicted, so read the
+public page after the edit, not before.
 
 ## Publish-time hazard: the store-id env vars are GLOBAL
 

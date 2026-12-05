@@ -301,9 +301,73 @@ Mechanics, since the recorded ones had moved again: the editor opens on the imag
 at 1/N as in October) and pages with the circular arrows; the Title input's reported bounding-box
 centre is **off by about 22px**, which swallowed two clicks and a typed title before being caught,
 so click and then assert `document.activeElement` before typing; select with `ctrl+End` then
-`ctrl+shift+Home`, never `ctrl+a`; **Apply needs the button's own `.click()` from JS**, after which
+`ctrl+shift+Home`, never `ctrl+a` (**reversed the next day - see section 6**); **Apply needs the button's own `.click()` from JS**, after which
 it reports "Edit successful" and deliberately leaves the dialog open.
 
 ### 5.4 Still owed
 
 Nothing. Both stores are complete and verified, public pages included.
+*(As of 2026-12-04. Two numbers in the changelog turned out to be wrong the next day -
+see section 6.)*
+
+---
+
+## 6. A correction pass the next day, 2026-12-05
+
+Two numbers in the changelog above were wrong, and both had shipped: `c:flour` readers given as
+**292** when the measured figure is **94**, and the chocolate family's **61** recipes when it is
+**32**. Neither was ever a measurement. They were caught while scoping the `c:flours/wheat` work,
+by writing `tools/CountReaders.py` with a stated definition and validating it first against
+`c:cream` (36) and `c:chocolatebar` (27), both of which reproduce exactly, per-mod split included.
+The store **description** never carried either number; the **changelog** carried both, on ten live
+pages.
+
+### 6.1 The API route was gone
+
+`MODRINTH_TOKEN` now answers `401 invalid_credentials` on every endpoint including `GET /v2/user`
+- one day after the same token uploaded five files and PATCHed the description, so it is expired
+or rotated rather than unscoped. Both stores were therefore driven by browser. The full technique,
+and the three traps below, are written up in `PUBLISHING.md` under "Correcting a published
+changelog".
+
+### 6.2 The recorded selection technique had gone stale AGAIN, on both stores
+
+`ctrl+End` then `ctrl+shift+Home` - the 0.11.0 technique, recorded in section 5.3 above - no
+longer selects the document on either store, and fails with no error:
+
+| store | editor | what the paste actually did |
+|---|---|---|
+| Modrinth | CodeMirror 6, markdown | under-selected: a **16,755-char hybrid**, 66 lines for 42, old `**61**` still present |
+| CurseForge | TipTap/ProseMirror | selected nothing: **appended**, 52 paragraphs for 26, `292` and `94` both present |
+
+`ctrl+a` works on both and scopes to the focused editor. That was proven, not assumed: `ctrl+a`
+then `ctrl+c` in the Modrinth editor copied out exactly that editor's document and nothing of the
+page around it.
+
+### 6.3 Both failures were caught before saving, by not trusting the DOM
+
+CodeMirror 6 virtualises: `.cm-content` reported 1,281 characters of `innerText` for a
+10,296-character document, and a scroll-and-collect sweep still came back wrong. Copying the
+document out and diffing it locally is the only honest read, and it is what caught the hybrid.
+ProseMirror does not virtualise, so there a normalised SHA-1 of `innerText` is enough - every
+CurseForge file was hashed to `0c841b9d...` before Submit.
+
+### 6.4 Verified
+
+| | result |
+|---|---|
+| Modrinth, 5 versions | **byte-identical** to `tools/changelog-current.md` via the public API |
+| CurseForge, 5 files | all five hashed identical pre-Submit; public pages read back corrected |
+| CF render unchanged | an edited file and an untouched one both show **41** `<strong>` and no literal asterisks |
+| repo copies | `PUBLISHING.md` changelog head (61 -> 32) and the `DECISIONS` reader table (34 -> 5) |
+
+**CurseForge re-serializes markdown** through its rich editor - `*is*` returns as `_is_`, `- item`
+as `*   item`, fourteen of twenty-six lines, +20 characters - so a CF changelog cannot be diffed
+byte-for-byte against the kit after one round trip. The render is unchanged, so compare the
+rendered page.
+
+**One page lagged.** `www.curseforge.com` kept serving `292` on the Forge 1.20.1 file for a quarter
+of an hour after the save, and `?cb=` does not bust it; `legacy.curseforge.com` served the
+corrected text immediately, which is how the save was proven real. That page was also the only one
+loaded on `www` *before* its edit, as an untouched control - which is what warmed the stale entry.
+Read the public page after the edit, not before.

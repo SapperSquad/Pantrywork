@@ -415,7 +415,7 @@ never-present libraries). Unlike those four, AnvilCraft is boot-testable on both
 
 | bridge | modern | forge1201 | readers of the target |
 |---|---|---|---|
-| 3 chocolates -> `c:chocolates` | yes | yes | **34** |
+| 3 chocolates -> `c:chocolates` | yes | yes | **5** — *corrected, this said 34* |
 | 3 chocolates -> `c:chocolatebar` | yes | yes | **27** |
 | `anvilcraft:cream` -> `c:cream` | yes | n/a (1.4.0 has no cream tag) | **36** |
 | `anvilcraft:flour` -> `c:flours` | yes | yes | 3 |
