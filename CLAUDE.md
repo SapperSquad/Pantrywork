@@ -1088,34 +1088,39 @@ any of the three scenarios. The 32nd is **`anvilcraft:lase_can_pass_though`** - 
 tag, misspelled twice in its own id, listing references that do not resolve. A laser/block tag,
 not a food tag; no Pantrywork tag references it. Baseline on any Forge boot carrying AnvilCraft.
 
-### THE NEXT THING TO DO: UPLOAD 0.11.0. Everything else is done.
+### 0.11.0 IS PUBLISHED (2026-12-04). One job left, and it needs a human.
 
-**Phase 6 is complete except the upload itself, which needs an explicit go from SapperSquad.**
-Copy, changelog and art are written, the jars are rebuilt and staged, and
-`publish.ps1 -DryRun` is clean on all five legs. `docs/PHASE6-0.11.0.md` is the record;
-`docs/PHASE5-0.11.0.md` is the boot matrix.
+**Both stores are live** - five files each, summary, description, and on Modrinth the gallery too.
+`docs/PHASE6-0.11.0.md` is the record; `docs/PHASE5-0.11.0.md` is the boot matrix.
 
-The upload, in one command plus two hand steps:
+**THE ONE REMAINING THING: two images on CurseForge, which cannot be scripted.**
+Re-confirmed this pass - with the *Add media* dialog open the page contains **no
+`input[type=file]` at all** and `window.showOpenFilePicker` is present, so `file_upload` has
+nothing to target, and the 0.9.0 pass already proved synthetic drops do nothing (27 DragEvents
+across 9 targets). By hand, at *Media -> Add media -> Upload or Drag Image*:
 
-```
-powershell -ExecutionPolicy Bypass -File tools\publish.ps1 -Version 0.11.0 -ChangelogFile tools\changelog-current.md
-```
+1. `promo/gallery-4-supported-mods.png` -> Title **"Twenty-five mods bridged"**, star as Feature
+   Media, delete the old "Twenty-four mods bridged" card.
+2. `promo/banner-1920x640.png` -> **the live CF banner still reads "NeoForge & Fabric"**, verified
+   by downloading it from the CDN and looking at it. Its Forge 1.20.1 file is at **757** downloads.
+   0.10.0 sent the corrected banner to Modrinth only.
 
-**Do NOT pass `-Only`** - 0.10.0 was a one-file release and this is five. Then, by hand, per the
-blockers list at the top of `PUBLISHING.md`:
-1. **Gallery 4 on both stores** - upload `promo/gallery-4-supported-mods.png` (2ECD7BA9), title
-   "Twenty-five mods bridged", feature it, delete the old twenty-four card. Modrinth's
-   `DELETE ?url=` wants the **`_350.webp`** url; its project GET is CDN-cached ~20s, so verify with
-   a cache-buster before redoing a write that already worked.
-2. **The banner, on CurseForge only** - `promo/banner-1920x640.png` (1F1466B4). 0.10.0 regenerated
-   it because the old one claimed "NeoForge & Fabric" on the release that shipped a Forge file, then
-   uploaded it to Modrinth only. **CurseForge still serves the two-loader banner** while its Forge
-   file has passed 673 downloads. CF's Add-media dialog uses the File System Access API, so
-   `file_upload` reports success against the react-mde input on the *Description* tab instead -
-   check `insideDialog` before believing it.
+After uploading, the Title defaults to the filename, and **Apply needs the button's own `.click()`
+from JS** - a coordinate click silently does nothing.
 
-Paste the CF description **surgically**: it stores the body unwrapped as 41 long lines, so pasting
-the kit reflows everything and hides the real diff.
+**Two CurseForge drifts were found and fixed during the publish**, both of the kind only a
+deliberate check catches:
+- **A whole paragraph was missing since 0.10.0.** CF's "Verified, not assumed" section jumped from
+  its opening paragraph straight to the closer - the entire Forge 1.20.1 verification paragraph was
+  absent. The full replace restored it. This is the argument against "edit CF surgically" as a
+  blanket rule: a per-line edit preserves a gap like that forever. Generate the unwrapped body with
+  `tools/ExtractStoreCopy.py --description --unwrapped` instead.
+- **The Source tab claimed "The source code is not publicly available"** while Modrinth linked the
+  public repo. Now GitHub + `SapperSquad/Pantrywork`. **Check that tab every release.**
+
+**CurseForge replaced react-mde with TipTap/ProseMirror**, so every note about "the Markdown-mode
+textarea" is dead - there are no textareas on that page now. `PUBLISHING.md` has the working
+method under "How the stores were actually driven at 0.11.0".
 
 **The three audit items are done** (roster 24 -> 25 everywhere, MrCrayfish named, the Create
 "needs a library" claim corrected in the new changelog), and the audit found two more things:

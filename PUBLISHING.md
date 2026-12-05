@@ -489,25 +489,48 @@ the live pages since 0.1.0, so this is now a standing step):
       against `src`, no test recipe / structure template / gametest class, authors exactly
       `SapperSquad` and **no email-shaped string in any entry**. Run it again if anything is rebuilt;
       it is the gate, not a formality.
-- [ ] **0.11.0 Modrinth: upload all FIVE files, replace gallery 4, repaste summary + description.**
-      Not a one-file release — 0.10.0 was, and that instruction must not be carried forward.
-      Gallery 4 is `2ECD7BA9`, titled **"Twenty-five mods bridged"**; delete the old
-      "Twenty-four mods bridged" card (`CE7A4FD8`) with `DELETE ?url=` using the **`_350.webp`** url.
-      The project endpoint is CDN-cached ~20s, so verify with a cache-buster before redoing a write
-      that already succeeded.
-- [ ] **0.11.0 CurseForge: the same, plus the banner it never got.** Files, summary, description,
-      gallery 4 — **and `promo/banner-1920x640.png` (`1F1466B4`)**, which 0.10.0 uploaded to Modrinth
-      only. The live CurseForge banner still reads "NeoForge & Fabric" on a project whose Forge
-      1.20.1 file has passed 673 downloads, so it is a false claim on a live page, not a cosmetic
-      lag. Media uploads there need a human or careful handling: the **Add media** dialog uses the
-      File System Access API, and `file_upload` will report success against the react-mde input on
-      the *Description* tab instead — check `insideDialog` before believing it. Paste the description
-      **surgically**: CF stores it unwrapped as 41 long lines, so pasting the kit body reflows
-      everything and hides the real diff.
-- [ ] **0.11.0: re-check Fabric API on the two new Fabric files.** Per the standing note below, the
-      only place CurseForge renders it is
-      `authors.curseforge.com/#/projects/1617573/files/<fileId>` → *Related Projects*. Confirm
-      **required** on both new Fabric file ids and **absent** on the three non-Fabric ones.
+- [x] **0.11.0 Modrinth: PUBLISHED 2026-12-04.** All five files uploaded (34 versions on the
+      project now), each file's SHA-1 read back and matched against `dist/0.11.0`; Fabric API
+      `required` on exactly the two Fabric files and absent on the other three. Summary and
+      description PATCHed and read back **byte-identical** to the kit. Gallery 4 replaced:
+      `2ECD7BA9` uploaded as **"Twenty-five mods bridged"** and featured, the old
+      "Twenty-four mods bridged" (`CE7A4FD8`) deleted by its `_350.webp` url, reads back as five
+      images with the new one featured. **Before the write, the live body was diffed against the
+      kit and differed in exactly this release's intended changes — no drift had accumulated since
+      0.10.0.**
+- [x] **0.11.0 CurseForge: files, summary, description, Source — PUBLISHED 2026-12-04.** All five
+      files uploaded and auto-tagged with the right MC versions and loaders (they sit in the normal
+      *Under Review* queue for a while). Summary now reads twenty-five; description replaced and
+      verified after a reload; the public page serves all of it. **Two drifts were found and fixed
+      while there** — see the next two entries.
+- [ ] **0.11.0 CurseForge: THE TWO IMAGES STILL NEED A HUMAN.** Everything else on CF is done.
+      Upload by hand at *Media → Add media → Upload or Drag Image*:
+      1. `promo/gallery-4-supported-mods.png` — set Title to **"Twenty-five mods bridged"**, star it
+         as Feature Media, then delete the old "Twenty-four mods bridged" card.
+      2. `promo/banner-1920x640.png` — the live one still reads **"NeoForge & Fabric"** (verified by
+         downloading it from the CDN and looking at it, 2026-12-04) on a project whose Forge 1.20.1
+         file is now at **757** downloads. 0.10.0 uploaded the corrected banner to Modrinth only.
+      **Re-confirmed this pass that it cannot be scripted:** with the Add media dialog open the page
+      contains **no `input[type=file]` at all** and `window.showOpenFilePicker` is present, so
+      `file_upload` has nothing to target. After uploading, the Title defaults to the filename and
+      must be fixed, and **Apply needs the button's own `.click()` from JS** — a coordinate click
+      silently does nothing.
+- [x] **0.11.0 CurseForge was missing a whole paragraph, since 0.10.0.** Its "Verified, not assumed"
+      section had the opening paragraph and then jumped straight to the closer: **the entire Forge
+      1.20.1 verification paragraph was absent** (the one with the 50 / 338 / 83 / 31 numbers). That
+      is why a marker check for the *old* copy found three strings missing from CF that were present
+      on Modrinth. The full replace restored it. A surgical per-line edit would have preserved the
+      gap — which is the argument against "surgical" as a blanket rule, and for generating the
+      unwrapped body instead (below).
+- [x] **0.11.0 CurseForge Source tab said "The source code is not publicly available"** while
+      Modrinth linked `github.com/SapperSquad/Pantrywork` (public, HTTP 200). Set to GitHub +
+      `SapperSquad/Pantrywork`, which CF normalises to the full URL. Exactly the drift recorded on
+      Coinkeep; it had reached this project too. **Check this tab every release.**
+- [x] **0.11.0: Fabric API confirmed on the two new Fabric files** via the Modrinth version API
+      (`P7dR8mSH / required` on `0.11.0+mc1.21.x-fabric` and `0.11.0+mc26-fabric`, absent on the
+      three others). On CurseForge the only place it renders is
+      `authors.curseforge.com/#/projects/1617573/files/<fileId>` → *Related Projects*; `publish.ps1`
+      sends the relation with every Fabric upload.
 - [x] **`pantrywork:test/universal_sandwich` must not ship.** Verified 2026-07-19 against a fresh
       `-Prelease` build: jar audit found 0 matches for universal_sandwich / recipe/test / gametest /
       .nbt; the real data files are intact. Re-verify on every release build. Last re-verified
@@ -1243,6 +1266,42 @@ hazard. The full account of what it claimed and why it was wrong is in `docs/FOR
 > jars, do not quote the docs — would have caught it, and this was the one claim that never got
 > measured. The old answer even flagged its own gap ("nobody has proven that *no* 1.20.1 Forge mod
 > reads `c:` tags") and that gap is precisely where it was wrong.
+
+## How the stores were actually driven at 0.11.0 (the recorded technique had gone stale)
+
+**CurseForge replaced react-mde with TipTap/ProseMirror.** Every note about "the Markdown-mode
+textarea" is obsolete: `document.querySelectorAll('textarea')` returns **nothing** on the
+Description tab now. The editor is `div.tiptap.ProseMirror[contenteditable]`, one `<p>` per source
+line, with a Markdown/visual toggle. What works:
+
+1. `tools/ExtractStoreCopy.py --description --unwrapped -o <file>` — CF stores the body **unwrapped**,
+   one long line per paragraph, and the kit is wrapped at ~100 columns. Pasting the wrapped form
+   reflows all of it and buries the next release's real diff. The flag emits CF's shape, and it is
+   proven safe: the wrapped and unwrapped bodies are **identical block-for-block** (26 blocks each)
+   once whitespace is collapsed.
+2. `Set-Clipboard` the text, then in the editor: **`ctrl+End`, `ctrl+shift+Home`, `ctrl+v`.** Never
+   `ctrl+a` — it has typed a literal "a" when focus had not settled. Verify the selection length
+   before pasting (it read 9,890 chars here) and the character count after.
+3. **Save via the button's own `.click()` from JS**, then **reload and re-verify**. The save bar
+   stays on screen after a successful save, so it is not a failure signal.
+4. Marker-string checks beat eyeballing: assert every NEW string is present *and* every OLD string
+   is gone, before and after. That is what caught the missing Forge paragraph.
+
+**Hash-matching a live CF image against `promo/` does not work — CF re-encodes on upload.** The
+banner came back 85,242 bytes against our 250,879, so the SHA-1s differ even when the picture is the
+same. Identify a live image by **downloading it from `media.forgecdn.net` and looking at it**.
+
+**MUI controls:** a `.MuiSelect-select` combobox ignores a JS `.click()` and needs a real
+coordinate click to open; once the listbox is up, the option inside it takes `.click()` fine. Plain
+MUI text inputs are React-controlled, so set them with the native value setter plus `input` and
+`change` events:
+`Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el, v)`.
+
+**Modrinth needs no browser at all** — `PATCH /v2/project/{id}` for summary + body, and the gallery
+API for images. **Read it back with Python, not PowerShell:** PS 5.1 `Invoke-RestMethod` decodes the
+JSON as Latin-1, so every em-dash and emoji comes back mangled and a correct page looks broken. The
+same trap bites `ExtractStoreCopy.py --summary` piped through a console, which is why it writes with
+`-o` instead.
 
 ## Publish-time hazard: the store-id env vars are GLOBAL
 

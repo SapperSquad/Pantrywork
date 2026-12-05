@@ -229,5 +229,60 @@ hash in a table rather than by anything automatic. The blockers list now carries
 | static sweep | `CheckReleaseJars` / `CheckHandTags` / `--predict` / `--harnesses` ALL CLEAN, `CheckNegatives` 0 of 362, probes clean (5 declared canaries) |
 | `publish.ps1 -DryRun` | clean on all five legs; Fabric API resolves on **exactly** the two Fabric files; the `CURSEFORGE_PROJECT_ID` warning is the documented env-var collision and must not be "fixed" |
 
-**Not done, and needing an explicit go: the upload itself.** Both stores, five files, summary,
-description, gallery 4, and the carried-over CurseForge banner.
+---
+
+## 5. PUBLISHED, 2026-12-04
+
+| | Modrinth | CurseForge |
+|---|---|---|
+| five files | **done** — 34 versions now; every SHA-1 read back and matched against `dist/0.11.0` | **done** — all five auto-tagged with the right MC versions and loaders, sitting in the normal *Under Review* queue |
+| Fabric API relation | **required** on exactly the two Fabric files, absent on the other three | sent with each Fabric upload by `publish.ps1` |
+| summary | **done**, 247 chars, read back identical | **done**, reads twenty-five |
+| description | **done**, PATCHed and read back **byte-identical** to the kit | **done**, replaced and verified after a reload; public page serves it |
+| gallery 4 | **done** — new card featured, old one deleted, five images | **NEEDS A HUMAN** |
+| banner | already correct since 0.10.0 | **NEEDS A HUMAN** — still the two-loader one |
+| source link | already correct | **fixed** — was "not publicly available" |
+
+**The pre-write diff is worth keeping as a practice.** Before touching Modrinth, the live body was
+pulled and diffed against the kit: every hunk was one of this release's intended changes and
+nothing else, so no drift had accumulated since 0.10.0. That is a cheap check that turns "I hope
+the page was clean" into a fact.
+
+### 5.1 Two CurseForge drifts, found only because the same check ran there
+
+**A whole paragraph had been missing since 0.10.0.** Marker-checking the *old* copy against CF
+showed three strings absent that were present on Modrinth — all from the Forge verification
+paragraph. CF's "Verified, not assumed" section ran its opening paragraph straight into the closer:
+the entire Forge 1.20.1 paragraph (the 50 / 338 / 83 / 31 numbers) was never there. 0.10.0's notes
+say its description was "saved and verified after a reload", so the save worked and the *content*
+was short — a surgical edit that added the release's changed lines and missed a whole new one.
+
+This is the argument against "edit CurseForge surgically" as a blanket rule. The rule exists
+because CF stores the body unwrapped and pasting the wrapped kit reflows all 41 paragraphs, hiding
+the diff. The better answer is to **generate CF's own shape** — `ExtractStoreCopy.py
+--description --unwrapped` — and replace the whole body. Then the diff stays small *and* a gap
+cannot survive. Proven safe: wrapped and unwrapped are identical block-for-block, 26 blocks each.
+
+**The Source tab said "The source code is not publicly available"** while Modrinth linked
+`github.com/SapperSquad/Pantrywork` (public, HTTP 200). The same drift was recorded on Coinkeep in
+October; it had reached this project too. Now GitHub + `SapperSquad/Pantrywork`.
+
+### 5.2 The recorded browser technique had gone stale
+
+**CurseForge replaced react-mde with TipTap/ProseMirror.** There are no `<textarea>` elements on
+the Description tab at all now. The working method, and the MUI, hashing and encoding traps that go
+with it, are written up in `PUBLISHING.md` under "How the stores were actually driven at 0.11.0".
+The headline ones:
+
+- **CF re-encodes uploaded images**, so a live image's SHA-1 never matches `promo/`. The banner came
+  back 85,242 bytes against our 250,879. Identify a live image by downloading it and *looking* at
+  it — which is how the two-loader banner was confirmed rather than assumed.
+- **PS 5.1 `Invoke-RestMethod` decodes Modrinth's JSON as Latin-1**, so a correct page reads back
+  as mangled em-dashes and emoji. The first live-vs-kit diff this pass was pure encoding noise
+  until it was re-fetched with Python. The same trap corrupted a summary piped through a console,
+  which is why `ExtractStoreCopy.py` writes with `-o`.
+
+### 5.3 Still owed
+
+Only the two CurseForge images. Instructions are in the blockers list at the top of
+`PUBLISHING.md`.
