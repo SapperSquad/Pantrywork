@@ -1375,6 +1375,40 @@ which is how the save was proven real rather than hoped for. The one page that l
 only one loaded on `www` *before* its edit - warming a stale entry is self-inflicted, so read the
 public page after the edit, not before.
 
+### Second pass, same day: CurseForge had flipped the editor to WYSIWYG
+
+A third false claim in the same changelog needed the same ten pages done again, and CurseForge
+behaved differently the second time **because of the first**.
+
+**Submitting through the rich editor changes the stored changelog type.** At 0.11.0 the file was
+uploaded with `changelogType: markdown` and the editor opened on the raw markdown source with the
+format dropdown reading *Markdown*. After one Submit from that editor, the same page reopens in
+**WYSIWYG** with the content already rendered - 41 `<strong>`, no asterisks. Pasting markdown into
+that mode would write literal `**` onto the public page. **Set the dropdown back to Markdown
+first**, then paste; the editor returns to raw source and the save round-trips exactly as before.
+
+**Three mechanical traps, all of which bit on the first file of the second pass:**
+
+- **The format dropdown is a `.MuiSelect-select`** - a JS `.click()` does nothing, it needs a real
+  coordinate click - and **its position moves from file to file** (measured at four different
+  heights across the five). Read its bounding box and click that, never a remembered coordinate.
+  The option inside the opened listbox takes `.click()` fine.
+- **Clicking a remembered point put the cursor in the toolbar's Paragraph menu, not the editor**,
+  and `ctrl+a` then selected *the entire page*. Nothing was pasted, which was luck rather than
+  design. **Assert `document.activeElement.classList.contains('ProseMirror')` after the click and
+  before any key** - as a throwing step, so the batch stops instead of typing into the wrong place.
+- `scrollIntoView({block:'center'})` does **not** reliably centre the editor on this page; measure
+  the rect *after* scrolling and derive the click point from it.
+
+**The pre-Submit hash guard is what makes this safe to batch.** Normalise the editor's `innerText`
+(drop blank lines, join with `
+`), SHA-1 it in the page, and throw unless it equals the kit's -
+then click Submit in the same batch. Every one of the five answered
+`5970644c cb60e9a7 b7969d7e a8779edc abff3498` before being sent.
+
+**Verify on `legacy.curseforge.com`, not `www`.** All five read back with the corrected sentence
+and 41 `<strong>` apiece, no literal asterisks, while `www` was still serving stale copies.
+
 ## Publish-time hazard: the store-id env vars are GLOBAL
 
 `MODRINTH_PROJECT_ID` / `CURSEFORGE_PROJECT_ID` are user-wide on this machine and
