@@ -24,6 +24,16 @@ whose CONSUMING side - every key except result/results/type/category/group - men
 tag. Advancement files (they carry both "criteria" and "parent") are excluded; they are not
 recipes. One recipe reading a tag in three slots counts once, and --slots reports the slot
 total separately, since those are different questions.
+
+A tag is matched in BOTH reference forms - the object form {"tag": "c:flour"} and the
+string form "#c:flour". The first cut matched only the object form, which silently read
+ZERO for c:foods/flour when AnvilCraft plainly has two recipes on it; AnvilCraft's codec
+takes "items": "#c:foods/flour". Caught 2026-12-05 by checking the tool against a count
+cost-floors.json already stated. Sweeping every payload tag both ways moves seven of 111
+on the modern leg (c:milk +4, c:foods/flour +2, and +1 each on c:foods/dough,
+c:foods/raw_beef, c:foods/raw_chicken, c:foods/raw_fish, c:foods/raw_mutton) and NONE on
+the Forge 1.20.1 leg. The published 94 and 32 are unaffected - they are the same both
+ways - as are c:dough 132, c:crops/onion 120, c:cream 36 and c:chocolatebar 27.
 """
 import argparse
 import collections
@@ -99,8 +109,11 @@ def main():
     tags = a.tags or sorted(payload_tags())
     rows = []
     for t in tags:
-        needle = f'"{t}"'
-        hits = [(nm, s.count(needle)) for nm, s in recipes if needle in s]
+        # BOTH reference forms: the object form {"tag": "c:flour"} and the string
+        # form "#c:flour". Matching only the first silently missed AnvilCraft entirely.
+        needles = (f'"{t}"', f'"#{t}"')
+        hits = [(nm, sum(s.count(n) for n in needles)) for nm, s in recipes
+                if any(n in s for n in needles)]
         if not hits and a.tags:
             rows.append((t, 0, 0, {}))
             continue

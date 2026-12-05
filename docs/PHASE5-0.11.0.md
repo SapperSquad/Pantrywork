@@ -279,8 +279,8 @@ two-level leaf of exactly the shape Pantrywork already handles for Pam's
 
 | direction | effect |
 |---|---|
-| **KC's flour out** | `kaleidoscope_cookery:flour` is in **no** Pantrywork-bridged tag. It never reaches `c:flour` / `c:flours` / `c:foods/flour`, a family with **106 reader recipes**, 94 of them on `c:flour` itself. It was in `c:flours` through 0.10.0. |
-| **others' flour in** | `c:flours/wheat` has **6 reader recipes** — 4 in **Create 6.0.10** and 2 in KC — and the only item in it is KC's own flour. Pantrywork's five other flours never arrive. |
+| **KC's flour out** | `kaleidoscope_cookery:flour` is in **no** Pantrywork-bridged tag. It never reaches `c:flour` / `c:flours` / `c:foods/flour`, a family with **99 reader recipes** (94 + 3 + 2), 94 of them on `c:flour` itself. *(Corrected 2026-12-05: this said 106.)* It was in `c:flours` through 0.10.0. |
+| **others' flour in** | `c:flours/wheat` has **5 reader recipes** — 3 in **Create 6.0.10** and 2 in KC — and it already holds **three** mods' flours: `create:wheat_flour`, `hearthandharvest:flour` and KC's own, each filed by its own author. The other **six** roster flours never arrive. *(Corrected 2026-12-05: this said 6 readers and "the only item in it is KC's own flour" — both wrong, and both shipped in the 0.11.0 changelog. See 4.1.)* |
 
 Both halves are precisely what Pantrywork exists to fix, and the cost is already measured:
 `kaleidoscope_cookery:flour` is costed at 1 wheat ("millstone: 1 wheat → 1").
@@ -313,6 +313,38 @@ or EXCLUDE anyway.
 Deliberately **not** done inside Phase 5: it is a payload change, so it needs its own
 regeneration, its own GATE 2 diff on both legs, and a re-run of the suites above. Doing it
 mid-matrix would have invalidated the boot it was found on.
+
+### 4.1 Why the in-game probe did not catch the wrong half (2026-12-05)
+
+"The only item in it is KC's own flour" was false when it was written, and it shipped in the
+0.11.0 changelog. `c:flours/wheat` is defined by **three** mods in the very jar set this release
+measured - `create:wheat_flour` (Create 6.0.10), `hearthandharvest:flour` (H&H 1.4.3) and
+`kaleidoscope_cookery:flour` (KC 1.7.0) - each in a plain `data/c/tags/item/flours/wheat.json`
+with `replace: false`, no overlay, nothing conditional.
+
+**The probe above could not have caught it, because its subject list was derived from the claim
+it was testing.** Every item probed against `#c:flours/wheat` was a flour Pantrywork proposed to
+ADD - Croptopia's, Pam's, Refurbished Furniture's, AnvilCraft's - and all four correctly returned
+FAIL. Not one item already believed to be in the tag was probed. One line,
+`create:wheat_flour #c:flours/wheat`, would have returned PASS and killed the claim on the spot.
+A probe that only asks about the items your hypothesis predicts will fail can only ever confirm
+the hypothesis.
+
+It should also have read as implausible on its face: the same table says **Create reads this tag
+in 3 recipes**, and a mod that reads a flour tag nearly always files its own flour in it.
+
+Two numbers in the same section were also wrong and are corrected above: the tag has **5**
+readers, not 6 (Create 3, not 4), and the shared-flour family has **99**, not 106. The 5 was
+already written correctly in the prose two paragraphs below the table, which disagreed with the
+table and was not reconciled.
+
+**What it changes for half two.** The floor set on `c:flours/wheat` is not KC alone: Create 2/3,
+Hearth and Harvest 1/2, KC 1, so the binding floor is KC's 1 and an entrant needs cost >= 0.667.
+The answer survives unchanged - `anvilcraft:flour` (2/3, exactly x1.50) and
+`refurbished_furniture:wheat_flour` (3.35) are still the only two roster flours that are both
+affordable and provably wheat - but it survives for different reasons than the ones recorded here,
+and the "narrow category" design has to be re-derived against a union that already contains
+Create's and H&H's flours.
 
 ---
 
