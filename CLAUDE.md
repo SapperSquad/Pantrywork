@@ -1226,7 +1226,8 @@ floor to 21.1.243.
 **`c:flours/wheat` is bridged in neither direction** - proven in-game on boot 2, not
 inferred. Kaleidoscope Cookery 1.7.0 moved its flour there from `c:flour`, and the
 generator's flour category does not discover that path, so `kaleidoscope_cookery:flour`
-reaches **none** of `c:flour` / `c:flours` / `c:foods/flour` (**292 reader recipes**), while
+reaches **none** of `c:flour` / `c:flours` / `c:foods/flour` (**94 reader recipes** on
+`c:flour`, 106 across the family), while
 `c:flours/wheat` itself has **6 readers** - 4 in Create 6.0.10, 2 in KC - and contains only
 KC's own flour, so none of Pantrywork's five other flours arrive. Both halves are exactly
 what Pantrywork exists to fix, and the cost is already measured

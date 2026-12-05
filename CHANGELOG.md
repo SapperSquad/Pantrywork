@@ -21,10 +21,11 @@ both legs (jarjar carries its libraries), and files its foods in a catch-all tag
 vocabulary at all. It was boot-tested before anything was generated for it, because its
 `minecraft` version range reads `[1.21,1.21.1)` and so excludes the version it ships for — it loads
 clean regardless, `Done (0.864s)`, 0 ERROR lines. It brings three chocolates, a cream, and a flour
-that reaches `c:flour` — **292 reader recipes**, the largest tag in the project.
+that reaches `c:flour`, which **94** recipes read — the third most-read tag in the
+layer, behind `c:dough` at 132 and `c:crops/onion` at 120.
 
 **Two new families.** *Chocolate*: four mods, three tag spellings, zero cross-references — the
-cheese problem untouched. **61** recipes across two mods gain sight of each other's bars.
+cheese problem untouched. **32** recipes across two mods gain sight of each other's bars.
 Croptopia's own bar stays out of Pam's tag at ×3.20 over the floor, which is the cost rule working.
 *Cream*: measured **unbridgeable** on the old roster (Croptopia's whipping cream is 8× below Pam's
 floor and sits in no tag that could rescue it), and it pays now only because AnvilCraft's cream is

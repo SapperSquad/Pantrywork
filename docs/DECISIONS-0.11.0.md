@@ -325,15 +325,17 @@ players, so the readers were counted before any data was written:
 
 | tag | recipes that CONSUME it |
 |---|---|
-| `c:chocolates` | **34** (all Croptopia) |
-| `c:chocolatebar` | **27** (Pam's Extended 22, Core 5) |
+| `c:chocolates` | **5** (all Croptopia) — *corrected 2026-12-04, this said 34* |
+| `c:chocolatebar` | **27** (Pam's Extended 22, Core 5) — reproduced exactly |
 | `c:foods/chocolate` | **0** |
 | `c:chocolatebar/chocolatebar` | 0 |
 | `c:buckets/chocolate` | 0 |
 
 So `c:foods/chocolate` is judged **moot** and used as a SOURCE only — the same treatment
 `c:foods/cheese` already gets, and the two definers' bars flow out of it into the two spellings that
-are actually read. 61 recipes across two mods gain sight of each other's chocolate.
+are actually read. 32 recipes across two mods gain sight of each other's chocolate.
+**(Corrected 2026-12-04: this read 61, from a `c:chocolates` count of 34 that was never
+measured — it is 5. `c:chocolatebar` at 27 was right. See `tools/CountReaders.py`.)**
 
 Result, which matched the hand-prediction made before generating:
 
@@ -417,9 +419,10 @@ never-present libraries). Unlike those four, AnvilCraft is boot-testable on both
 | 3 chocolates -> `c:chocolatebar` | yes | yes | **27** |
 | `anvilcraft:cream` -> `c:cream` | yes | n/a (1.4.0 has no cream tag) | **36** |
 | `anvilcraft:flour` -> `c:flours` | yes | yes | 3 |
-| `anvilcraft:flour` -> `c:flour` (GATED) | yes | by its own hand | **292** |
+| `anvilcraft:flour` -> `c:flour` (GATED) | yes | by its own hand | **94** |
 
-`c:flour` at 292 readers is the largest tag in the project, and AnvilCraft reaching it is the half of
+`c:flour` at **94** readers is the third most-read tag in the layer (behind `c:dough` 132 and
+`c:crops/onion` 120), and AnvilCraft reaching it is the half of
 the original player report that was actually right. The two legs get there differently, which is D4
 in miniature: on 1.20.1 the mod **dual-publishes** into `forge:flour` itself, so it needs no help; on
 modern it has moved to `c:foods/flour` and **dropped plain `c:flour`**, so `foods/flour` had to be

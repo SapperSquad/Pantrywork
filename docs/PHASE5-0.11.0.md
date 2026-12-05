@@ -279,7 +279,7 @@ two-level leaf of exactly the shape Pantrywork already handles for Pam's
 
 | direction | effect |
 |---|---|
-| **KC's flour out** | `kaleidoscope_cookery:flour` is in **no** Pantrywork-bridged tag. It never reaches `c:flour` / `c:flours` / `c:foods/flour`, a family with **292 reader recipes**. It was in `c:flours` through 0.10.0. |
+| **KC's flour out** | `kaleidoscope_cookery:flour` is in **no** Pantrywork-bridged tag. It never reaches `c:flour` / `c:flours` / `c:foods/flour`, a family with **106 reader recipes**, 94 of them on `c:flour` itself. It was in `c:flours` through 0.10.0. |
 | **others' flour in** | `c:flours/wheat` has **6 reader recipes** — 4 in **Create 6.0.10** and 2 in KC — and the only item in it is KC's own flour. Pantrywork's five other flours never arrive. |
 
 Both halves are precisely what Pantrywork exists to fix, and the cost is already measured:
@@ -297,11 +297,11 @@ anvilcraft:flour                                          #c:flours/wheat FAIL
 ```
 
 So in a world with Kaleidoscope Cookery and Create installed, KC's flour works in neither
-mod's 292 flour recipes, and no other mod's flour works in the 6 recipes that read
+mod's 94 flour recipes, and no other mod's flour works in the 5 recipes that read
 `c:flours/wheat`. That is the exact failure Pantrywork is for.
 
 **The safe half of the fix** is to add `flours/wheat` as a *discovery* source, which lets
-KC's flour reach the 292-reader family. It cannot tighten anything: floors come from
+KC's flour reach the 94-reader tag. It cannot tighten anything: floors come from
 definers, and KC still defines no `c:flour`, so it states no floor there.
 
 **The other half needs judgment, not a one-liner.** Emitting into `c:flours/wheat` means

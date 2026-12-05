@@ -190,7 +190,7 @@ Three changes were needed and one guard fired:
 
 - `FOOD_MOD_COUNT` 24 → 25, `NUMBER_WORDS` extended, AnvilCraft added with `C_ANVIL` and its flour
   texture (`tools/work/tex/anvilcraft__flour.png`, extracted this pass). The flour is the icon
-  because it is the most valuable thing the mod brings: `c:flour`, 292 readers.
+  because it is the most valuable thing the mod brings: `c:flour`, 94 readers.
 - The grid moved from rows of **8 to rows of 9** (9/9/7). 25 items at 8 per row starts a fourth row
   that overflows the 900px canvas — exactly the overflow the `lowestLabel` guard exists to catch.
   Pitch tightened 182 → 172 so a full row keeps 66px gutters rather than 26; at 26 a wide label,
