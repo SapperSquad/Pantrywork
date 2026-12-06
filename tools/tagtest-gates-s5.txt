@@ -3,7 +3,7 @@
 # self-contained (Create bundles Flywheel/Ponder/Registrate, AnvilCraft bundles anvillib and its
 # own Registrate), so this is still the cheapest boot in the matrix at two jars.
 # Do NOT run tagtest-gates.txt here. Classify with tools\CountSuite.ps1.
-# Expected: 16 passed / 0 failed / 6 expected.
+# Expected: 20 passed / 0 failed / 6 expected.
 #
 # WHY ANVILCRAFT WAS ADDED HERE. Gate _3 gates TWO items into c:flour - create:wheat_flour and,
 # since D2, anvilcraft:flour. Create alone proved the closed half for one of them. Adding the mod
@@ -22,6 +22,8 @@
 #   D2's ungated AnvilCraft bridges: three chocolates into c:chocolates and c:chocolatebar, and
 #           anvilcraft:cream into c:cream. Nothing else here defines any of those three tags, so
 #           they exist only because Pantrywork ships them - which is the point.
+#   0.12.0 half two: BOTH wheat leaves, with each mod's flour crossing into the other mod's
+#           spelling, and anvilcraft:flour sitting on the exact x1.50 tolerance line.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
 # --- liveness first: both mods really are loaded, or every negative below proves nothing.
@@ -37,6 +39,19 @@ execute unless items block 8 -60 8 container.0 #c:flour
 # ...and the overlay's own tag is undefined (a LEAKED overlay answers "Test failed" here)
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm_or_pamhc2foodcore/c/flour
+# --- 0.12.0, HALF TWO of the c:flours/wheat fix: the two wheat leaves. This boot is the one
+# place each mod's flour crosses into the OTHER mod's spelling: Create defines the PLURAL leaf
+# c:flours/wheat and AnvilCraft defines the SINGULAR c:flour/wheat, so on each leaf one entry is
+# upstream's own and the other is ours. Both are ungated: the leaves' floors are Create 2/3,
+# H&H 1/2 and KC 1, and anvilcraft:flour at 2/3 against KC's 1 is EXACTLY x1.50, the tolerance
+# line itself (docs/DECISIONS-0.12.0.md D1c). A tolerance change in either direction moves that
+# one entry, which is why it is asserted on the release jar and not only in the dev suite. ---
+item replace block 8 -60 8 container.0 with anvilcraft:flour
+execute if items block 8 -60 8 container.0 #c:flours/wheat
+execute if items block 8 -60 8 container.0 #c:flour/wheat
+item replace block 8 -60 8 container.0 with create:wheat_flour
+execute if items block 8 -60 8 container.0 #c:flour/wheat
+execute if items block 8 -60 8 container.0 #c:flours/wheat
 # --- gate _9 CLOSED with both doughs present: neither reaches Croptopia's c:doughs dialect,
 # while both sit in the canonical axis and in Pam's c:dough name (ungated PASSes) ---
 item replace block 8 -60 8 container.0 with create:dough

@@ -1,7 +1,7 @@
 # Gate scenario S9 (tools/neo-server-1211), NEW in 0.8.0.
 # Pantrywork release jar + Farmer's Delight + Kaleidoscope Cookery + Rustic Delight. No Pam's,
 # no Croptopia, no Meadow. Jar list: tools/gate-scenarios.json. Do NOT run tagtest-gates.txt here.
-# Expected: 20 passed / 0 failed / 3 expected.
+# Expected: 25 passed / 0 failed / 4 expected.
 #
 # What this boot proves, all at ITEM level and all without Croptopia:
 #   gate _7  OPEN by KALEIDOSCOPE COOKERY - the 0.8.0 churn row that widened the cabbage-leaf
@@ -14,6 +14,9 @@
 #   gate _11 OPEN - KC's sashimi into c:foods/raw_fish through pantrywork:bridged/raw_fishes,
 #            rescued by Farmer's Delight (and by Rustic Delight) at 1/2.
 #   gate _8  OPEN by Rustic Delight, gate _14 CLOSED (no Pam's).
+#   gate _3  CLOSED at item level on Kaleidoscope's flour (0.12.0), while the UNGATED half of
+#            the same fix is asserted IN: c:flours, c:foods/flour and both wheat leaves. S10
+#            is the open counterpart - same item, same gate.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
 # --- gate _7 OPEN by KC: overlay tag first (the proof), then the dialect tag ---
@@ -50,6 +53,19 @@ item replace block 8 -60 8 container.0 with kaleidoscope_cookery:fried_egg
 execute if items block 8 -60 8 container.0 #c:foods/cooked_egg
 item replace block 8 -60 8 container.0 with kaleidoscope_cookery:tomato
 execute if items block 8 -60 8 container.0 #c:foods/tomato
+# --- 0.12.0, the c:flours/wheat fix, both halves, on the boot where gate _3 is CLOSED.
+# KC 1.7.0 moved its flour out of c:flour into its own wheat leaf, so from 0.11.0 it sat in no
+# Pantrywork-bridged tag at all. HALF ONE sources that leaf and puts it back - but only where
+# it is ungated: c:flours and c:foods/flour must hold it, while c:flour carries gate _3
+# (Croptopia's 2-wheat and Pam's 1-wheat floors) and has NO rescuer on this boot, so it must
+# NOT. S10 is the same item and the same gate with Farm & Charm present to open it.
+# HALF TWO emits into the leaves: c:flour/wheat is ours, c:flours/wheat is KC's own file. ---
+item replace block 8 -60 8 container.0 with kaleidoscope_cookery:flour
+execute if items block 8 -60 8 container.0 #c:flours
+execute if items block 8 -60 8 container.0 #c:foods/flour
+execute unless items block 8 -60 8 container.0 #c:flour
+execute if items block 8 -60 8 container.0 #c:flour/wheat
+execute if items block 8 -60 8 container.0 #c:flours/wheat
 # --- gate _14 CLOSED: no Pam's, so FD's 1/4 bottle stays out of c:milk ---
 item replace block 8 -60 8 container.0 with farmersdelight:milk_bottle
 execute unless items block 8 -60 8 container.0 #c:milk
@@ -61,3 +77,7 @@ execute if items block 8 -60 8 container.0 #pantrywork:gated/pamhc2foodcore/c/mi
 execute if items block 8 -60 8 container.0 #pantrywork:gated/hearthandharvest/c/dusts/salt
 # expect: Unknown item tag
 execute if items block 8 -60 8 container.0 #pantrywork:gated/cookscollection/c/salt
+# gate _3 is not applied here at all, so its tag id does not resolve - the overlay-level
+# counterpart to the item-level negative above
+# expect: Unknown item tag
+execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm_or_pamhc2foodcore/c/flour

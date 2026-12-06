@@ -3,7 +3,7 @@
 # Cookery. NO Farmer's Delight. Jar list: tools/gate-scenarios.json. Foundation is NEW at 0.11.0:
 # Farm & Charm 1.1.30 and Meadow 1.4.11 both hard-require `foundation [1.1.0,)`, a library that
 # did not exist when this matrix was written. Do NOT run tagtest-gates.txt here.
-# Expected: 7 passed / 0 failed / 3 expected.
+# Expected: 13 passed / 0 failed / 3 expected.
 #
 # What this boot proves:
 #   gate _10 (farmersdelight) CLOSED while BOTH halves of the problem are present: Farm &
@@ -13,6 +13,8 @@
 #            cut must not reach that tag. S11 is the same assertion with FD added.
 #   gate _9  (farm_and_charm) OPEN at item level with KC's raw dough.
 #   gate _11 CLOSED with KC's sashimi present.
+#   gate _3  OPEN at item level on Kaleidoscope's flour (0.12.0), rescued by Farm & Charm -
+#            the counterpart to that same assertion proving CLOSED on S9.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
 # --- gate _10 CLOSED ---
@@ -28,6 +30,18 @@ execute if items block 8 -60 8 container.0 #c:dough
 # --- gate _11 CLOSED ---
 item replace block 8 -60 8 container.0 with kaleidoscope_cookery:sashimi
 execute unless items block 8 -60 8 container.0 #c:foods/raw_fish
+# --- 0.12.0, the c:flours/wheat fix, both halves, on the boot where gate _3 is OPEN.
+# Farm & Charm rescues gate _3, so KC's 1-wheat flour reaches c:flour here: the item-level OPEN
+# proof whose CLOSED counterpart is S9, same item, same gate. The overlay's OWN tag is asserted
+# FIRST because Farm & Charm also defines c:flour itself (review TV-1: assert the overlay tag
+# wherever another mod's own file also reaches into the tag, or the proof is ambiguous). ---
+item replace block 8 -60 8 container.0 with kaleidoscope_cookery:flour
+execute if items block 8 -60 8 container.0 #pantrywork:gated/bountifulfares_or_farm_and_charm_or_pamhc2foodcore/c/flour
+execute if items block 8 -60 8 container.0 #c:flour
+execute if items block 8 -60 8 container.0 #c:flours
+execute if items block 8 -60 8 container.0 #c:foods/flour
+execute if items block 8 -60 8 container.0 #c:flour/wheat
+execute if items block 8 -60 8 container.0 #c:flours/wheat
 # --- overlay level ---
 item replace block 8 -60 8 container.0 with minecraft:stone
 # gate _2 is OPEN here (Farm & Charm is a rescuer); its members are Hearth and Harvest's

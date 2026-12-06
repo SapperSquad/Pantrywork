@@ -536,10 +536,14 @@ reported the result; tagtest-multi/-reverse, crafttest and tagtest-nofd were pad
   We've Gone and its four hard deps, the blueberry scenario — the only release-jar boot that
   carries BYG, with two real crafts and the soul_fruit exclusion**). The common file runs on S1-S4 only; every
   other scenario runs its own file alone. Scenario jars and the full 14-gate table are in the
-  tagtest-gates.txt header; expected counts (passed/failed/expected) are
-  **gates.txt 19/0/7 on each of S1-S4; s1 7/0/4, s2 15/0/4, s3 18/0/1, s4 9/0/1, s5 6/0/5,
-  s6 30/0/5, s7 16/0/4, s8 19/0/3, s9 20/0/3, s10 7/0/3, s11 17/0/3, s12 27/0/3** — and each suite file
-  repeats its own in its header. 13 of the 14 overlays get BOTH an open and a closed proof at
+  tagtest-gates.txt header. **Expected counts live in each suite's own `# Expected:` header and
+  nowhere else.** A copy of them used to sit right here, and it rotted twice without anything
+  noticing: it was still the 0.8.0 set after 0.11.0 moved four (s5 6->16, s6 30->39, s7 16->21,
+  s11 17->16), and 0.12.0 moved three more (s5 16->20, s9 20->25, s10 7->13). Do not re-add a
+  list here - run `python -I tools\CheckGateScenarios.py --predict`, which resolves the tag
+  graph per scenario, evaluates every suite against it, and exits 1 on any disagreement with a
+  header. That is the same remedy the rotted jar list got: one machine-readable source, checked.
+  13 of the 14 overlays get BOTH an open and a closed proof at
   item level here; `_5` (create) is the exception, closed at item level on S2 and open only on
   the dev boot, which is the one place Create and Pam's load together. Gate proofs assert the
   overlay's OWN tag
