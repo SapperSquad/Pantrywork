@@ -602,8 +602,11 @@ public class GenPromo {
             {"pamhc2foodextended__sushiitem",       "Pam's HC2: Food Extended"},
             // 0.11.0: a TECH mod, here for the flour, cream and three chocolates it makes.
             // The flour is the icon because it is the most valuable thing it brings: it
-            // reaches c:flour, which 292 recipes read, and that was the half of the player
-            // report behind this addition that turned out to be right.
+            // reaches c:flour, which 94 recipes read, and that was the half of the player
+            // report behind this addition that turned out to be right. (This comment said
+            // 292 until 0.12.0 - the same unmeasured figure that shipped in the 0.11.0
+            // changelog and had to be corrected on all ten store pages; 94 is the measured
+            // value. Nothing renders this number, so no art was ever wrong.)
             {"anvilcraft__flour",                   "AnvilCraft"}
         };
         Color[] cols = {C_CROP, C_PAMS, C_FD, C_OCEANS, C_ENDS,

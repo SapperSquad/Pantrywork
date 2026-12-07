@@ -2,6 +2,7 @@
 # compat mods installed, and the dev-only test recipe is proven ABSENT
 # (release-purity negative control - bread+beef+carrot must craft nothing).
 # Run via tools\rcon.ps1 -File tools\tagtest-neo26.txt
+# Expected: 5 passed, 0 failed, 0 expected.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
 item replace block 8 -60 8 container.0 with minecraft:bread

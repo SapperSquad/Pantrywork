@@ -4,6 +4,7 @@
 # purity. Recipe-level foreign-ingredient crafts are covered by the Fabric
 # 26.x boots (FD Refabricated provides the foreign pair there).
 # Run via tools\rcon.ps1 -File tools\tagtest-neo26-compat.txt
+# Expected: 7 passed, 0 failed, 0 expected.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
 # --- forward bridge: croptopia dialect -> canonical ---

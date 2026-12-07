@@ -8,6 +8,12 @@
 # soy milk, or the cheese/butter made from that bottle into them. The c:drinks/milk
 # negatives prove Pantrywork no longer routes Croptopia's milks there either.
 # Run via tools\rcon.ps1 -File tools\tagtest-neo26-feedback.txt
+# Expected: 36 passed, 0 failed, 0 expected.
+# It was 37 until 0.11.0 removed the `unless #c:butter` line (the reason is recorded inline
+# at the point of removal, below). Records of releases up to 0.8.0 say 37 and are right for
+# their own bytes - but this file carried NO count of its own until 0.12.0, so telling a real
+# regression from that deliberate removal meant diffing the suite against git history. That is
+# what this line is for. 36 is correct on 0.11.0+; do not restore 37.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
 # --- Fish of Thieves fruits reach Croptopia's generic + per-fruit tags ---

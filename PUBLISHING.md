@@ -1,7 +1,7 @@
-# Pantrywork — publishing kit (current as of v0.11.0, the refresh-and-reconcile release)
+# Pantrywork — publishing kit (current as of v0.12.0, the flour-leaf release)
 
-**0.11.0 is a FIVE-file release:** every payload changed, so all five files are uploaded. The
-opposite of 0.10.0, which was one file — do not carry that instruction forward.
+**0.12.0 is a FIVE-file release:** every payload changed, so all five files are uploaded. So was
+0.11.0; 0.10.0 was one file — do not carry that older instruction forward.
 
 Store copy for the Modrinth / CurseForge project pages. Bump this file in the same pass as
 `CHANGELOG.md` and `README.md` — never one alone.
@@ -10,15 +10,17 @@ Store copy for the Modrinth / CurseForge project pages. Bump this file in the sa
 
 | Upload as version | File | Game version tags | Loader | Dependencies |
 |---|---|---|---|---|
-| `0.11.0+mc1.21.1` | `dist/0.11.0/pantrywork-0.11.0.jar` | 1.21.1 | neoforge | none |
-| `0.11.0+mc1.21.x-fabric` | `dist/0.11.0/pantrywork-0.11.0-fabric.jar` | 1.21.1–1.21.11 (booted on 1.21.1, 1.21.10, 1.21.11) | fabric | Fabric API, required |
-| `0.11.0+mc26-fabric` | `dist/0.11.0/pantrywork-0.11.0-fabric-mc26.jar` | 26.1.2, 26.2 | fabric | Fabric API, required |
-| `0.11.0+mc26` | `dist/0.11.0/pantrywork-0.11.0-neoforge-mc26.jar` | 26.1.2, 26.2 | neoforge | none |
-| `0.11.0+mc1.20.1-forge` | `dist/0.11.0/pantrywork-0.11.0-forge-mc1201.jar` | 1.20.1 | **forge** | none |
+| `0.12.0+mc1.21.1` | `dist/0.12.0/pantrywork-0.12.0.jar` | 1.21.1 | neoforge | none |
+| `0.12.0+mc1.21.x-fabric` | `dist/0.12.0/pantrywork-0.12.0-fabric.jar` | 1.21.1–1.21.11 (booted on 1.21.1, 1.21.10, 1.21.11) | fabric | Fabric API, required |
+| `0.12.0+mc26-fabric` | `dist/0.12.0/pantrywork-0.12.0-fabric-mc26.jar` | 26.1.2, 26.2 | fabric | Fabric API, required |
+| `0.12.0+mc26` | `dist/0.12.0/pantrywork-0.12.0-neoforge-mc26.jar` | 26.1.2, 26.2 | neoforge | none |
+| `0.12.0+mc1.20.1-forge` | `dist/0.12.0/pantrywork-0.12.0-forge-mc1201.jar` | 1.20.1 | **forge** | none |
 
-Publish: `tools\publish.ps1 -Version 0.11.0 -ChangelogFile tools\changelog-current.md` (dry-run first).
+Publish: `tools\publish.ps1 -Version 0.12.0 -ChangelogFile tools\changelog-current.md` (dry-run first).
 The version names above are exactly what `publish.ps1` generates (`<Version>+mc<label>[-fabric]`).
 **Do not pass `-Only`** — 0.10.0 was a single-file release and used it; this one is all five legs.
+**`publish.ps1` needs a fresh Modrinth token:** the stored one 401s on every endpoint, `GET /v2/user`
+included, so it is dead rather than mis-scoped. Mint a new PAT before the first upload leg.
 
 **Fabric API, on BOTH stores:** `publish.ps1` sends **Fabric API** as a required dependency of the two
 Fabric files (Modrinth project `P7dR8mSH`, `required`; CurseForge relation slug `fabric-api`,
@@ -31,25 +33,26 @@ pages (release blockers below); add it by hand where a store dropped it.
 
 Build all five with
 `./gradlew clean build -Prelease fabricJar fabricJar26 neoJar26 forgeJar1201`, then copy
-`build/libs/*.jar` into `dist/0.11.0/`. The 0.11.0 payload changed on **every** loader — eleven
-refreshed roster mods, AnvilCraft joining, the chocolate and cream families, the hops fix, D3's 233
-attribution removals, and the Cultural Delights cooking-oil fix — so upload all five files. Staged
-jars (built 2026-12-04; the same bytes are in `dist/0.11.0`; SHA-1 and size measured in this pass —
-every earlier staged set is superseded and must not be uploaded, **including the first 0.11.0 cut,
-which predates the cooking-oil fix**):
-`pantrywork-0.11.0.jar` 5D58D70507B7924980228DCE6D39132DE7577F5D, 87,978 bytes ·
-`-fabric` 7DA5FE9997AC69A1CEF4E77C6A1C52E975686E19, 85,696 ·
-`-fabric-mc26` AD02972CD6EBF20662001F8FD32F6D033F5B40AB, 85,695 ·
-`-neoforge-mc26` 573982725D664B5EF640094EC06F67BD6D3517CF, 86,032 ·
-`-forge-mc1201` 94D207A1DA698FC527229F18928A06794B60ED62, 54,536.
-The four 1.21/26.x jars each carry **149 payload files** — 111 in the `c:` namespace, 16
-conditional-overlay tag files in **14** overlays, the `pantrywork:` role and bridged tags, three
-foreign-namespace tags and `pack.mcmeta` — byte-identical across all four and against `src`. The
-Forge jar carries **108** (85 in `forge:`, no overlays: pack format 15 has none). Version `0.11.0`,
+`build/libs/*.jar` into `dist/0.12.0/`. The 0.12.0 payload changed on **every** loader — both
+halves of the `c:flours/wheat` fix add two tag files per leg and rewrite `flours.json`, and on the
+modern legs also `foods/flour.json` and the flour swap's overlay — so upload all five files. Staged
+jars (built 2026-12-06; the same bytes are in `dist/0.12.0`; SHA-1 and size measured in this pass —
+every earlier staged set is superseded and must not be uploaded):
+`pantrywork-0.12.0.jar` F73D981B40D6B2EF23C04AF7EA0194BA0DC12304, 88,784 bytes ·
+`-fabric` 8D2778354A5710BAE96512777A89977BD7D5B14F, 86,502 ·
+`-fabric-mc26` 6B4E66D03F0565D16A11CCC97BE9B0F211D8C33E, 86,501 ·
+`-neoforge-mc26` C08F90E5F3DD5150BC5403D8741C26579295C351, 86,838 ·
+`-forge-mc1201` 0327698A1F4E0B78F4F80ECF41CE6646D91DF2EA, 55,332.
+The four 1.21/26.x jars each carry **151 payload files** — 113 in the `c:` namespace, 16
+conditional-overlay tag files in **14** overlays (keys unchanged from 0.11.0: this release adds no
+new swap, so `pantrywork_gate_1..9` did not renumber), the `pantrywork:` role and bridged tags,
+three foreign-namespace tags and `pack.mcmeta` — byte-identical across all four and against `src`.
+The Forge jar carries **110** (87 in `forge:`, no overlays: pack format 15 has none). Version `0.12.0`,
 authors `SapperSquad`, no email string anywhere, and no test recipe, structure template or gametest
-class on any of the five. `tools\CheckReleaseJars.py dist\0.11.0` asserts every line of that
-paragraph and must print ALL CLEAN before an upload. These exact files were booted by the dedicated
-test servers in the 0.11.0 verification record below (each boot prints its jar's SHA-1). The
+class on any of the five. `tools\CheckReleaseJars.py dist\0.12.0` asserts every line of that
+paragraph and must print ALL CLEAN before an upload (it does, 2026-12-06, exit 0, with full payload
+parity 0 missing / 0 extra / 0 differing across all five jars and against both source trees). These exact files were booted by the dedicated
+test servers in the 0.12.0 verification record below (each boot prints its jar's SHA-1). The
 dev-server suites run the source tree, whose payload matches all five jars apart from the two
 dev-only files `-Prelease` strips.
 Both NeoForge jars declare the food mods as optional AFTER deps (read from the staged jars'
@@ -377,6 +380,48 @@ Version roadmap: no 1.20.x (pre-`c:`-unification). When FD's NeoForge 26.x port 
 (PR #1374 / Refabricated `neoforge/26.1` branch), boot it on the neo-26 harnesses and add the
 craft-level assert to `tagtest-neo26-compat.txt`.
 
+## 0.12.0 — verification record (2026-12-06)
+
+Five jars in `dist/0.12.0`, SHA-1s in the header block above; each boot prints the SHA-1 of the jar
+it staged, so the record is tied to these bytes. `tools/CheckReleaseJars.py dist\0.12.0` prints
+**ALL CLEAN**, and both generator legs regenerate the payload with **zero drift**.
+
+| leg | boots | result |
+|---|---|---|
+| NeoForge 1.21.1 (`tools/neo-server-1211`, pinned 21.1.241) | 13 | solo neo26 5/0 + nofd 4/1 *(the cake line, by design)*; S1–S4 gates **19/0+7** each, plus s1 7/0+4, s2 15/0+4, s3 18/0+1, s4 9/0+1; **s5 20/0+6**, s6 39/0+5, s7 21/0+4, s8 19/0+3, **s9 25/0+4**, **s10 13/0+3**, s11 16/0+3, s12 27/0+3 |
+| Fabric (5 harnesses) | 6 | `tagtest-fabric` 7/0 + `fabric-gates` **22/0+10** on four of them; `-12111` `tagtest-fabric-fd` 7/0; the no-Fabric-API boot **refused**, "Mod resolution failed", no world created, harness restored |
+| NeoForge 26.x | 4 | 2612: compat 7/0, gates 7/0+12, solo 5/0 · 262: compat262 5/0, feedback 36/0, gates 7/0+12, solo 5/0 |
+| Forge 1.20.1 | 2 | solo **50/0** · compat **358/0** |
+| dev (`runServer`, 11,077 recipes) | 1 | 16 suites green: tagtest 14/0, multi 14/0, reverse 18/0, crafttest-reverse 4/0, crafttest 4/0, addons 8/0, origins 11/0, letsdo 51/0, brewaqua 24/0, seedfix 10/0, collisions 17/0, milkshim 15/0, feedback 204/0, **kaleido 223/0+5**, nofandc 18/3 *(by design)*, pams 119/0 |
+
+Log scans clean on all of them — zero hits on `pack.mcmeta` / `overlay` / `pantrywork_gate` /
+`pantrywork:gated` / "Failed to load" / "Missing data pack" / "Tried to load invalid", and the only
+"Couldn't load tag" lines are the documented Kaleidoscope-without-Quark pair. **No `ERROR`/`FATAL`
+line on any boot names Pantrywork.**
+
+**The three suite counts that moved are the point of this release.** s5 16→20, s9 20→25 and s10
+7→13 are new assertions, not drift: before them, **every entry 0.12.0 adds was asserted nowhere on
+a release jar.** `--predict` reported ALL CLEAN the whole time, because a guard can ask whether a
+present entry is justified and never whether one is missing — the same root cause as the 0.11.0
+cooking-oil omission. The flour swap now gets both halves on separate boots: S9 proves it CLOSED
+(no rescuer present, so Kaleidoscope's flour must stay out of `c:flour`) and S10 proves it OPEN
+with Farm & Charm installed, same item, same swap.
+
+**Two gaps this pass found in the matrix itself, both now closed:**
+
+1. **The Forge leg had been verified on the wrong bytes.** Its suite outputs predated the 0.12.0
+   jars by a day, and the leg was assumed to "carry over" because the jar looked unchanged. It was
+   not: the Forge payload gained both wheat-leaf files and a rewritten `flours.json`. Re-booted on
+   the real jar: solo 50/0, compat **358/0** (348 at 0.11.0 — the 0.12.0 commit added ten Forge
+   assertions and the leg had never run them). Jar SHA-1s are **not** reproducible across rebuilds,
+   so "the jar is byte-identical" is never the check; compare payload entries.
+2. **Five suites carried no expected count anywhere**, so a count could only be judged against
+   CLAUDE.md prose. `tagtest-neo26-feedback` reporting 36 took a trip through git history to
+   confirm it was a deliberate 0.11.0 removal and not a regression. All five now carry an
+   `# Expected:` header, and `tagtest-kaleido`'s header — which said 212 while the file held 223 —
+   is corrected with the reason it rotted: CountSuite reports its own tally and never reads the
+   header.
+
 ## 0.11.0 — verification record (2026-12-03/04)
 
 Five jars in `dist/0.11.0`. **Every count was derived on paper before the boot that produced it, and
@@ -481,6 +526,35 @@ the live pages since 0.1.0, so this is now a standing step):
   butter, and cheese on toast from Croptopia's toast + Meadow's cheese slice.
 
 ## RELEASE BLOCKERS — clear these before first upload
+
+- [x] **0.12.0: the jar audit passes.** `python tools\CheckReleaseJars.py dist\0.12.0`
+      prints **ALL CLEAN** on all five jars (2026-12-06): version `0.12.0` on each, rosters
+      25 / 12 / 22, **151** payload files on the four 1.21/26.x jars and **110** on the Forge one,
+      payload parity byte-for-byte across the legs and against both source trees (0 missing /
+      0 extra / 0 differing), 14 overlay directories still keyed `pantrywork_gate_1..9`, no test
+      recipe / structure template / gametest class, authors exactly `SapperSquad` and **no
+      email-shaped string in any entry**. Run it again if anything is rebuilt; it is the gate.
+- [x] **0.12.0: both generator legs regenerate with zero drift** (2026-12-06, exit 0 each):
+      modern 111 tag files / 45 GATE / 86 EXCLUDE / 4 rescued PASS, forge1201 70 / 23 / 64 / 25,
+      and `git status` over `src/generated` + `src/main/resources` is empty. The staged jars are
+      therefore the same payload the source tree produces.
+- [x] **0.12.0: the full boot matrix is green** — 25 release boots plus the dev boot. See the
+      0.12.0 verification record above, including the two matrix gaps it closed (the Forge leg had
+      been verified on pre-0.12.0 bytes; five suites carried no expected count at all).
+- [ ] **0.12.0 needs a fresh Modrinth PAT before the first upload leg.** The stored token 401s on
+      every endpoint including `GET /v2/user`, so it is expired, not mis-scoped. `publish.ps1`
+      cannot run its Modrinth leg until it is replaced. Mint it in Modrinth account settings; do
+      not paste it into chat.
+- [ ] **0.12.0 Modrinth: NOT UPLOADED.** Five files, summary, description, changelog. Diff the
+      live body against this kit before writing, as every release since 0.10.0 has had to.
+- [ ] **0.12.0 CurseForge: NOT UPLOADED.** Same five files and the same copy, in the same pass —
+      the standing store-mirror rule. Images stay manual (fourth release running: with the *Add
+      media* dialog open the page has no `input[type=file]` at all).
+- [ ] **0.12.0: `c:flours/wheat` was published as 6 readers at 0.11.0 and it is 5.** 6 is the slot
+      total, 5 is the recipe count, and those are different questions. The 0.12.0 changelog states
+      the correction; decide whether to also edit the live 0.11.0 changelog on both stores. Third
+      reader-count error to reach a live page, after `c:flour` 292 and `c:chocolates` 34 — quote
+      `tools/CountReaders.py`, never arithmetic.
 
 - [x] **0.11.0: the jar audit is now a tool, and it passes.** `python tools\CheckReleaseJars.py
       dist\0.11.0` prints **ALL CLEAN** on all five jars (2026-12-04, against the post-oil-fix

@@ -1,6 +1,7 @@
 # NeoForge 26.2 compat boot: Croptopia + EpheroLib (Aquaculture has no 26.2
 # build yet). Forward bridge + role chains + vanilla + purity.
 # Run via tools\rcon.ps1 -File tools\tagtest-neo26-compat262.txt
+# Expected: 5 passed, 0 failed, 0 expected.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
 # --- forward bridge: croptopia dialect -> canonical ---

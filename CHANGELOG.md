@@ -1,5 +1,66 @@
 # Changelog
 
+## 0.12.0 — 2026-12-06
+
+**Kaleidoscope Cookery's flour had fallen out of every tag Pantrywork bridges, and putting it
+back took two different kinds of fix.**
+
+A five-file release: every payload changed, so all five jars are uploaded. The roster is unchanged
+at **25** mods — this release adds no mod, and no new conditional swap, so the fourteen existing
+ones keep their identity.
+
+**The finding 0.11.0 left open on purpose.** Kaleidoscope Cookery 1.7.0 moved its flour out of
+`c:flour` into the two-level leaf `c:flours/wheat`, which the generator did not read. From 0.11.0,
+`kaleidoscope_cookery:flour` therefore sat in **no bridged tag at all** — not `c:flour`, which
+**94** recipes read, not `c:flours` (3), not `c:foods/flour` (2) — and no other mod's flour reached
+the leaf, which **5** recipes read (Create 3, Kaleidoscope 2).
+
+**Half one: read the leaf.** Naming the wheat leaves as discovery *sources* cannot tighten
+anything, because a cost floor is declared per destination from that destination's own definers,
+and Kaleidoscope defines none of the three. Its flour is back in `c:flours` and `c:foods/flour`
+unconditionally, and in `c:flour` wherever one of that swap's three rescuing mods is installed.
+
+**Half two: fill the leaf — by identity, not by price.** The flour family is *not* uniformly
+wheat: Pam's `flouritem` is one of `c:flour_plants` (potato, apple, acorn and twenty more),
+Croptopia's is two flourable grain, Bountiful Fares' is one wheat **or maize**. Emitting that
+union into a wheat tag would assert something false. **The cost rule cannot catch it** — Croptopia's
+flour costs 2 and Pam's 1 against the leaf's strictest floor of 1, so both are *dearer* than the
+bar and would sail straight through. Price is not identity. So this half is a narrow category whose
+sources are the two wheat leaves themselves, which makes upstream's own curation the filter, and
+every member is provably wheat by its own recipe. Hearth and Harvest draws the line in its own
+files: flour goes in the leaf, `corn_meal` stays in the parent `c:flours`.
+
+**Both spellings ship, because the two legs disagree about which one is real.** On 1.21 the plural
+`c:flours/wheat` carries the 5 readers and `c:flour/wheat` has none; on 1.20.1 it is the exact
+mirror — `forge:flour/wheat` has the 5 and `forge:flours/wheat` has none. One category serves both
+legs, so the unread spelling on each is the price of the read one.
+
+**How this nearly shipped half-done, which is the part worth keeping.** The first cut named only
+the plural path. That fixed 1.21 and left 1.20.1 *exactly* as broken — and the Forge payload diff
+came back **empty**, which reads as "correctly unaffected" and was really the bug surviving
+untouched. An empty diff is not evidence until you know which spelling the leg uses.
+
+`anvilcraft:flour` at ⅔ against Kaleidoscope's floor of 1 is **exactly ×1.50**, the tolerance line
+itself, so it passes — recorded because a change to that tolerance in either direction moves this
+one entry, and it is now asserted on the shipped jar rather than only in a dev boot.
+
+**Forge 1.20.1:** two entries are swap-dropped here, for different reasons — `forge:flour` loses
+Kaleidoscope's flour (half one) and `forge:flour/wheat` loses Hearth and Harvest's (half two) —
+because pack format 15 has no overlays. Refurbished Furniture's wheat flour clears the floor
+outright and is delivered on both legs.
+
+**Verified.** Every count was predicted statically before the boot that produced it, and every boot
+matched. 25 release boots: 13 on the pinned NeoForge 1.21.1 harness, 5 Fabric across 1.21.1 /
+1.21.10 / 1.21.11 / 26.1.2 / 26.2, a no-Fabric-API boot that correctly **refuses** to start, 4
+NeoForge 26.x, and Forge 1.20.1 at solo **50/0** and compat **358/0**. Plus the full dev boot,
+11,077 recipes, sixteen suites green. Both generator legs exit 0 with **zero payload drift**, and
+the conditional-swap matrix — which had no coverage of any of this work — now asserts every entry
+this release adds, including the open and closed halves of the flour swap on separate boots.
+
+*Correcting 0.11.0's own notes:* that entry gave `c:flours/wheat` **6** readers. It is **5**
+recipes; 6 is the slot total, and those are different questions — one recipe reading a tag in two
+slots is still one recipe. The same entry's open finding is what this release closes.
+
 ## 0.11.0 — 2026-12-04
 
 **The shelf moved on, and one mod's headline cheese had been left behind.**

@@ -18,13 +18,24 @@
 #
 #   tools\rcon.ps1 -File tools\tagtest-kaleido.txt > kaleido.out
 #   powershell -File tools\CountSuite.ps1 -Suite tools\tagtest-kaleido.txt -Output kaleido.out
-# Expected on the full boot: 212 passed / 0 failed / 5 expected (127 `if` and 85 `unless`
+# Expected on the full boot: 223 passed / 0 failed / 5 expected (130 `if` and 93 `unless`
 # assertions; the 5 expected ones are the gate-identity probes at the end). 0.8.0 phase C
 # flipped the c:dusts/salt line from `unless` to `if` and added six lines for that new emit
 # target (101/0/5); the BLOCKER B1 fix then added 54 more - the two corn kernels out of the
 # whole corn and grain family and the role tags, the real corn still in, and
 # create:chocolate_glazed_berries out of c:fruits (101 -> 155); the BLUEBERRY wave added the
-# last 57 (155 -> 212). The five gate-identity probes still name ids that do not exist. Every
+# last 57; then 0.11.0 took it to 203 and its Phase 6 fix to 207 (that release's changelog
+# records the 203 -> 207), and 0.12.0's c:flours/wheat fix added 16 - eight `if` on the two wheat
+# leaves and eight `unless` holding the swap-dropped and price-failing entrants out - reaching
+# **223**, measured on the dev boot of 2026-12-06 and not inferred.
+# THIS NUMBER HAD GONE STALE TWICE OVER before 0.12.0 measured it: the header read 212 while the
+# file held 207, so it was already wrong by five at 0.11.0, and the "155 -> 212" step above is the
+# arithmetic that drifted. Nothing caught it, for a reason worth keeping: **CountSuite reports its
+# own tally and never reads this header**, so a stale header fails nothing, ever. Only
+# `CheckGateScenarios.py --predict` cross-checks a header against the tag graph, and it covers the
+# gate suites, not this one. So when you add or remove a line here, re-derive this number in the
+# same edit - and prefer a boot to arithmetic, which is what was wrong both times.
+# The five gate-identity probes still name ids that do not exist. Every
 # membership claim here was also checked statically against the jars + src/main + src/generated
 # before the first boot, so a live failure means the pack did not load what the files say.
 #

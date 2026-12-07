@@ -989,7 +989,71 @@ CurseForge ids for the new leg, dry-run resolved: `Forge` -> **7498**, MC `1.20.
 (Client/Server 9638/9639 unchanged). Re-run a `-DryRun` before any real publish anyway - CF mints
 new ids over time and the resolver warns and skips rather than guessing.
 
-## NEXT RELEASE: 0.11.0 — RESUME HERE (updated 2026-12-03, Phase 5 dev side done)
+## NEXT RELEASE: 0.12.0 — RESUME HERE (updated 2026-12-06, fully verified, NOTHING PUBLISHED)
+
+**Everything is built, booted and documented. The only thing standing between here and both
+stores is a fresh Modrinth token and SapperSquad's go.** `docs/DECISIONS-0.12.0.md` is the design
+record; `CHANGELOG.md` and `PUBLISHING.md` are written and current; `PUBLISHING.md`'s 0.12.0
+blocker list is the upload checklist.
+
+**What 0.12.0 is.** One finding, both halves: Kaleidoscope Cookery 1.7.0 moved its flour into
+`c:flours/wheat` and from 0.11.0 it sat in no bridged tag at all. Half one reads the leaf, half two
+fills it **by identity rather than price** - the flour union is not uniformly wheat, and the cost
+floor provably cannot catch that, because Croptopia's 2 and Pam's 1 are both *dearer* than the
+leaf's floor of 1 and sail straight through. Payload delta is **+2 tag files per leg** plus
+`flours.json` on both and `foods/flour.json` + the flour overlay on the modern legs. No new swap,
+so `pantrywork_gate_1..9` did **not** renumber - which is what spared this release the expensive
+0.11.0-style gate re-cut.
+
+| leg | SHA-1 | payload |
+|---|---|---|
+| `pantrywork-0.12.0.jar` | F73D981B40D6B2EF23C04AF7EA0194BA0DC12304 | 151, roster 25 |
+| `-fabric` | 8D2778354A5710BAE96512777A89977BD7D5B14F | 151 |
+| `-fabric-mc26` | 6B4E66D03F0565D16A11CCC97BE9B0F211D8C33E | 151 |
+| `-neoforge-mc26` | C08F90E5F3DD5150BC5403D8741C26579295C351 | 151, roster 12 |
+| `-forge-mc1201` | 0327698A1F4E0B78F4F80ECF41CE6646D91DF2EA | 110, roster 22 |
+
+**Verified: 25 release boots + the dev boot, all green.** neo-server-1211 13 (s5 **20**/0+6,
+s9 **25**/0+4, s10 **13**/0+3 are this release's new assertions; the rest unchanged); Fabric 5 + the
+no-Fabric-API refusal; NeoForge 26.x 4; Forge 1.20.1 solo 50/0 and compat **358**/0; dev boot
+11,077 recipes, 16 suites, **kaleido 223/0+5**. `CheckReleaseJars.py dist\0.12.0` ALL CLEAN; both
+generator legs zero drift; `CheckGateScenarios.py --predict` and `--harnesses` both ALL CLEAN.
+
+### Three things this pass learned, all of the same shape
+
+1. **A guard can ask whether a present entry is justified, never whether one is missing.**
+   `--predict` was ALL CLEAN *before* any suite edit, because every entry 0.12.0 adds was asserted
+   **nowhere** on a release jar. Same root cause as the 0.11.0 cooking-oil omission. After adding
+   a payload entry, go find the boot that would notice it - resolve membership per scenario with
+   `--tag <tag> --scenario <S>` before writing a line.
+2. **A jar's SHA-1 is not reproducible across rebuilds, so it is never the carry-over check.**
+   The Forge leg was skipped this pass on the belief its jar was byte-identical. Its payload had
+   in fact gained both wheat-leaf files and a rewritten `flours.json`, and its suite outputs
+   predated the 0.12.0 jars by a day. Compare **payload entries** (unzip and hash per entry), not
+   the jar. Re-booted: compat 348 -> **358**, because the 0.12.0 commit added ten Forge assertions
+   the leg had never run.
+3. **A count that lives in prose cannot be checked.** Five release suites - `tagtest-neo26`,
+   `-compat`, `-compat262`, `-feedback` and `tagtest-fabric` - carried no expected count anywhere,
+   so `feedback` reporting 36 took a trip through git history to prove it was a deliberate 0.11.0
+   removal and not a regression. All five now carry `# Expected:`. `tagtest-kaleido`'s header said
+   **212 while the file held 223** and nothing caught it: **CountSuite reports its own tally and
+   never reads the header**, and only `--predict` cross-checks headers, for the gate suites alone.
+   When you add a line to a suite, change its header in the same edit.
+
+### Not blocking, but open
+
+- **A published reader count is off by one.** The 0.11.0 changelog, live on both stores, gives
+  `c:flours/wheat` **6** readers; it is **5** recipes / 6 slots. Third reader-count error to reach
+  a live page after `c:flour` 292 (really 94) and `c:chocolates` 34 (really 5). The 0.12.0
+  changelog states the correction; whether to edit the live 0.11.0 text is SapperSquad's call.
+  **Quote `tools/CountReaders.py`, never arithmetic** - and mind that `--slots` answers a
+  different question than the default.
+- Three stale `292`s fixed in the toolchain this pass (`GenPromo.java`, `GenerateBridges.ps1`,
+  `cost-floors.json`). `GenerateBridges.ps1` also claimed `c:flour` was the most-read tag in the
+  project; measured, it is **third** behind `c:dough` 132 and `c:crops/onion` 120. Nothing renders
+  any of them, so no shipped art was ever wrong.
+
+## 0.11.0 — the record (released 2026-12-04; was RESUME HERE until 0.12.0)
 
 **D1-D4 are landed and PUSHED. The Phase 5 dev matrix is done and GREEN. Nothing is
 published.** SapperSquad's brief: *"i would rather do a big update. i just want the time and

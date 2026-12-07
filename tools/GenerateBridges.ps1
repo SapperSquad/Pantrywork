@@ -575,8 +575,12 @@ $categories = @(
   # leg it is where that mod puts its flour: anvilcraft-neoforge-1.21.1-1.5.5 files
   # anvilcraft:flour into c:foods/flour and c:flour/wheat and has DROPPED plain c:flour, which the
   # 1.20.1 jar (1.4.0) still dual-publishes. Without this source its flour reaches nothing, which
-  # is exactly the half of the player report that was right - and c:flour has 292 readers, more
-  # than any other tag in the project, so this is the single largest bridge in D2.
+  # is exactly the half of the player report that was right - and c:flour has 94 readers
+  # (`python -I tools\CountReaders.py c:flour`), the third-largest tag in the project behind
+  # c:dough 132 and c:crops/onion 120, so this is still the single largest bridge in D2.
+  # This line said "292 readers, more than any other tag in the project" until 0.12.0: wrong
+  # twice over, and the same unmeasured 292 that reached all ten store pages at 0.11.0. The
+  # measured 94 sat four lines below it the whole time. Quote CountReaders.py, never arithmetic.
   # flours/wheat added 0.12.0, as a SOURCE only. Kaleidoscope Cookery 1.7.0 moved its flour
   # out of c:flours and into c:flours/wheat, so from 0.11.0 kaleidoscope_cookery:flour sat in
   # NO Pantrywork-bridged tag at all - it reached none of c:flour (94 readers), c:flours or

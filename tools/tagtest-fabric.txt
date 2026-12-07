@@ -1,5 +1,6 @@
 # Fabric-side verification: same data jar, Fabric loader, FD Refabricated +
 # Croptopia Fabric. Run via tools\rcon.ps1 -File tools\tagtest-fabric.txt
+# Expected: 7 passed, 0 failed, 0 expected.
 forceload add 0 0
 setblock 8 -60 8 minecraft:chest
 # --- dialect bridge on Fabric ---

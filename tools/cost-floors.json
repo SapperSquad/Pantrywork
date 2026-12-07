@@ -254,7 +254,7 @@
         "c:flour": {
           "anvilcraft": {
             "item": "anvilcraft:flour",
-            "why": "cheapest member anvilcraft (anvilcraft-forge-1.20.1-1.4.0) lists in forge:flour on 1.20.1, at 2/3 wheat. Same dual-publish as its dough: forge:flour + c:flour + both /wheat leaves, where the modern jar files flour into c:foods/flour and has dropped plain c:flour. So on THIS leg AnvilCraft reaches the 292-reader flour tag by its own hand and needs no source added."
+            "why": "cheapest member anvilcraft (anvilcraft-forge-1.20.1-1.4.0) lists in forge:flour on 1.20.1, at 2/3 wheat. Same dual-publish as its dough: forge:flour + c:flour + both /wheat leaves, where the modern jar files flour into c:foods/flour and has dropped plain c:flour. So on THIS leg AnvilCraft reaches the 76-reader forge:flour by its own hand and needs no source added (76 measured on the 1.20.1 jars; the 292 this said until 0.12.0 was never a measurement - see tools/CountReaders.py, and the identical claim four lines up in the entry above)."
           },
           "create": {
             "item": "create:wheat_flour",
