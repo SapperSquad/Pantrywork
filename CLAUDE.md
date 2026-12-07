@@ -1042,12 +1042,15 @@ generator legs zero drift; `CheckGateScenarios.py --predict` and `--harnesses` b
 
 ### Not blocking, but open
 
-- **A published reader count is off by one.** The 0.11.0 changelog, live on both stores, gives
-  `c:flours/wheat` **6** readers; it is **5** recipes / 6 slots. Third reader-count error to reach
-  a live page after `c:flour` 292 (really 94) and `c:chocolates` 34 (really 5). The 0.12.0
-  changelog states the correction; whether to edit the live 0.11.0 text is SapperSquad's call.
-  **Quote `tools/CountReaders.py`, never arithmetic** - and mind that `--slots` answers a
-  different question than the default.
+- **CLOSED, and it was not what it looked like.** `CHANGELOG.md`'s 0.11.0 entry said
+  `c:flours/wheat` had **6** readers and held only Kaleidoscope's flour. Both wrong (5 recipes / 6
+  slots; three mods' flours). But **the stores were already right** - all ten pages verified
+  2026-12-06 and none of them ever carried either error. **The repo changelog and the store
+  changelog are different documents**: the player-facing text lives in `tools/changelog-current.md`
+  and is the only one audited against the jars before a release, so `CHANGELOG.md` is the one that
+  drifts unnoticed. The 292->94 fix landed in both; this pair landed in neither until now. Diff the
+  two, or audit both. **Quote `tools/CountReaders.py`, never arithmetic** - and mind that `--slots`
+  answers a different question than the default.
 - Three stale `292`s fixed in the toolchain this pass (`GenPromo.java`, `GenerateBridges.ps1`,
   `cost-floors.json`). `GenerateBridges.ps1` also claimed `c:flour` was the most-read tag in the
   project; measured, it is **third** behind `c:dough` 132 and `c:crops/onion` 120. Nothing renders

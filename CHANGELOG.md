@@ -57,9 +57,14 @@ NeoForge 26.x, and Forge 1.20.1 at solo **50/0** and compat **358/0**. Plus the 
 the conditional-swap matrix — which had no coverage of any of this work — now asserts every entry
 this release adds, including the open and closed halves of the flour swap on separate boots.
 
-*Correcting 0.11.0's own notes:* that entry gave `c:flours/wheat` **6** readers. It is **5**
-recipes; 6 is the slot total, and those are different questions — one recipe reading a tag in two
-slots is still one recipe. The same entry's open finding is what this release closes.
+*Correcting 0.11.0's own notes:* that entry said `c:flours/wheat` had 6 readers and held only
+Kaleidoscope's own flour. Both halves were wrong — it is read by **5** recipes (6 is the slot
+total, which is a different question) and it already held **three** mods' flours. The store
+changelog for 0.11.0 got both right and is live and correct on all ten pages; the error was in
+this file alone, because the player-facing text is a separate rewrite and only that one is audited
+against the jars before a release. That is worth knowing: **the two changelogs can drift, and the
+one nobody reads is the one that drifts.** The same entry's open finding is what this release
+closes.
 
 ## 0.11.0 — 2026-12-04
 
@@ -123,7 +128,8 @@ it already had the rule.
 **Flour, including what is still missing.** Kaleidoscope Cookery 1.7.0 moved its flour to
 `c:flours/wheat`, so it stopped being a `c:flour` definer and that gate went from four rescuers to
 three. `kaleidoscope_cookery:flour` now reaches **none** of `c:flour` / `c:flours` /
-`c:foods/flour`, and `c:flours/wheat` has 6 readers and holds only its own flour. Both halves are
+`c:foods/flour`, and `c:flours/wheat` is read by 5 recipes and already holds three mods' flours —
+Create's, Hearth and Harvest's and Kaleidoscope's own. Both halves are
 measured and **left open on purpose** — emitting into that tag needs per-item judgment, since the
 family is not uniformly wheat (`hearthandharvest:corn_meal`). First in line for 0.12.0.
 

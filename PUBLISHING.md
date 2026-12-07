@@ -550,11 +550,15 @@ the live pages since 0.1.0, so this is now a standing step):
 - [ ] **0.12.0 CurseForge: NOT UPLOADED.** Same five files and the same copy, in the same pass —
       the standing store-mirror rule. Images stay manual (fourth release running: with the *Add
       media* dialog open the page has no `input[type=file]` at all).
-- [ ] **0.12.0: `c:flours/wheat` was published as 6 readers at 0.11.0 and it is 5.** 6 is the slot
-      total, 5 is the recipe count, and those are different questions. The 0.12.0 changelog states
-      the correction; decide whether to also edit the live 0.11.0 changelog on both stores. Third
-      reader-count error to reach a live page, after `c:flour` 292 and `c:chocolates` 34 — quote
-      `tools/CountReaders.py`, never arithmetic.
+- [x] **Checked and NOTHING to fix on either store: the 0.11.0 `c:flours/wheat` figure is correct
+      live.** All ten pages read "read by five recipes and already holds three mods' flours"
+      (verified 2026-12-06: Modrinth via the public `GET /v2/project/rNg1wypx/version`, all five
+      changelogs 10,494 chars; CurseForge by fetching all five file pages in-page, ids 10047107 /
+      10047110 / 10047112 / 10047113 / 10047114, all 10,285 chars). **The error was in the repo's
+      own `CHANGELOG.md`**, which said 6 readers and "holds only its own flour" — both wrong, both
+      now fixed. Worth keeping: `CHANGELOG.md` and the store text (`tools/changelog-current.md`)
+      are **different documents**, and only the store one is audited against the jars before a
+      release — so the repo file is the one that silently drifts. Audit both, or diff them.
 
 - [x] **0.11.0: the jar audit is now a tool, and it passes.** `python tools\CheckReleaseJars.py
       dist\0.11.0` prints **ALL CLEAN** on all five jars (2026-12-04, against the post-oil-fix
