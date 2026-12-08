@@ -989,21 +989,33 @@ CurseForge ids for the new leg, dry-run resolved: `Forge` -> **7498**, MC `1.20.
 (Client/Server 9638/9639 unchanged). Re-run a `-DryRun` before any real publish anyway - CF mints
 new ids over time and the resolver warns and skips rather than guessing.
 
-## 0.12.0 — RESUME HERE (2026-12-08: MODRINTH PUBLISHED, CURSEFORGE FILES STILL TO UPLOAD)
+## 0.12.0 — PUBLISHED AND COMPLETE ON BOTH STORES (2026-12-08)
 
-**Modrinth is done and verified** - five versions, every file's SHA-1 matching `dist/0.12.0`, the
-changelog byte-identical on all five, Fabric API required on exactly the two Fabric files, and the
-description read back byte-identical to the kit. **CurseForge has the copy but not the files**: run
-`powershell -ExecutionPolicy Bypass -File tools\publish.ps1 -Version 0.12.0 -ChangelogFile tools\changelog-current.md -SkipModrinth`
-(its `-DryRun` passes clean). No gallery work on either store - the roster is unchanged at 25.
+Five files, summary, description and source link, live on Modrinth **and** CurseForge. No gallery
+work either side - the roster is unchanged at 25, so no PNG moved. Nothing about 0.12.0 is
+outstanding; the next release starts from the open items at the end of the 0.11.0 record below.
 
-**Two things this publish taught, both in `PUBLISHING.md`'s blocker list:**
+**Modrinth**: five versions, every file's SHA-1 matching `dist/0.12.0`, the changelog byte-identical
+on all five, Fabric API required on exactly the two Fabric files, description byte-identical to the
+kit. **CurseForge**: all five uploaded by `tools\publish.ps1 -SkipModrinth`, then verified per file
+in the author console - Release type, right loader, the 0.12.0 changelog, **NeoForge 1.21.1 tagged
+1.21.1 alone**, Fabric API required on the two Fabric files only - and all five `Content-Length`s
+confirmed against the staged jars off the CDN.
+
+**Four things this publish taught. All four are written up in `PUBLISHING.md`'s blocker list.**
 1. **The store changelog had never been written.** `tools/changelog-current.md` still held 0.11.0's
    text two days after the release was "fully verified". A complete verification record is not a
    ready release - check `head -1 tools/changelog-current.md` names the version you are publishing.
 2. **Modrinth's new upload wizard auto-detects game versions and over-reaches** - it tagged the
    NeoForge 1.21.1 jar as 1.21.1-1.21.11 and both 26.x jars with 26.3/26.1.1/26.1. Clear all and
    pick by hand on every file.
+3. **Never verify a CurseForge publish from the public files page.** It hides files still being
+   scanned and it is edge-cached, so it lags AND flaps - it read 34 files, then 35, then 34 again
+   while all five were Approved and serving. `api.cfwidget.com` is no better. Read the author
+   console's per-file status, and `curl -sLI` the CDN URL and compare `Content-Length`. Believing
+   that page cost a false negative here, and the re-run it prompted uploaded every file twice.
+4. **CurseForge rejected the duplicate set on its own within four minutes**, so the double upload
+   needed no cleanup - and the per-row control is **Archive file**, never delete.
 
 ## 0.12.0 — the verification record (updated 2026-12-06, fully verified)
 

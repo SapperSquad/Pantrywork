@@ -589,7 +589,7 @@ the live pages since 0.1.0, so this is now a standing step):
       Files -> Metadata -> Details; on Metadata hit **Edit** beside the versions, **Clear all**, then
       pick by hand, and re-read the chips before Add details. **Accepting the detected set would
       have claimed support this project has never tested on any of three files.**
-- [ ] **0.12.0 CurseForge: COPY DONE, THE FIVE FILES ARE STILL TO UPLOAD (2026-12-08).**
+- [x] **0.12.0 CurseForge: PUBLISHED 2026-12-08 - the copy AND all five files.**
       Description replaced and verified **after a full page reload** - all five corrections live,
       both old strings gone, and the Forge verification paragraph still present, so the gap that
       opened at 0.10.0 has not reappeared. Summary verified byte-identical to the kit at 247 chars.
@@ -597,8 +597,18 @@ the live pages since 0.1.0, so this is now a standing step):
       again next release anyway. **No gallery work on either store this release**: gallery 4 is the
       only count-bearing card, the roster is unchanged at 25, and `git status promo/` is clean, so
       no PNG changed and nothing needs a human.
-      **The files still need this command**, which a permission rule blocked in the publish session:
+      **The files went up on SapperSquad's own run of this command** (a permission rule blocked it
+      from the session both times, so this leg is his to run - budget for that):
       `powershell -ExecutionPolicy Bypass -File tools\publish.ps1 -Version 0.12.0 -ChangelogFile tools\changelog-current.md -SkipModrinth`
+      **Give him the `cd` and a log redirect, not the bare command** - the first run died before the
+      script ran at all, because the Run button types into whatever directory the shell is already
+      in and `-File tools\publish.ps1` then does not resolve. This form works and leaves something
+      to read afterwards:
+      `cd "C:\Users\alexh\Documents\Minecraft Projects\Pantrywork"; powershell -ExecutionPolicy Bypass -File tools\publish.ps1 -Version 0.12.0 -ChangelogFile tools\changelog-current.md -SkipModrinth > tools\work\cf-<version>-upload.log`
+      (PS 5.1 wrote that log as UTF-16LE, so read it with `cat`/`Get-Content`, not a byte grep.)
+      Verified per file in the author console: Release type, right loader, **NeoForge 1.21.1 tagged
+      1.21.1 ALONE** (the exact over-reach Modrinth's wizard committed), the 0.12.0 changelog on
+      every file, and Fabric API `Required Dependency` on the two Fabric files and nowhere else.
       Its `-DryRun` passed completely first: project **1617573** (correctly ignoring
       `CURSEFORGE_PROJECT_ID`, which still holds **Reel Rivals' 1616194**), all five jar checks
       matching their rows, game versions resolving 1/1, 11/11, 2/2, 2/2 and 1/1, and the Fabric API
@@ -608,6 +618,27 @@ the live pages since 0.1.0, so this is now a standing step):
       never by index, exactly as the 0.11.0 note warned. And the format dropdown was already on
       **Markdown**, which is what makes a paste safe; check it every time, because one rich-editor
       Submit flips it to WYSIWYG and a markdown paste would then write literal `**` onto the page.
+- [x] **A CURSEFORGE PUBLISH CANNOT BE VERIFIED FROM THE PUBLIC FILES PAGE. Learned 0.12.0.**
+      That page does not list a file while CurseForge is still scanning it, and it is cached per
+      edge node, so it both lags and flaps: within ten minutes it read **34 results with no 0.12.0**,
+      then **35 with one**, then 34 again - while all five files were Approved in the author console
+      and serving from the CDN. `api.cfwidget.com` was no better; it answered 34 and "latest 0.11.0"
+      long after the files were live. **Reading that page cost a false negative**: the session told
+      SapperSquad the upload had never happened, he ran it again, and CurseForge took a second
+      upload of every file. Use these two instead, both authoritative:
+      1. **The author console**, `https://authors.curseforge.com/#/projects/1617573/files`, which
+         shows a per-file **status** - Processing / Approved / Rejected - and the real upload time.
+      2. **A HEAD against the CDN**, which proves the bytes are being served without downloading
+         them: `curl -sLI https://edge.forgecdn.net/files/<first-4-of-id>/<last-3-of-id>/<jar>`
+         and compare `Content-Length` to the staged jar. All five matched exactly
+         (88784 / 86502 / 86501 / 86838 / 55332).
+- [x] **A DOUBLE RUN IS SELF-CORRECTING ON CURSEFORGE, AND THE CONTROL IS ARCHIVE, NOT DELETE.**
+      The accidental second upload produced ten 0.12.0 files - five Approved, five Processing - and
+      **CurseForge rejected the whole duplicate set within four minutes**, leaving five `Rejected`
+      rows that the public page never shows. Nothing had to be cleaned up. Worth knowing before
+      panicking, and worth knowing that the per-row control CurseForge offers is **Archive file**
+      (status-filterable, file kept) - there is no delete, so a genuine duplicate is hidden, not
+      destroyed.
 - [x] **Checked and NOTHING to fix on either store: the 0.11.0 `c:flours/wheat` figure is correct
       live.** All ten pages read "read by five recipes and already holds three mods' flours"
       (verified 2026-12-06: Modrinth via the public `GET /v2/project/rNg1wypx/version`, all five
