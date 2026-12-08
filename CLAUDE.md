@@ -989,7 +989,23 @@ CurseForge ids for the new leg, dry-run resolved: `Forge` -> **7498**, MC `1.20.
 (Client/Server 9638/9639 unchanged). Re-run a `-DryRun` before any real publish anyway - CF mints
 new ids over time and the resolver warns and skips rather than guessing.
 
-## NEXT RELEASE: 0.12.0 — RESUME HERE (updated 2026-12-06, fully verified, NOTHING PUBLISHED)
+## 0.12.0 — RESUME HERE (2026-12-08: MODRINTH PUBLISHED, CURSEFORGE FILES STILL TO UPLOAD)
+
+**Modrinth is done and verified** - five versions, every file's SHA-1 matching `dist/0.12.0`, the
+changelog byte-identical on all five, Fabric API required on exactly the two Fabric files, and the
+description read back byte-identical to the kit. **CurseForge has the copy but not the files**: run
+`powershell -ExecutionPolicy Bypass -File tools\publish.ps1 -Version 0.12.0 -ChangelogFile tools\changelog-current.md -SkipModrinth`
+(its `-DryRun` passes clean). No gallery work on either store - the roster is unchanged at 25.
+
+**Two things this publish taught, both in `PUBLISHING.md`'s blocker list:**
+1. **The store changelog had never been written.** `tools/changelog-current.md` still held 0.11.0's
+   text two days after the release was "fully verified". A complete verification record is not a
+   ready release - check `head -1 tools/changelog-current.md` names the version you are publishing.
+2. **Modrinth's new upload wizard auto-detects game versions and over-reaches** - it tagged the
+   NeoForge 1.21.1 jar as 1.21.1-1.21.11 and both 26.x jars with 26.3/26.1.1/26.1. Clear all and
+   pick by hand on every file.
+
+## 0.12.0 — the verification record (updated 2026-12-06, fully verified)
 
 **Everything is built, booted and documented. The only thing standing between here and both
 stores is a fresh Modrinth token and SapperSquad's go.** `docs/DECISIONS-0.12.0.md` is the design

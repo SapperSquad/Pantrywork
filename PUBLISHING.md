@@ -19,8 +19,11 @@ Store copy for the Modrinth / CurseForge project pages. Bump this file in the sa
 Publish: `tools\publish.ps1 -Version 0.12.0 -ChangelogFile tools\changelog-current.md` (dry-run first).
 The version names above are exactly what `publish.ps1` generates (`<Version>+mc<label>[-fabric]`).
 **Do not pass `-Only`** — 0.10.0 was a single-file release and used it; this one is all five legs.
-**`publish.ps1` needs a fresh Modrinth token:** the stored one 401s on every endpoint, `GET /v2/user`
-included, so it is dead rather than mis-scoped. Mint a new PAT before the first upload leg.
+**0.12.0 WAS UPLOADED BY BROWSER, not by `publish.ps1`** (SapperSquad's call, 2026-12-08). The
+stored Modrinth PAT answers 401 on `GET /v2/user`, but that endpoint needs the **Read user** scope
+and Modrinth returns the same `invalid_credentials` for a missing scope as for a dead token - so it
+is NOT evidence either way, and the blocker list below records the correct test. The browser needs
+no token.
 
 **Fabric API, on BOTH stores:** `publish.ps1` sends **Fabric API** as a required dependency of the two
 Fabric files (Modrinth project `P7dR8mSH`, `required`; CurseForge relation slug `fabric-api`,
@@ -541,15 +544,70 @@ the live pages since 0.1.0, so this is now a standing step):
 - [x] **0.12.0: the full boot matrix is green** — 25 release boots plus the dev boot. See the
       0.12.0 verification record above, including the two matrix gaps it closed (the Forge leg had
       been verified on pre-0.12.0 bytes; five suites carried no expected count at all).
-- [ ] **0.12.0 needs a fresh Modrinth PAT before the first upload leg.** The stored token 401s on
-      every endpoint including `GET /v2/user`, so it is expired, not mis-scoped. `publish.ps1`
-      cannot run its Modrinth leg until it is replaced. Mint it in Modrinth account settings; do
-      not paste it into chat.
-- [ ] **0.12.0 Modrinth: NOT UPLOADED.** Five files, summary, description, changelog. Diff the
-      live body against this kit before writing, as every release since 0.10.0 has had to.
-- [ ] **0.12.0 CurseForge: NOT UPLOADED.** Same five files and the same copy, in the same pass —
-      the standing store-mirror rule. Images stay manual (fourth release running: with the *Add
-      media* dialog open the page has no `input[type=file]` at all).
+- [x] **0.12.0: the Modrinth PAT question is MOOT - SapperSquad chose the browser for both
+      stores (2026-12-08).** A fresh token was minted and still answers 401 `invalid_credentials`
+      on `GET /v2/user` - but **that proves nothing either way**, and the earlier reading of it
+      here was unsound. Modrinth returns the *same* `invalid_credentials` for a token missing the
+      endpoint's scope as for a dead one, and `/v2/user` needs **Read user**, which an
+      upload-only PAT does not carry. The decisive probe is a write against the live project, so
+      it was deliberately not run. If a future pass wants the API leg back, mint the PAT with
+      **Read user** alongside **Create versions**: without it there is no non-destructive way to
+      test a Modrinth token at all. The browser needs no token.
+- [x] **0.12.0: the store changelog had NEVER BEEN WRITTEN until the publish pass began.**
+      `tools/changelog-current.md` still held 0.11.0's text on 2026-12-08, so an upload at any
+      point in the two days before that would have put **0.11.0's changelog on 0.12.0's five
+      files, on ten pages**. Written now (6.3 KB, ASCII-only); 0.11.0's archived to
+      `tools/changelog-0.11.0.md`. Worth keeping, because the failure was invisible: **a complete
+      verification record is not the same as a ready release.** Every boot was green, every
+      document current, the jars staged and audited - while the one artefact players actually read
+      did not exist. Before any upload, check that `head -1 tools/changelog-current.md` names the
+      version being published.
+- [x] **0.12.0: the store prose was audited against the jars, and four figures had moved.**
+      `c:` tag total 111 -> **113** and dialect 75 -> **77** (exactly the two new wheat-leaf
+      files; the counting method was validated first by reproducing 0.11.0's stated 111 / 36 / 75
+      off that jar), Forge compat `348 across 84 tags` -> **358 across 86** (both measured, the
+      tag count off the suite's own `pwtest:` predicates), and **"five other mods' oils" -> "six"**
+      in the opening hook, stale since 0.11.0 added Cultural Delights' oil and caught only by
+      reading the shipped `kaleidoscope_cookery:oil` tag, which holds exactly 6 foreign oils.
+      **One figure remains unverifiable and was NOT changed: the "70 reverse bridges".**
+      `GenerateBridges.ps1` is the reverse-bridge generator but reports no such count, and no
+      derivation for it exists anywhere in the repo - so it is the next instance of "a count that
+      lives in prose cannot be checked". Left at 70 rather than guessed at 71. Make it emit one.
+- [x] **0.12.0 Modrinth: PUBLISHED 2026-12-08.** All five versions created through the browser
+      wizard (no token needed) and verified against the staged jars with the public version API:
+      **every file's SHA-1 matches `dist/0.12.0`**, the changelog is byte-identical on all five
+      (6,313 chars), and Fabric API `P7dR8mSH/required` sits on exactly the two Fabric files and is
+      absent on the other three. Summary needed no change (247 chars, already identical).
+      Description replaced and read back **byte-identical to the kit**, 11,613 chars, zero line
+      differences. **The live body was diffed against the kit before writing and differed in
+      exactly this release's five intended changes - no drift had accumulated since 0.11.0.**
+- [ ] **NEW MODRINTH HAZARD: the upload wizard AUTO-DETECTS game versions, and over-reaches.**
+      It infers them from the loader's version range, and it was wrong on three of the five files.
+      The NeoForge 1.21.1 jar came up tagged **1.21.1 through 1.21.11**, and both 26.x files came up
+      carrying **26.3, 26.1.1 and 26.1** on top of the right pair - including a 26.3 that nothing has
+      ever booted. Only the Fabric 1.21.x and Forge files were detected correctly. The wizard is now
+      Files -> Metadata -> Details; on Metadata hit **Edit** beside the versions, **Clear all**, then
+      pick by hand, and re-read the chips before Add details. **Accepting the detected set would
+      have claimed support this project has never tested on any of three files.**
+- [ ] **0.12.0 CurseForge: COPY DONE, THE FIVE FILES ARE STILL TO UPLOAD (2026-12-08).**
+      Description replaced and verified **after a full page reload** - all five corrections live,
+      both old strings gone, and the Forge verification paragraph still present, so the gap that
+      opened at 0.10.0 has not reappeared. Summary verified byte-identical to the kit at 247 chars.
+      **Source tab still reads `github.com/SapperSquad/Pantrywork`** - the 0.11.0 fix held; check it
+      again next release anyway. **No gallery work on either store this release**: gallery 4 is the
+      only count-bearing card, the roster is unchanged at 25, and `git status promo/` is clean, so
+      no PNG changed and nothing needs a human.
+      **The files still need this command**, which a permission rule blocked in the publish session:
+      `powershell -ExecutionPolicy Bypass -File tools\publish.ps1 -Version 0.12.0 -ChangelogFile tools\changelog-current.md -SkipModrinth`
+      Its `-DryRun` passed completely first: project **1617573** (correctly ignoring
+      `CURSEFORGE_PROJECT_ID`, which still holds **Reel Rivals' 1616194**), all five jar checks
+      matching their rows, game versions resolving 1/1, 11/11, 2/2, 2/2 and 1/1, and the Fabric API
+      relation on the two Fabric files only. Browser upload of a CF jar is still impossible.
+      **Two CF editor notes from this pass.** The description page carries **two
+      `.tiptap.ProseMirror` nodes** - one empty, one holding the body - so select by content length,
+      never by index, exactly as the 0.11.0 note warned. And the format dropdown was already on
+      **Markdown**, which is what makes a paste safe; check it every time, because one rich-editor
+      Submit flips it to WYSIWYG and a markdown paste would then write literal `**` onto the page.
 - [x] **Checked and NOTHING to fix on either store: the 0.11.0 `c:flours/wheat` figure is correct
       live.** All ten pages read "read by five recipes and already holds three mods' flours"
       (verified 2026-12-06: Modrinth via the public `GET /v2/project/rNg1wypx/version`, all five
@@ -702,7 +760,7 @@ Croptopia has cheese. Pam's has cheese. Meadow has cheese. Brewin' & Chewin' has
 them are the same cheese** — they all tag their food, in four incompatible
 naming dialects that never reference each other. So the recipe that wants cheese takes exactly one
 of them, and your pack quietly runs parallel food economies that never touch. Kaleidoscope Cookery's
-wok will not even light unless you hand it *its* cooking oil, with five other mods' oils sitting
+wok will not even light unless you hand it *its* cooking oil, with six other mods' oils sitting
 in the same chest.
 
 Pantrywork fixes that. It is pure data: a tag layer that bridges those dialects into the official
@@ -722,8 +780,8 @@ Charm's underscored dialect (`c:raw_pork`) all resolve to canonical names (`c:fo
 `c:foods/raw_pork`). Bridges run in **both** directions: **70** of those mods' own dialect tags gain
 the other mods' equivalent items, so their *own* recipes accept foreign ingredients — Meadow's
 cheese recipes take Brewin' & Chewin' cheese, Pam's fish recipes take an Aquaculture catch, and
-Croptopia's pineapple recipes take a Fish of Thieves pineapple. The file writes **111** `c:` tags in
-all: **75** in the mods' own dialects, those 70 among them, and **36** canonical `c:foods/*` names
+Croptopia's pineapple recipes take a Fish of Thieves pineapple. The file writes **113** `c:` tags in
+all: **77** in the mods' own dialects, those 70 among them, and **36** canonical `c:foods/*` names
 like `c:foods/corn` and `c:foods/oranges`.
 
 Where a mod reads a tag of its own instead of a shared one, Pantrywork writes that tag. Kaleidoscope
@@ -828,7 +886,7 @@ entirely out of other mods' food — fried onions from Croptopia's onion and Cul
 and cheese on toast from Croptopia's toast and Meadow's cheese slice. New at 0.11.0: Hearth and
 Harvest's two cheese slices answering to Pam's and Croptopia's cheese tags on a release-jar boot,
 and Kaleidoscope Cookery's wok tag answering to all six foreign cooking oils on a boot carrying
-every supported mod. The Fabric build is booted on 1.21.1, 1.21.10, 1.21.11, 26.1.2 and 26.2;
+every supported mod. New at 0.12.0: Kaleidoscope Cookery's flour answering to the shared flour tags again, and the wheat leaf proven both open and closed by the same swap on two separate release-jar boots. The Fabric build is booted on 1.21.1, 1.21.10, 1.21.11, 26.1.2 and 26.2;
 the NeoForge builds on 1.21.1, 26.1.2 and 26.2 — the 26.1.2 boot on the exact NeoForge build All the
 Mods 11 ships, alongside its Croptopia and Aquaculture 2. Separate runs boot it with **none** of the
 supported mods installed, with Farm & Charm removed, and with and without the mods the conditional
@@ -843,7 +901,7 @@ through `RecipeManager`.
 
 **Forge 1.20.1** is held to the same standard on its own dedicated server: the file alone passes 50
 tag assertions with a log that carries no errors at all, and with 20 of the roster mods loaded
-it passes 348 across 84 tags. A third boot runs that identical mod set with Pantrywork removed, so
+it passes 358 across 86 tags. A third boot runs that identical mod set with Pantrywork removed, so
 the 32 errors those mods log are proven to be theirs and not ours — the two lists come back
 identical. On that version the assertions are tag membership rather than crafts (1.20.1 has neither
 the command nor the block the craft tests use), and the suite was shown able to fail by rebuilding
@@ -978,6 +1036,19 @@ this pass — counted out of the BUILT jar's `neoforge.mods.toml`, not the templ
 ---
 
 ## Changelog for the uploads
+
+> **0.12.0 - Kaleidoscope Cookery's flour had fallen out of every tag this mod bridges.**
+> Paste-ready body in `tools/changelog-current.md` (0.11.0's body moved to
+> `tools/changelog-0.11.0.md`). One finding, both halves: half one **reads** the `c:flours/wheat`
+> leaf, so Kaleidoscope's flour reaches `c:flours` and `c:foods/flour` outright and `c:flour`
+> behind its three-rescuer gate; half two **fills** the leaf *by identity rather than price*,
+> because the flour union is not uniformly wheat and the cost floor provably cannot catch that
+> (Croptopia's 2 and Pam's 1 are both *dearer* than the leaf's floor of 1, so both sail through).
+> Both spellings ship because the two legs disagree about which one is read. Two entries
+> swap-dropped on Forge 1.20.1 for want of overlays. Roster unchanged at **25**, no new gate key,
+> so `pantrywork_gate_1..9` did not renumber. 25 release boots plus the dev boot; Forge solo 50/0
+> and compat **358/0 over 86 tags**; and the gate matrix now asserts every entry this release
+> adds, which it asserted **nowhere** before this pass.
 
 > **0.11.0 — The shelf moved on, and one mod's headline cheese had been left behind.** Paste-ready
 > body in `tools/changelog-current.md` (0.10.0's body moved to `tools/changelog-0.10.0.md`). Eleven
