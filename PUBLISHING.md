@@ -1,7 +1,7 @@
-# Pantrywork — publishing kit (current as of v0.12.0, the flour-leaf release)
+# Pantrywork — publishing kit (current as of v0.13.0, the roster round)
 
-**0.12.0 is a FIVE-file release:** every payload changed, so all five files are uploaded. So was
-0.11.0; 0.10.0 was one file — do not carry that older instruction forward.
+**0.13.0 is a FIVE-file release:** every payload changed, so all five files are uploaded. So were
+0.12.0 and 0.11.0; 0.10.0 was one file — do not carry that older instruction forward.
 
 Store copy for the Modrinth / CurseForge project pages. Bump this file in the same pass as
 `CHANGELOG.md` and `README.md` — never one alone.
@@ -10,13 +10,13 @@ Store copy for the Modrinth / CurseForge project pages. Bump this file in the sa
 
 | Upload as version | File | Game version tags | Loader | Dependencies |
 |---|---|---|---|---|
-| `0.12.0+mc1.21.1` | `dist/0.12.0/pantrywork-0.12.0.jar` | 1.21.1 | neoforge | none |
-| `0.12.0+mc1.21.x-fabric` | `dist/0.12.0/pantrywork-0.12.0-fabric.jar` | 1.21.1–1.21.11 (booted on 1.21.1, 1.21.10, 1.21.11) | fabric | Fabric API, required |
-| `0.12.0+mc26-fabric` | `dist/0.12.0/pantrywork-0.12.0-fabric-mc26.jar` | 26.1.2, 26.2 | fabric | Fabric API, required |
-| `0.12.0+mc26` | `dist/0.12.0/pantrywork-0.12.0-neoforge-mc26.jar` | 26.1.2, 26.2 | neoforge | none |
-| `0.12.0+mc1.20.1-forge` | `dist/0.12.0/pantrywork-0.12.0-forge-mc1201.jar` | 1.20.1 | **forge** | none |
+| `0.13.0+mc1.21.1` | `dist/0.13.0/pantrywork-0.13.0.jar` | 1.21.1 | neoforge | none |
+| `0.13.0+mc1.21.x-fabric` | `dist/0.13.0/pantrywork-0.13.0-fabric.jar` | 1.21.1–1.21.11 (booted on 1.21.1, 1.21.10, 1.21.11) | fabric | Fabric API, required |
+| `0.13.0+mc26-fabric` | `dist/0.13.0/pantrywork-0.13.0-fabric-mc26.jar` | 26.1.2, 26.2 | fabric | Fabric API, required |
+| `0.13.0+mc26` | `dist/0.13.0/pantrywork-0.13.0-neoforge-mc26.jar` | 26.1.2, 26.2 | neoforge | none |
+| `0.13.0+mc1.20.1-forge` | `dist/0.13.0/pantrywork-0.13.0-forge-mc1201.jar` | 1.20.1 | **forge** | none |
 
-Publish: `tools\publish.ps1 -Version 0.12.0 -ChangelogFile tools\changelog-current.md` (dry-run first).
+Publish: `tools\publish.ps1 -Version 0.13.0 -ChangelogFile tools\changelog-current.md` (dry-run first).
 The version names above are exactly what `publish.ps1` generates (`<Version>+mc<label>[-fabric]`).
 **Do not pass `-Only`** — 0.10.0 was a single-file release and used it; this one is all five legs.
 **0.12.0 WAS UPLOADED BY BROWSER, not by `publish.ps1`** (SapperSquad's call, 2026-12-08). The
@@ -36,7 +36,7 @@ pages (release blockers below); add it by hand where a store dropped it.
 
 Build all five with
 `./gradlew clean build -Prelease fabricJar fabricJar26 neoJar26 forgeJar1201`, then copy
-`build/libs/*.jar` into `dist/0.12.0/`. The 0.12.0 payload changed on **every** loader — both
+`build/libs/*.jar` into `dist/0.13.0/`. The 0.12.0 payload changed on **every** loader — both
 halves of the `c:flours/wheat` fix add two tag files per leg and rewrite `flours.json`, and on the
 modern legs also `foods/flour.json` and the flour swap's overlay — so upload all five files. Staged
 jars (built 2026-12-06; the same bytes are in `dist/0.12.0`; SHA-1 and size measured in this pass —
@@ -52,28 +52,42 @@ new swap, so `pantrywork_gate_1..9` did not renumber), the `pantrywork:` role an
 three foreign-namespace tags and `pack.mcmeta` — byte-identical across all four and against `src`.
 The Forge jar carries **110** (87 in `forge:`, no overlays: pack format 15 has none). Version `0.12.0`,
 authors `SapperSquad`, no email string anywhere, and no test recipe, structure template or gametest
-class on any of the five. `tools\CheckReleaseJars.py dist\0.12.0` asserts every line of that
-paragraph and must print ALL CLEAN before an upload (it does, 2026-12-06, exit 0, with full payload
+class on any of the five. `tools\CheckReleaseJars.py dist\0.13.0` asserts every line of that
+paragraph and must print ALL CLEAN before an upload (it does, 2026-12-11, exit 0, with full payload
 parity 0 missing / 0 extra / 0 differing across all five jars and against both source trees). These exact files were booted by the dedicated
 test servers in the 0.12.0 verification record below (each boot prints its jar's SHA-1). The
 dev-server suites run the source tree, whose payload matches all five jars apart from the two
 dev-only files `-Prelease` strips.
 Both NeoForge jars declare the food mods as optional AFTER deps (read from the staged jars'
-`neoforge.mods.toml`). The 1.21.1 jar lists **25**: farmersdelight, croptopia, pamhc2foodcore,
+`neoforge.mods.toml`). The 1.21.1 jar lists **27**: farmersdelight, croptopia, pamhc2foodcore,
 pamhc2crops, pamhc2trees, pamhc2foodextended, oceansdelight, ends_delight, vinery, farm_and_charm,
 meadow, brewinandchewin, aquaculture, create, bountifulfares, fishofthieves, refurbished_furniture,
 kaleidoscope_cookery, hearthandharvest, culturaldelights, cookscollection, rusticdelight,
-hybrid_delights, biomeswevegone and **anvilcraft** (new in 0.11.0). The Forge 1.20.1 jar lists
-**22** — that list minus pamhc2crops, pamhc2trees and bountifulfares, which have no Forge 1.20.1
-build. The 26.x jar lists **12** — the 1.21.1 list minus create, bountifulfares, the three Pam's
-modules added at 0.9.0, the seven 0.8.0 ids and anvilcraft, none of which has a **NeoForge** 26.x
-build (Rustic Delight has a Fabric 26.x build, which a NeoForge dep list cannot name) — and still
-names mods with no 26.x build at all, such as Pam's and Farm & Charm, which is harmless for optional
-deps. Fabric metadata carries no compat entries.
+hybrid_delights, biomeswevegone, **anvilcraft** (0.11.0) and — new in 0.13.0 —
+**mynethersdelight** and **twilightforest**. The Forge 1.20.1 jar lists **23** — that list minus
+pamhc2crops, pamhc2trees, bountifulfares and twilightforest, which have no Forge 1.20.1 jar in the
+measured set. The 26.x jar lists **12**, UNCHANGED at 0.13.0 — the 1.21.1 list minus create,
+bountifulfares, the three Pam's modules added at 0.9.0, the seven 0.8.0 ids, anvilcraft and both
+0.13.0 additions. For anvilcraft and the older ids the reason is that no **NeoForge** 26.x build
+exists (Rustic Delight has a Fabric 26.x build, which a NeoForge dep list cannot name); for the two
+new ones the reason is different and worth keeping straight: **no 26.x build of either has been
+measured here**. The shared modern payload does carry their entries on that leg and every one is
+`required: false`, so a 26.x pack holding those mods resolves them — but a roster number on a store
+page is a promise, and it moves when a jar is measured, not before. The list still names mods with
+no 26.x build at all, such as Pam's and Farm & Charm, which is harmless for optional deps. Fabric
+metadata carries no compat entries.
+
+**Hearty Delight and Delightful are NOT on the roster, and that is deliberate.** Both were measured
+against this release and neither adds a single payload entry — Hearty Delight's only conventional
+tag is the moot `c:foods/soup`, and Delightful was taken inbound-only. What they do is *read* what
+Pantrywork fills (Hearty Delight alone: 80 recipe slots into 13 of our tags). The roster number is
+the optional-AFTER list, and gallery 4 renders it as "N mods bridged", so counting them there would
+be a false claim of exactly the shape this page has carried before. Say "tested compatible"
+anywhere they appear in prose, never "bridged".
 
 **Also on both stores this release** (store-mirror rule): paste the new Summary and Project description
-below, and replace **gallery 4 only** — the roster moves twenty-four → twenty-five and the label for
-Refurbished Furniture becomes its real name. The banner, galleries 1–3 and the icon regenerate
+below, and replace **gallery 4 only** — the roster moves twenty-five → twenty-seven, which also
+re-lays the card as a clean 9x3 grid. The banner, galleries 1–3 and the icon regenerate
 byte-identical and must not be re-uploaded; `tools/GenPromo.java` throws if its roster disagrees with
 `FOOD_MOD_COUNT`, so the render refusing to run is the guard working.
 
@@ -767,17 +781,19 @@ the live pages since 0.1.0, so this is now a standing step):
 
 ## Summary (the short-description field)
 
-**The count is "twenty-five" at 0.11.0** (AnvilCraft joined). Summary is one field for the whole
-page, and 25 is what the 1.21.1 file bridges. The Forge file's 22 is stated in the description and
-the changelog, which is where a per-file difference belongs. The count lives in **three** places and
-they move together: this line, `FOOD_MOD_COUNT` in `tools/GenPromo.java`, and the Supported list
-below. The jars are the source of truth — `CheckReleaseJars.py` reads 25 / 12 / 22 out of them.
+**The count is "twenty-seven" at 0.13.0** (My Nether's Delight and Twilight Forest joined).
+Summary is one field for the whole page, and 27 is what the 1.21.1 file bridges. The Forge file's
+23 is stated in the description and the changelog, which is where a per-file difference belongs.
+The count lives in **three** places and they move together: this line, `FOOD_MOD_COUNT` in
+`tools/GenPromo.java`, and the Supported list below. The jars are the source of truth —
+`CheckReleaseJars.py` reads 27 / 12 / 23 out of them. **Hearty Delight and Delightful do not count
+here**: they add no payload entry, so they are tested compatibility, not bridges.
 
 **HARD LIMIT 256 CHARACTERS on Modrinth** — the API rejects a longer one. Measure before pasting;
-the first 0.8.0 draft was 295 and would have failed. The line below is **247** (twenty-four ->
-twenty-five is the same length, so it did not move; re-measure on every roster change anyway).
+the first 0.8.0 draft was 295 and would have failed. The line below is **248**, measured at 0.13.0
+(twenty-five -> twenty-seven added one character; re-measure on every roster change).
 
-> The ore dictionary that food mods never got. Bridges twenty-five mods — Farmer's Delight, Croptopia,
+> The ore dictionary that food mods never got. Bridges twenty-seven mods — Farmer's Delight, Croptopia,
 > Pam's, the Let's Do series and more — into one shared tag vocabulary, so one mod's cheese, salt or
 > oil works in another's recipes at a fair price.
 
@@ -799,7 +815,7 @@ NeoForge / Farmer's Delight `c:foods/*` convention, then adds a second layer des
 ingredient *does*. No blocks, no items, no gameplay changes. Just recipes that finally work.
 
 **NeoForge** on Minecraft 1.21.1 and 26.1–26.2, **Fabric** on 1.21.1–1.21.11 and 26.1–26.2 (Fabric
-needs Fabric API), and **Forge** on 1.20.1. The 1.20.1 file bridges 22 of the 25 mods and leaves out
+needs Fabric API), and **Forge** on 1.20.1. The 1.20.1 file bridges 23 of the 27 mods and leaves out
 the swaps that need a conditional overlay, because that version has none — the
 "Forge 1.20.1" section below says exactly which, and the changelog says it again.
 
@@ -808,11 +824,11 @@ the swaps that need a conditional overlay, because that version has none — the
 **Identity** — `c:foods/*`. Extends the built-in convention and translates the others into it.
 Croptopia's plural dialect (`c:cheeses`), Pam's concatenated dialect (`c:rawpork`), and Farm &
 Charm's underscored dialect (`c:raw_pork`) all resolve to canonical names (`c:foods/cheese`,
-`c:foods/raw_pork`). Bridges run in **both** directions: **70** of those mods' own dialect tags gain
+`c:foods/raw_pork`). Bridges run in **both** directions: **74** of those mods' own dialect tags gain
 the other mods' equivalent items, so their *own* recipes accept foreign ingredients — Meadow's
 cheese recipes take Brewin' & Chewin' cheese, Pam's fish recipes take an Aquaculture catch, and
-Croptopia's pineapple recipes take a Fish of Thieves pineapple. The file writes **113** `c:` tags in
-all: **77** in the mods' own dialects, those 70 among them, and **36** canonical `c:foods/*` names
+Croptopia's pineapple recipes take a Fish of Thieves pineapple. The file writes **115** `c:` tags in
+all: **79** in the mods' own dialects, those 74 among them, and **36** canonical `c:foods/*` names
 like `c:foods/corn` and `c:foods/oranges`.
 
 Where a mod reads a tag of its own instead of a shared one, Pantrywork writes that tag. Kaleidoscope
@@ -864,7 +880,17 @@ Refabricated) · **Pam's HarvestCraft 2 — all four modules: Food Core, Crops, 
 **Cultural Delights** · **Cook's Collection** · **Rustic Delight** · **Hybrid Delights** ·
 **AnvilCraft** (a tech mod, here for the flour, cream and three chocolates it makes) ·
 **Oh The Biomes We've Gone** (a worldgen mod, here for the four fruits it grows) ·
+**My Nether's Delight** (its hoglin loin is the first whole cut of pork on the shelf — the raw and
+cooked pork tags only have anything in them because of it) ·
+**Twilight Forest** (1.21.1; here for nine berries, not for its meats, which it already files
+correctly itself) ·
 **Origins** (carnivore/vegetarian diet tags).
+
+**Also tested, and compatible without being bridged: Hearty Delight and Delightful.** Neither adds
+anything to the shared vocabulary — they file their own food in tags nothing else reads — but both
+*read* it heavily. Hearty Delight's recipes alone make 80 ingredient lookups into 13 of the tags
+this mod fills, so they accept the rest of the roster's onions, milk, eggs, dough, beef and bread
+once Pantrywork is installed.
 
 ## 🔧 On Forge 1.20.1
 
@@ -877,9 +903,9 @@ cross-reference between them. The sharpest case: Hearth and Harvest files its ch
 are the only ones that can see it — so its cheese is invisible to Pam's and Meadow's cheese recipes
 until something bridges it.
 
-Two things are smaller than on 1.21.1, and worth knowing before you install it. It bridges **22**
-of the 25 mods — Pam's Crops and Trees have no Forge 1.20.1 build and Bountiful Fares is
-Fabric-only there. And **21** swaps that 1.21 ships *conditionally* are left out: some substitutions
+Two things are smaller than on 1.21.1, and worth knowing before you install it. It bridges **23**
+of the 27 mods — Pam's Crops and Trees have no Forge 1.20.1 build, Bountiful Fares is Fabric-only
+there, and no Twilight Forest 1.20.1 build was measured for this release. And **21** swaps that 1.21 ships *conditionally* are left out: some substitutions
 are only fair when a particular mod is installed, 1.21 handles that with a conditional pack
 overlay, and Minecraft 1.20.1 does not have those. Rather than ship them unconditionally and let an
 underpriced item into your recipes, this file leaves them out — cheese, dough, milk, salt, flour,
@@ -1068,18 +1094,23 @@ this pass — counted out of the BUILT jar's `neoforge.mods.toml`, not the templ
 
 ## Changelog for the uploads
 
-> **0.12.0 - Kaleidoscope Cookery's flour had fallen out of every tag this mod bridges.**
-> Paste-ready body in `tools/changelog-current.md` (0.11.0's body moved to
-> `tools/changelog-0.11.0.md`). One finding, both halves: half one **reads** the `c:flours/wheat`
-> leaf, so Kaleidoscope's flour reaches `c:flours` and `c:foods/flour` outright and `c:flour`
-> behind its three-rescuer gate; half two **fills** the leaf *by identity rather than price*,
-> because the flour union is not uniformly wheat and the cost floor provably cannot catch that
-> (Croptopia's 2 and Pam's 1 are both *dearer* than the leaf's floor of 1, so both sail through).
-> Both spellings ship because the two legs disagree about which one is read. Two entries
-> swap-dropped on Forge 1.20.1 for want of overlays. Roster unchanged at **25**, no new gate key,
-> so `pantrywork_gate_1..9` did not renumber. 25 release boots plus the dev boot; Forge solo 50/0
-> and compat **358/0 over 86 tags**; and the gate matrix now asserts every entry this release
-> adds, which it asserted **nowhere** before this pass.
+> **0.13.0 - the roster round: two more mods bridged, two more tested, and the pork tags are back
+> from the dead.** Paste-ready body in `tools/changelog-current.md` (0.12.0's body is in
+> `tools/changelog-0.12.0.md`). **My Nether's Delight** is the whole payload change: its hoglin
+> loin is the first WHOLE cut of pork on the shelf, so `c:rawpork` and `c:cookedpork` — which
+> 0.12.0 did not emit at all, every pork being a 1/2 or 1/3 cut under Pam's whole-porkchop floor —
+> exist again. Its sausages do not clear that floor and still reach `c:raw_pork` / `c:cooked_pork`
+> at FD's and Kaleidoscope's 1/2 and 1/3: one mod, two verdicts, decided by the cut. Its whole
+> ghast line is EXCLUDED (a free drop carrying no grain), and two thirds of it would have passed
+> **silently**, because a tag with a `default` does not fail closed. **Twilight Forest** joins on
+> 1.21.1 for nine berries into `c:fruits` — not for its meats, which it already files correctly.
+> **Hearty Delight and Delightful add no payload entry and are NOT on the roster**: tested
+> compatibility, said that way. Roster **25 -> 27** on 1.21.1 and 22 -> 23 on Forge; **26.x stays
+> 12** until a 26.x jar of each is measured. No new gate key, so `pantrywork_gate_1..9` did not
+> renumber. 26 release boots plus four dev boots; Forge solo 50/0 and compat **376/0 over 89
+> tags** (+18 assertions, 12 of them My Nether's Delight probes); and a new scenario S13 asserts
+> every entry this release adds — 26/0 — finishing with Hearty Delight's harvest roast actually
+> crafted from one of Pam's scallions.
 
 > **0.11.0 — The shelf moved on, and one mod's headline cheese had been left behind.** Paste-ready
 > body in `tools/changelog-current.md` (0.10.0's body moved to `tools/changelog-0.10.0.md`). Eleven

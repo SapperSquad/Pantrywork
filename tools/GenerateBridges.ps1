@@ -80,6 +80,16 @@ if ($Platform -eq 'modern' -and -not $NoExtra26x) {
            "check `git status src/generated` afterwards either way.")
   }
 }
+# -SelfTest is a MODERN-leg instrument and always was: its plants are Pam's/Croptopia/Fish of
+# Thieves items, and its assertions expect pack overlays, which 1.20.1 has none of (gates are
+# dropped there, see $gateDropped). Run on forge1201 it generated fine and then reported eleven
+# failures about missing Pam's milk files and missing overlays - none of them real, all of them
+# the modern suite asked of the wrong leg. The documented forge command has no -SelfTest; say so
+# rather than letting the run look broken (0.13.0, after doing exactly this by mistake).
+if ($SelfTest -and $Platform -ne 'modern') {
+  throw ("-SelfTest is modern-only: its plants and its overlay assertions do not exist on " +
+         "$Platform. Run the leg plainly:`n  powershell -File tools\GenerateBridges.ps1 -Platform $Platform")
+}
 # PLATFORM TARGETING. 'modern' is 1.21+: shared namespace c:, singular tags/item.
 # 'forge1201' is Minecraft 1.20.1 on Forge, where the shared food vocabulary is forge: and
 # the path is PLURAL tags/items - a singular path is silently dead there, exactly as a plural
@@ -736,6 +746,21 @@ $forwardSanitized = @(
   # instead only because minecraft:pufferfish reaches c:foods/raw_fish through c:rawfish/c:fishes.
   @{ target = 'foods_raw_beef';   sources = @('rawbeef', 'raw_beef');     judgeAs = 'c:foods/raw_beef' },
   @{ target = 'foods_raw_pork';   sources = @('rawpork', 'raw_pork');     judgeAs = 'c:foods/raw_pork' },
+  # 0.13.0: the COOKED side of the pork, for the same reason, and found by the same guard. The raw
+  # side was enumerated at 0.9.0 and the cooked side was left on live '#c:cookedpork' /
+  # '#c:cooked_pork' refs under the invariant stated for raw_fishes above: "nothing dropped here may
+  # come back via those refs - re-check this line if a future jar moves a cheap cut into them".
+  # My Nether's Delight's 1.20.1 backport is that jar. It defines forge:cooked_pork as
+  # #forge:cooked_hoglin -> #mynethersdelight:cooked_hoglin, and that compat tag lists
+  # nethersdelight:hoglin_sirloin - an item of the ORIGINAL Nether's Delight, which is on no shelf
+  # of ours. The generator dropped it unvetted, as it does every foreign id; the live ref then
+  # carried it into the canonical tag anyway, with no cost and so no verdict. AuditRoles check 7
+  # caught it as one FAIL UNKNOWN, which is the fourth time the walk-every-path audit has caught
+  # what the generator's own candidate list could not see. Enumerating judges every member instead.
+  # Same tradeoff as its three siblings, taken knowingly: an UNSCANNED mod's cooked pork sitting in
+  # c:cookedpork or c:cooked_pork no longer reaches the canonical tag on its own - it has to be
+  # added to tools/work/jars and judged first. Nothing is lost from the current set.
+  @{ target = 'foods_cooked_pork'; sources = @('cookedpork', 'cooked_pork'); judgeAs = 'c:foods/cooked_pork' },
   @{ target = 'foods_raw_mutton'; sources = @('rawmutton', 'raw_mutton'); judgeAs = 'c:foods/raw_mutton' },
   # 0.8.0, then WIDENED at 0.9.0. It began as a deliberate partial: only the c:raw_fishes dialect was
   # enumerated, because Kaleidoscope Cookery's sashimi is 1/3 of a fish (chopping board, 1 cod -> 3) and
@@ -1067,6 +1092,13 @@ if ($SelfTest) {
   if ($reportText -notmatch 'bridged/fruit <- [^\r\n]*fishofthieves:pineapple_seeds') { [void]$problems.Add("VACUOUS: pineapple_seeds was not dropped as a seed from bridged/fruit") }
   if ($reportText -notmatch 'EXCLUDE  c:milk <- croptopia:selftest_milk_drop') { [void]$problems.Add("VACUOUS: the 1/100-bucket milk plant was never judged EXCLUDE in c:milk") }
   if ($reportText -notmatch 'GATE     c:milk <- farmersdelight:selftest_quarter_milk \[only with pamhc2foodcore\]') { [void]$problems.Add("VACUOUS/WRONG: the 1/4-bucket milk plant was not judged GATE pamhc2foodcore in c:milk") }
+  # 0.13.0: the c:rawpork exclusion, asserted in the REPORT rather than inferred from a file.
+  # Pam's whole-porkchop floor fails every real bacon on the shelf, so c:rawpork has nothing to
+  # inject and no file is written - and the $mustNot entry below, which only ever checked that
+  # farmersdelight:bacon was ABSENT from that file, had quietly become unfalsifiable: a file that
+  # does not exist contains nothing. It failed as MISSING instead, which is the vacuity guard
+  # firing on a legitimately empty tag rather than on a real regression.
+  if ($reportText -notmatch 'EXCLUDE  c:rawpork <- farmersdelight:bacon') { [void]$problems.Add("VACUOUS/WRONG: farmersdelight:bacon was not judged EXCLUDE in c:rawpork") }
   # review CF-3: a dual-route item costed on its plant route (croptopia:ground_pork, 0 meat)
   if ($reportText -notmatch 'EXCLUDE  c:groundmeats/groundpork <- croptopia:ground_pork') { [void]$problems.Add("VACUOUS/WRONG: croptopia:ground_pork was not judged EXCLUDE in c:groundmeats/groundpork") }
   # 3. exclusions and gates hold in the WRITTEN files (base file vs overlay)
@@ -1075,11 +1107,17 @@ if ($SelfTest) {
     @{ rel = 'data\c\tags\item\milks.json';       ids = @('farmersdelight:milk_bottle', 'pamhc2foodcore:freshmilkitem', $selfTestGatePlant) },
     @{ rel = 'data\pantrywork\tags\item\bridged\drinks_milk.json'; ids = @('croptopia:milk_bottle', 'croptopia:soy_milk', 'pamhc2foodcore:freshmilkitem') },
     @{ rel = 'data\c\tags\item\cheese.json';      ids = @('croptopia:cheese', 'brewinandchewin:flaxen_cheese_wheel', 'brewinandchewin:scarlet_cheese_wheel') },
-    @{ rel = 'data\c\tags\item\rawpork.json';     ids = @('farmersdelight:bacon') }
+    # emptyOk: every candidate is excluded, so this file is correctly not written at all. The
+    # EXCLUDE assertion above is what proves that now; this entry still guards the day some
+    # pork passes the floor again and the file comes back.
+    @{ rel = 'data\c\tags\item\rawpork.json';     ids = @('farmersdelight:bacon'); emptyOk = $true }
   )
   foreach ($c in $mustNot) {
     $txt = Read-Rel $c.rel
-    if ($null -eq $txt) { [void]$problems.Add("MISSING: $($c.rel) was not generated"); continue }
+    if ($null -eq $txt) {
+      if (-not $c.emptyOk) { [void]$problems.Add("MISSING: $($c.rel) was not generated") }
+      continue
+    }
     foreach ($id in $c.ids) { if ($txt.Contains("""$id""")) { [void]$problems.Add("NOT GATED/EXCLUDED: $id is in the ungated $($c.rel)") } }
   }
   # an EXCLUDE may not survive in ANY file for that target, gated overlays included

@@ -20,6 +20,16 @@
 #     self-rescue        X's own mod is a rescuer (X only exists while that mod is loaded)
 #     dependency-rescue  a rescuer is a hard dependency of X's mod ("dependencies" in the data)
 #     platform           the platform convention tags ("neoforge" key) are a rescuer
+#
+# ONE ITEM, MORE THAN ONE SUBSTANCE (0.13.0). A cost is a claim about ONE substance, so an item
+# carries one unit - and an item costed in another unit is deliberately UNKNOWN in this tag,
+# never silently defaulted (that is the tofish rule). But a mod may file one item into two
+# families that measure DIFFERENT substances, and then one unit cannot say what the item is.
+# My Nether's Delight files mynethersdelight:ghasta in BOTH c:foods/pasta (wheat) and
+# c:foods/raw_fish (fish): a ghast drop is 0 grain AND 0 fish, and either single row left the
+# other family UNKNOWN and stopped the run. So an item may declare "alsoCosts": one extra cost
+# per FURTHER unit, each with its own why. It states more, never less: every unit still has to
+# be written down, and a unit nobody declared is still UNKNOWN rather than defaulted.
 
 function ConvertTo-CostNumber($v) {
   if ($null -eq $v) { return $null }
@@ -28,6 +38,17 @@ function ConvertTo-CostNumber($v) {
     return [double]$v
   }
   return [double]$v
+}
+
+# One item cost entry: its own unit, plus any further units declared in "alsoCosts".
+function ConvertTo-ItemEntry($v) {
+  $e = @{ cost = (ConvertTo-CostNumber $v.cost); unit = $v.unit; why = $v.why; also = @{} }
+  if ($v.alsoCosts) {
+    foreach ($a in $v.alsoCosts.PSObject.Properties) {
+      $e.also[$a.Name] = @{ cost = (ConvertTo-CostNumber $a.Value.cost); why = $a.Value.why }
+    }
+  }
+  return $e
 }
 
 # The strictest (lowest) declared floor on a judged tag, or $null if it declares none that
@@ -68,7 +89,7 @@ function Read-CostData($root, [string]$Platform = 'modern') {
     }
   }
   foreach ($p in $j.items.PSObject.Properties) {
-    $data.items[$p.Name] = @{ cost = (ConvertTo-CostNumber $p.Value.cost); unit = $p.Value.unit; why = $p.Value.why }
+    $data.items[$p.Name] = ConvertTo-ItemEntry $p.Value
   }
   foreach ($p in $j.dependencies.PSObject.Properties) { $data.dependencies[$p.Name] = @($p.Value) }
   foreach ($p in $j.tags.PSObject.Properties) {
@@ -99,7 +120,7 @@ function Read-CostData($root, [string]$Platform = 'modern') {
       [void]$data.problems.Add("platformFloors has no section for platform '$Platform'")
     } else {
       foreach ($p in $ov.items.PSObject.Properties) {
-        $data.items[$p.Name] = @{ cost = (ConvertTo-CostNumber $p.Value.cost); unit = $p.Value.unit; why = $p.Value.why }
+        $data.items[$p.Name] = ConvertTo-ItemEntry $p.Value
       }
       foreach ($p in $ov.tags.PSObject.Properties) {
         if (-not $data.tags.ContainsKey($p.Name)) {
@@ -114,6 +135,19 @@ function Read-CostData($root, [string]$Platform = 'modern') {
           else { $entry.floors[$f.Name] = @{ item = $v.item; cost = (ConvertTo-CostNumber $v.cost); why = $v.why; unscanned = $v.unscanned } }
         }
       }
+    }
+  }
+  # Every unit an item claims must be a declared unit, stated once, with a cost and a why.
+  # Checked AFTER the platform overlay, because the overlay replaces whole item entries.
+  $validUnits = @($j.units.PSObject.Properties.Name)
+  foreach ($k in @($data.items.Keys)) {
+    $it = $data.items[$k]
+    if ($validUnits -notcontains $it.unit) { [void]$data.problems.Add("items.${k}: unit '$($it.unit)' is not declared in units") }
+    foreach ($u in @($it.also.Keys)) {
+      if ($u -eq $it.unit) { [void]$data.problems.Add("items.${k}.alsoCosts: repeats its own unit '$u'") }
+      elseif ($validUnits -notcontains $u) { [void]$data.problems.Add("items.${k}.alsoCosts: unit '$u' is not declared in units") }
+      if ($null -eq $it.also[$u].cost) { [void]$data.problems.Add("items.${k}.alsoCosts.${u}: no cost") }
+      if (-not $it.also[$u].why) { [void]$data.problems.Add("items.${k}.alsoCosts.${u}: no why - a second unit is a second judgment and says why") }
     }
   }
   # resolve floor costs and check units
@@ -145,7 +179,9 @@ function Get-ItemCost($data, $tag, $itemId) {
   if ($data.items.ContainsKey($itemId)) {
     $it = $data.items[$itemId]
     if ($it.unit -ne $tag.unit) {
-      if ($null -ne $tag.default) { return $null }   # a costed item of another unit in a produce tag: unknown, never silently defaulted
+      # an item may state a FURTHER unit explicitly; anything undeclared stays unknown and is
+      # never silently defaulted, whether or not the tag has one (that is the tofish rule)
+      if ($it.also -and $it.also.ContainsKey($tag.unit)) { return $it.also[$tag.unit].cost }
       return $null
     }
     return $it.cost

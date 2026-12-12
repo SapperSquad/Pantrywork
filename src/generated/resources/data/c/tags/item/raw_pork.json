@@ -2,6 +2,8 @@
   "values": [
     { "id": "farm_and_charm:bacon", "required": false },
     { "id": "farmersdelight:bacon", "required": false },
-    { "id": "kaleidoscope_cookery:raw_pork_belly", "required": false }
+    { "id": "kaleidoscope_cookery:raw_pork_belly", "required": false },
+    { "id": "mynethersdelight:hoglin_loin", "required": false },
+    { "id": "mynethersdelight:hoglin_sausage", "required": false }
   ]
 }

@@ -1,5 +1,76 @@
 # Changelog
 
+## 0.13.0 — 2026-12-11
+
+**The roster round: two more mods bridged, two more measured and deliberately not counted, and
+`c:rawpork` / `c:cookedpork` written for the first time since they were dropped.**
+
+A five-file release: every payload changed, so all five jars are uploaded. Roster **25 → 27** on
+1.21.1 and **22 → 23** on Forge 1.20.1; **26.x stays at 12** (see below). No new conditional swap,
+so `pantrywork_gate_1..9` do not renumber — the same reprieve 0.12.0 got.
+
+**My Nether's Delight is the entire payload delta.** Eleven files. Its `hoglin_loin` (meat 1) and
+`hoglin_sausage` (1/2) reach the raw-pork family, its `cooked_loin` and `roasted_sausage` the
+cooked-pork one. The headline is what that revealed: `c:rawpork` and `c:cookedpork` **were not
+emitted at all** in 0.12.0. Pam's floor on both is a whole porkchop and every pork on the shelf was
+a bacon strip or belly cut at 1/2 or 1/3, so the injection set was empty and no file was written.
+The hoglin loin is the first whole cut to clear it. The same mod's sausages do not, and still land
+in `c:raw_pork` / `c:cooked_pork` where FD and Kaleidoscope set the floor at 1/2 and 1/3 — one
+mod, two verdicts, decided by the cut.
+
+**The ghast line is EXCLUDED, and two thirds of it would have passed silently.** `ghasta`,
+`ghasmati` and `ghast_dough` descend from a free ghast drop and carry no grain. `ghasta` and
+`strider_slice` are additionally filed by MND in `c:foods/raw_fish` — tofish again, third mod.
+Those two landed in tags carrying a `default`, so the generator never raised them: **a tag with a
+default does not fail closed.** `ghasmati` was worse — the first fail-open audit missed it because
+that pass checked the tags the new jars *define*, and `c:crops/rice` is a **source**, not a target.
+It only appeared when the audit was re-run routed through the generator's own family table.
+
+**`alsoCosts`: one item, more than one substance.** `mynethersdelight:ghasta` is filed in both
+`c:foods/pasta` (wheat) and `c:foods/raw_fish` (fish). Items were keyed by a single unit and
+`Get-ItemCost` deliberately returns *unknown* on a unit mismatch rather than taking the tag's
+default — the rule that makes the tofish fix work — so either costing left the other family
+UNJUDGED and stopped the run. Items now take an optional `alsoCosts` map: one further cost per
+declared unit, each with its own `why`, validated against `units`. It states more and never less;
+an undeclared unit is still unknown rather than defaulted.
+
+**Twilight Forest joins on 1.21.1 — for berries, not meat.** The argument for adding it was its
+meats; that delivers nothing, because `c:foods/raw_meat` and `c:foods/cooked_meat` have no dialect
+counterpart in the family table and a generic meat emits nowhere. All five meats are costed and
+anchor the two floors it now defines. What it actually gains is **nine berries into `c:fruits`**.
+
+**Hearty Delight and Delightful: compat, not roster.** Neither adds a payload entry. HD's only
+conventional tag is the moot `c:foods/soup`; its value is **80 recipe slots reading 13 tags
+Pantrywork writes** (c:crops/onion 25, c:drinks/milk 18, c:eggs 9, c:foods/dough 6, raw_beef 5,
+bread 4, …). That is inbound, and inbound needs no bridge. The roster number is the
+optional-AFTER list in each jar's metadata and gallery 4 renders it as "N mods bridged", so
+counting them there would be a false claim of exactly the shape this project has shipped before.
+
+**26.x stays at 12, on purpose.** The modern payload is shared across all four modern jars, so the
+26.x files *do* carry the new entries and every one is `required: false` — a 26.x pack holding
+these mods resolves them. But no 26.x build of either has been measured, and a jar is evidence
+only about itself.
+
+**Three guards were wrong before this release touched them.**
+- `-SelfTest` had been **failing on the released 0.12.0 tree** (reproduced on a clean `d54d2e3`):
+  `MISSING: data/c/tags/item/rawpork.json`. The assertion only ever checked that FD's bacon was
+  *absent* from that file, and a file that does not exist contains nothing — unfalsifiable. It now
+  asserts the EXCLUDE in the report and tolerates the empty tag.
+- `-SelfTest -Platform forge1201` reported eleven false failures (Pam's milk files, pack overlays,
+  a Fabric alias). It is a modern-leg instrument; it now refuses with one line.
+- `c:foods/cooked_pork` still carried live `#c:cookedpork` refs. MND's 1.20.1 backport chains to
+  `nethersdelight:hoglin_sirloin` — an item of the *original* Nether's Delight, on no shelf of
+  ours. The generator dropped it unvetted; the live ref carried it in anyway, uncosted.
+  **AuditRoles check 7 caught it as one FAIL UNKNOWN.** Enumerated now, the fourth time.
+
+**New boot: S13, the pork scenario.** FD + MND + Pam's Food Core + Pam's Crops + Twilight Forest +
+Hearty Delight, one boot, **26 passed / 0 failed**. It is the only place anything 0.13.0 adds is
+asserted — 0.12.0's first lesson was that `--predict` came back ALL CLEAN before any suite edit,
+because a guard can ask whether a present entry is justified and never whether one is missing. It
+closes with Hearty Delight's `harvest_roast` **crafted from `pamhc2crops:scallionitem`**: Pam's own
+`c:crops/onion` holds only `onionitem`, so without Pantrywork that slot rejects the scallion and
+the craft fails. The compat claim on shipped bytes rather than on a recipe read.
+
 ## 0.12.0 — 2026-12-06
 
 **Kaleidoscope Cookery's flour had fallen out of every tag Pantrywork bridges, and putting it

@@ -423,6 +423,29 @@
         "Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.6.jar",
         "geckolib-neoforge-1.21.1-4.9.3.jar"
       ]
+    },
+    {
+      "name": "S13",
+      "why": "THE PORK SCENARIO, new in 0.13.0: FD + My Nether's Delight + Pam's Food Core + Pam's Crops + Twilight Forest + Hearty Delight. The only boot that asserts anything 0.13.0 adds - the resurrected c:rawpork/c:cookedpork, the one-mod-two-verdicts sausage split, the excluded ghast line, Twilight Forest's berries, and Hearty Delight's harvest roast crafted from Pam's scallion (the inbound-only compat claim, on shipped bytes).",
+      "suites": [
+        "tagtest-gates-s13.txt"
+      ],
+      "mods": [
+        "farmersdelight",
+        "mynethersdelight",
+        "pamhc2foodcore",
+        "pamhc2crops",
+        "twilightforest",
+        "heartydelight"
+      ],
+      "jars": [
+        "FarmersDelight-1.21.1-1.3.4.jar",
+        "MyNethersDelight-1.21.1-1.10.4.1.jar",
+        "pamhc2foodcore-NEOFORGE-1.21.1-1.0.4.jar",
+        "pamhc2crops-NEOFORGE-1.21.1-1.0.9.jar",
+        "twilightforest-1.21.1-4.8.3345-universal.jar",
+        "heartydelight-neoforge-1.21.1-0.3.2.jar"
+      ]
     }
   ],
   "forge1201": {

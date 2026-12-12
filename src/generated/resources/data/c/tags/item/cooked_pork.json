@@ -1,5 +1,7 @@
 {
   "values": [
-    { "id": "farmersdelight:cooked_bacon", "required": false }
+    { "id": "farmersdelight:cooked_bacon", "required": false },
+    { "id": "mynethersdelight:cooked_loin", "required": false },
+    { "id": "mynethersdelight:roasted_sausage", "required": false }
   ]
 }

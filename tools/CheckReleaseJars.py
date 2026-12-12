@@ -65,14 +65,20 @@ ROOT = os.path.dirname(HERE)
 # 24 to 25 on 1.21.1 and 21 to 22 on Forge (D2, AnvilCraft) and NEITHER template had been
 # updated - both jars still claimed the old count while the payload bridged six AnvilCraft items.
 # None is expected on 26.x: AnvilCraft's newest 26.x builds are alpha snapshots, not releases.
+# 0.13.0 moved 25 -> 27 on 1.21.1 (My Nether's Delight, Twilight Forest) and 22 -> 23 on Forge
+# (My Nether's Delight only - no Twilight Forest 1.20.1 jar is in tools/work/jars-1201). The 26.x
+# count deliberately stays 12: the shared modern payload DOES carry both mods' entries on that leg
+# and they are all required=false, so a 26.x pack that has them resolves them - but no 26.x build
+# of either has been MEASURED, and a roster number is a shipped claim. Hearty Delight is in neither
+# list on purpose: it contributes nothing to the payload and ships as tested compat.
 # The Fabric jars declare no food mods at all (only fabricloader, fabric-api and minecraft),
 # which is how they have always shipped.
 LEGS = [
-    ("",               "META-INF/neoforge.mods.toml", "modern", "neoforge 1.21.1", 25),
+    ("",               "META-INF/neoforge.mods.toml", "modern", "neoforge 1.21.1", 27),
     ("fabric",         "fabric.mod.json",             "modern", "fabric 1.21.x", 0),
     ("fabric-mc26",    "fabric.mod.json",             "modern", "fabric 26.x", 0),
     ("neoforge-mc26",  "META-INF/neoforge.mods.toml", "modern", "neoforge 26.x", 12),
-    ("forge-mc1201",   "META-INF/mods.toml",          "forge1201", "forge 1.20.1", 22),
+    ("forge-mc1201",   "META-INF/mods.toml",          "forge1201", "forge 1.20.1", 23),
 ]
 PLATFORM_IDS = {"minecraft", "neoforge", "forge", "fabricloader", "fabric-api", "java"}
 

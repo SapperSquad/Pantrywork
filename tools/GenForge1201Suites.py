@@ -131,6 +131,16 @@ KNOWN_ABSENT = [
     # reasons - which is what forced the per-entry notes above.
     ('forge:flour', 'kaleidoscope_cookery:flour', FLOUR_NOTE),
     ('forge:flour/wheat', 'hearthandharvest:flour', FLOUR_WHEAT_NOTE),
+    # Added at 0.13.0 by My Nether's Delight, and found the way the AnvilCraft line above says
+    # it would be: the compat boot came back 375/1 naming exactly this item. The reason is NOT
+    # the AnvilCraft one, though, and the difference is worth keeping. Pantrywork does not put
+    # ghast_dough in any dough tag at all - it is EXCLUDED outright, a ghast drop carrying no
+    # grain. It reaches forge:dough entirely on My Nether's Delight's own files, and the static
+    # merged graph then infers it into forge:doughs across the same optional Croptopia edge the
+    # game drops at runtime. So this is the SEVENTH casualty of DOUGH_NOTE's cycle and nothing
+    # to do with a gate: measured in the harness, ghast_dough answers `forge:dough` and does
+    # not answer `forge:doughs`, exactly like FD's, Kaleidoscope's, Pam's and Create's.
+    ('forge:doughs', 'mynethersdelight:ghast_dough', DOUGH_NOTE),
 ]
 # Cases from the design record. Asserted by name so sampling can never drop them.
 NAMED = [

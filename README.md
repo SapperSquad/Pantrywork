@@ -58,7 +58,7 @@ and 26.1–26.2. The Fabric and NeoForge-26 jars are pure data (no code). On
 Fabric, Fabric API is required: the Fabric jars declare it, and without it
 Fabric Loader refuses to start and names the missing dependency.
 
-Supported so far, twenty-four mods: Farmer's Delight (+ Refabricated on Fabric),
+Supported so far, twenty-seven mods: Farmer's Delight (+ Refabricated on Fabric),
 Croptopia (+ Croptopia Refabricated on Fabric 1.21.10), **all four Pam's
 HarvestCraft 2 modules** (Food Core, and since 0.9.0 **Crops**, **Trees** and
 **Food Extended**), Ocean's Delight, End's Delight, the **[Let's Do] series** (Vinery,
@@ -67,8 +67,18 @@ Farm & Charm, Meadow), **Aquaculture 2**, **Brewin' & Chewin'**, **Create**,
 since 0.8.0 **Kaleidoscope Cookery**, **Hearth and Harvest**, **Cultural
 Delights**, **Cook's Collection**, **Rustic Delight**, **Hybrid Delights**
 and **Oh The Biomes We've Gone** (a worldgen mod that grows four fruits
-nothing else could use) — plus Origins (carnivore/vegetarian diet tags),
-which consumes the taxonomy rather than being bridged into it.
+nothing else could use); since 0.11.0 **AnvilCraft** (a tech mod, for its flour,
+cream and three chocolates); and since 0.13.0 **My Nether's Delight** (whose
+whole hoglin loin is the first cut of pork to clear Pam's floor, so `c:rawpork`
+and `c:cookedpork` have anything in them at all) and **Twilight Forest** on
+1.21.1 (nine berries into `c:fruits`; its meats need nothing) — plus Origins
+(carnivore/vegetarian diet tags), which consumes the taxonomy rather than being
+bridged into it.
+
+Also tested and compatible without being bridged: **Hearty Delight** and
+**Delightful**. Neither adds anything to the shared vocabulary, so neither is
+counted above; both *read* it, and work better with Pantrywork installed.
+That distinction is deliberate — "bridged" is a claim about the payload.
 
 Verified live, never inferred: RCON test suites plus 7 GameTests
 (`gradlew runGameTestServer`) green on NeoForge 1.21.1 with every compat

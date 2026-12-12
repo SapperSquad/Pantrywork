@@ -1,0 +1,105 @@
+# Gate scenario S13 (tools/neo-server-1211), NEW in 0.13.0 - THE PORK SCENARIO.
+# Pantrywork release jar + Farmer's Delight + My Nether's Delight + Pam's HarvestCraft 2
+# Food Core + Pam's HarvestCraft 2 Crops + Twilight Forest + Hearty Delight.
+# Jar list: tools/gate-scenarios.json. Do NOT run tagtest-gates.txt here.
+# Expected: 26 passed / 0 failed / 0 expected.  (25 tag assertions, which
+# CheckGateScenarios.py --predict resolves to 25/0/0 against the payload, plus the craft.)
+#
+# This is the boot that would notice 0.13.0. Every payload entry this release adds is asserted
+# here and NOWHERE else, which is the whole reason the scenario exists - 0.12.0's first lesson
+# was that `CheckGateScenarios.py --predict` came back ALL CLEAN before any suite was edited,
+# because a guard can ask whether a present entry is justified and never whether one is missing.
+#
+# WHAT THIS BOOT PROVES
+#   * THE PORK TAGS ARE BACK. In 0.12.0 `c:rawpork` and `c:cookedpork` were not written at
+#     all: Pam's floor is a WHOLE porkchop (meat 1) and every pork on the shelf was a bacon
+#     strip or a belly cut at 1/2 or 1/3, so the tags had nothing to inject and no file was
+#     emitted. My Nether's Delight's hoglin loin is the first whole cut to clear that floor.
+#     This also makes the suite the regression test for the stale `-SelfTest` assertion fixed
+#     this release, which had asserted FD bacon's ABSENCE from a file that did not exist.
+#   * THE SAME MOD'S SAUSAGES DO NOT CLEAR IT, and still land in the canonical tag, because
+#     Farmer's Delight and Kaleidoscope Cookery set that one at 1/2 and 1/3. One mod, two
+#     verdicts, decided by the cut and not by the namespace - the cost floor's whole point.
+#   * THE GHAST LINE IS EXCLUDED. ghasta, ghast_dough and ghasmati all descend from a free
+#     ghast drop and carry no grain, and ghasta is additionally filed by its own mod in
+#     c:foods/raw_fish. Two of those three would have been priced SILENTLY by a tag `default`
+#     with no verdict and no report line (the tofish hole, third sighting), and ghasmati was
+#     invisible to a tag-definition audit because c:crops/rice is a SOURCE, not a target.
+#   * TWILIGHT FOREST PAYS IN BERRIES, NOT MEAT. Its raw/cooked meats are already filed
+#     canonically and have no dialect to be injected into; its nine berries reach c:fruits,
+#     which is what Pam's and Croptopia's fruit recipes read.
+#   * HEARTY DELIGHT IS INBOUND-ONLY, PROVED BY A REAL CRAFT. It bridges nothing - its only
+#     conventional tag is the moot c:foods/soup - but 80 of its recipe slots read 13 tags
+#     Pantrywork writes. The harvest roast is crafted here with Pam's SCALLION in its onion
+#     slot. Pam's own c:crops/onion holds only `onionitem`; the scallion is there because
+#     Pantrywork put it there, so without Pantrywork that slot rejects it and the craft fails.
+#     That is the compat claim on shipped bytes rather than on a recipe read.
+forceload add 0 0
+setblock 8 -60 8 minecraft:chest
+# --- A. the pork gains ---
+item replace block 8 -60 8 container.0 with mynethersdelight:hoglin_loin
+execute if items block 8 -60 8 container.0 #c:rawpork
+execute if items block 8 -60 8 container.0 #c:raw_pork
+item replace block 8 -60 8 container.0 with mynethersdelight:hoglin_sausage
+execute unless items block 8 -60 8 container.0 #c:rawpork
+execute if items block 8 -60 8 container.0 #c:raw_pork
+item replace block 8 -60 8 container.0 with mynethersdelight:cooked_loin
+execute if items block 8 -60 8 container.0 #c:cookedpork
+execute if items block 8 -60 8 container.0 #c:cooked_pork
+item replace block 8 -60 8 container.0 with mynethersdelight:roasted_sausage
+execute unless items block 8 -60 8 container.0 #c:cookedpork
+execute if items block 8 -60 8 container.0 #c:cooked_pork
+# the enumeration that closed the nethersdelight:hoglin_sirloin leak: c:foods/cooked_pork no
+# longer carries a live #c:cookedpork ref, it carries this vetted list instead
+item replace block 8 -60 8 container.0 with minecraft:cooked_porkchop
+execute if items block 8 -60 8 container.0 #pantrywork:bridged/foods_cooked_pork
+execute if items block 8 -60 8 container.0 #c:foods/cooked_pork
+item replace block 8 -60 8 container.0 with minecraft:porkchop
+execute if items block 8 -60 8 container.0 #pantrywork:bridged/foods_raw_pork
+# --- B. the ghast line, excluded ---
+item replace block 8 -60 8 container.0 with mynethersdelight:ghasta
+execute unless items block 8 -60 8 container.0 #c:pasta
+execute unless items block 8 -60 8 container.0 #c:rawfish
+execute unless items block 8 -60 8 container.0 #c:raw_fishes
+execute unless items block 8 -60 8 container.0 #c:fishes
+item replace block 8 -60 8 container.0 with mynethersdelight:ghast_dough
+execute unless items block 8 -60 8 container.0 #c:dough
+execute unless items block 8 -60 8 container.0 #c:doughs
+item replace block 8 -60 8 container.0 with mynethersdelight:ghasmati
+execute unless items block 8 -60 8 container.0 #c:rice
+item replace block 8 -60 8 container.0 with mynethersdelight:strider_slice
+execute unless items block 8 -60 8 container.0 #c:rawfish
+execute unless items block 8 -60 8 container.0 #c:raw_fishes
+# --- C. Twilight Forest: berries in, meat not ---
+item replace block 8 -60 8 container.0 with twilightforest:maloberry
+execute if items block 8 -60 8 container.0 #c:fruits
+item replace block 8 -60 8 container.0 with twilightforest:torchberries
+execute if items block 8 -60 8 container.0 #c:fruits
+item replace block 8 -60 8 container.0 with twilightforest:blightberry
+execute if items block 8 -60 8 container.0 #c:fruits
+# --- D. the scallion Pantrywork puts in the onion crop tag ---
+item replace block 8 -60 8 container.0 with pamhc2crops:scallionitem
+execute if items block 8 -60 8 container.0 #c:crops/onion
+item replace block 8 -60 8 container.0 with pamhc2crops:onionitem
+execute if items block 8 -60 8 container.0 #c:crops/onion
+# --- CRAFT: Hearty Delight's harvest roast, onion slot filled by Pam's SCALLION ---
+kill @e[type=item]
+setblock 8 -60 12 minecraft:air
+setblock 9 -60 12 minecraft:air
+setblock 8 -60 12 minecraft:crafter[orientation=up_north]
+item replace block 8 -60 12 container.0 with minecraft:cooked_porkchop
+item replace block 8 -60 12 container.1 with minecraft:baked_potato
+item replace block 8 -60 12 container.2 with minecraft:baked_potato
+item replace block 8 -60 12 container.3 with minecraft:carrot
+item replace block 8 -60 12 container.4 with minecraft:carrot
+item replace block 8 -60 12 container.5 with farmersdelight:pumpkin_slice
+item replace block 8 -60 12 container.6 with minecraft:beetroot
+item replace block 8 -60 12 container.7 with pamhc2crops:scallionitem
+item replace block 8 -60 12 container.8 with minecraft:bowl
+setblock 9 -60 12 minecraft:redstone_block
+time query gametime
+time query gametime
+execute if items entity @e[type=minecraft:item] contents heartydelight:harvest_roast
+kill @e[type=item]
+setblock 9 -60 12 minecraft:air
+setblock 8 -60 12 minecraft:air

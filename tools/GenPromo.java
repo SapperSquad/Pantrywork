@@ -59,6 +59,10 @@ public class GenPromo {
     // 0.11.0: AnvilCraft. Dark slate-iron for an anvil mod, kept clear of C_CREATE's
     // lighter grey-blue (0x8C9AA6) and C_BYG's indigo (0x5A62B8).
     static final Color C_ANVIL      = new Color(0x4F5A6B);
+    // 0.13.0: My Nether's Delight (nether crimson, clear of C_RUSTIC 0xB5342C and C_HEARTH
+    // 0xC75B3F) and Twilight Forest (twilight violet, clear of C_ENDS 0x9B6BD8 and C_BYG 0x5A62B8).
+    static final Color C_MND        = new Color(0x8E2F3A);
+    static final Color C_TWILIGHT   = new Color(0x4A3C7A);
 
     // Bumped whenever a compat module ships. Baked into gallery art, so it must
     // be re-checked every release - images can't be grepped when they go stale.
@@ -69,12 +73,13 @@ public class GenPromo {
     // 0.11.0: 24 -> 25 (AnvilCraft). The roster grid also moved from rows of 8 to rows of
     // 9 in the same pass: 25 items at 8 per row starts a FOURTH row that overflows the
     // 900px canvas, which is the overflow the lowestLabel guard below exists to catch.
-    static final int FOOD_MOD_COUNT = 25;
+    static final int FOOD_MOD_COUNT = 27;
     static final int DIALECT_COUNT = 4;
     static final String[] NUMBER_WORDS = {"Zero", "One", "Two", "Three", "Four", "Five",
         "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen",
         "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one",
-        "Twenty-two", "Twenty-three", "Twenty-four", "Twenty-five"};
+        "Twenty-two", "Twenty-three", "Twenty-four", "Twenty-five", "Twenty-six",
+        "Twenty-seven"};
 
     static final String TEX = "tools/work/tex/";
 
@@ -607,13 +612,24 @@ public class GenPromo {
             // 292 until 0.12.0 - the same unmeasured figure that shipped in the 0.11.0
             // changelog and had to be corrected on all ten store pages; 94 is the measured
             // value. Nothing renders this number, so no art was ever wrong.)
-            {"anvilcraft__flour",                   "AnvilCraft"}
+            {"anvilcraft__flour",                   "AnvilCraft"},
+            // 0.13.0: the roster round. My Nether's Delight is the only mod in this release whose
+            // items Pantrywork actually routes - its hoglin loin is the item that brought c:rawpork
+            // back as a file at all, so it is the right icon for it. Twilight Forest is here for its
+            // NINE berries, not for its meats: it already files those canonically and there is no
+            // raw-meat dialect to inject them into, while the berries land in c:fruits. Hearty
+            // Delight is NOT on this card and must not be: it contributes nothing to the payload
+            // (its only conventional tag is the moot c:foods/soup), and this headline says
+            // "bridged". It ships as tested compat instead, stated that way in the store copy.
+            {"mynethersdelight__hoglin_loin",       "My Nether's Delight"},
+            {"twilightforest__maloberry",           "Twilight Forest"}
         };
         Color[] cols = {C_CROP, C_PAMS, C_FD, C_OCEANS, C_ENDS,
                         C_VINERY, C_FARM, C_MEADOW, C_AQUA, C_BREW,
                         C_CREATE, C_BOUNTY, C_FOT, C_REFURB,
                         C_KALEIDO, C_HEARTH, C_CULTURE, C_COOKS, C_RUSTIC, C_HYBRID,
-                        C_BYG, C_PAMS_CROPS, C_PAMS_TREES, C_PAMS_EXT, C_ANVIL};
+                        C_BYG, C_PAMS_CROPS, C_PAMS_TREES, C_PAMS_EXT, C_ANVIL,
+                        C_MND, C_TWILIGHT};
         // The headline count is derived, never typed: a roster that disagrees with
         // FOOD_MOD_COUNT stops the render instead of shipping a stale number.
         if (roster.length != FOOD_MOD_COUNT || cols.length != roster.length) {

@@ -989,6 +989,80 @@ CurseForge ids for the new leg, dry-run resolved: `Forge` -> **7498**, MC `1.20.
 (Client/Server 9638/9639 unchanged). Re-run a `-DryRun` before any real publish anyway - CF mints
 new ids over time and the resolver warns and skips rather than guessing.
 
+## 0.13.0 — BUILT AND FULLY VERIFIED, NOT PUBLISHED (2026-12-11) — RESUME HERE
+
+**The roster round.** Everything is built, booted and written. Nothing is uploaded and nothing is
+committed; publishing needs SapperSquad's go. `docs/DECISIONS-0.13.0.md` is the design record and
+its last section ("What the build actually found") is the part to read first — it overturns four
+of the predictions made before the generator was run.
+
+**What 0.13.0 is.** Two mods join the roster and two more are measured and deliberately kept off
+it. **My Nether's Delight** is the entire payload delta: its `hoglin_loin` (meat 1) is the first
+WHOLE cut of pork on the shelf, which is why `c:rawpork` and `c:cookedpork` exist as files again —
+0.12.0 emitted neither, because Pam's floor on both is a whole porkchop and every pork was a 1/2
+or 1/3 cut. Its sausages do not clear that floor and still land in `c:raw_pork` / `c:cooked_pork`,
+where FD and Kaleidoscope set it at 1/2 and 1/3. **Twilight Forest** pays in nine berries into
+`c:fruits`, NOT in meat (there is no generic raw/cooked-meat emit family, so its five meats are
+costed floor anchors that emit nowhere). **Hearty Delight and Delightful add no payload entry** —
+HD's only conventional tag is the moot `c:foods/soup` — so they ship as tested compat, never as
+"bridged". Roster **25 -> 27** on 1.21.1, **22 -> 23** on Forge, **26.x stays 12** until a 26.x
+jar of each is measured. **No new gate**, so `pantrywork_gate_1..9` did not renumber.
+
+| leg | SHA-1 | payload |
+|---|---|---|
+| `pantrywork-0.13.0.jar` | 5081D5A80014F03C59139BED3C3B1F62FE02715B | 154, roster 27 |
+| `-fabric` | 1983D3A1CD1A82AD0AD92E76AECBB233D487DC9E | 154 |
+| `-fabric-mc26` | 7BBE21DC9093C22EA466601B3A6054F0D9969597 | 154 |
+| `-neoforge-mc26` | 046E52CCE7F538136B091C041B744BC7CF310BF8 | 154, roster 12 |
+| `-forge-mc1201` | 5458665D872405FF75D7CEE7BCAC21E4E180E6AD | 112, roster 23 |
+
+**Verified.** neo-server-1211 **14** boots (S1-S12 unchanged; **solo is 4/1 by design**, the cake
+line — `-Prelease` strips the dev test recipe; proven pre-existing by booting the published
+0.12.0 jar F73D981B, which fails identically); **new S13 26/0**; Fabric 5 + the no-Fabric-API
+refusal; NeoForge 26.x 2; Forge solo 50/0 and compat **376/0 over 89 tags** (+18 assertions, 12 of
+them MND probes, after re-deriving both suites with `GenForge1201Suites.py`).
+
+**Four dev boots.** Full (11,077 recipes): 15 suites green — tagtest 14, multi 14, reverse 18,
+feedback **204**, letsdo **51**, kaleido **223**/0+5, pams **119**, addons 8, brewaqua 24,
+collisions 17, milkshim 15, origins 11, seedfix 10, crafttest 4, crafttest-reverse 4.
+`-PnoCulturalDelights`: tagtest-cooks **11/0**. `-PnoFarmAndCharm`: nofandc **21/0**, feedback
+**204/0**. `-PnoCompatMods` (1291 recipes): tagtest-nofd **5/0** — the same suite that is 4/1 on a
+release jar, which is the proof that the one failure is the `-Prelease` recipe strip and nothing
+else. `runGameTestServer`: "All 7 required tests passed". `CheckReleaseJars.py dist\0.13.0` ALL CLEAN with
+full payload parity; `CheckGateScenarios.py --predict` resolved S13 to 25/0/0 before it was booted.
+
+### Four things this pass learned
+
+1. **A tag with a `default` does not fail closed.** 50 modern judged tags carry one. Three new
+   items landed in a defaulted tag and were priced silently, with no verdict and no report line:
+   `ghasta` and `strider_slice` into the fish tags (tofish, third mod) and `ghasmati` into
+   `c:rice`. The generator's fail-closed list is necessary, not sufficient.
+2. **A tag-definition audit cannot see a routing hazard.** `ghasmati` was missed by the first
+   fail-open pass because that pass checked tags the new jars *define*, and `c:crops/rice` is a
+   **source**, not a target. It only appeared when the audit was re-run routed through the
+   generator's own family table.
+3. **A file that does not exist contains nothing.** `-SelfTest` had been FAILING on the released
+   0.12.0 tree (reproduced on a clean `d54d2e3`): its `rawpork` assertion only ever checked that
+   FD's bacon was *absent* from a file that was never written, so it was unfalsifiable. Assert the
+   verdict in the report, not the absence from the output.
+4. **One item can be two substances.** `ghasta` is filed in both `c:foods/pasta` (wheat) and
+   `c:foods/raw_fish` (fish), and `Get-ItemCost` deliberately returns unknown on a unit mismatch
+   rather than taking the tag default (the rule that makes the tofish fix work), so either single
+   costing left the other family UNJUDGED. Items now take `alsoCosts`: one further cost per
+   declared unit, each with its own `why`.
+
+**One carried item closed.** The store prose's "**70** reverse bridges" finally has a derivation:
+it is the count of `c:` dialect tags (not `c:foods/*`) that gain at least one direct item id. At
+0.13.0 that is measured at **74**, out of 79 dialect tags and 115 `c:` tags in all.
+
+**Still open at 0.13.0:** the nine canonical hand files still carrying live dialect refs (butter,
+cheese, cooked_beef, cooked_fish, cooked_meat, cooked_mutton, cookie, raw_bacon, raw_meat) — six
+remain after `cooked_pork` was enumerated here, and each is the same bet that caught
+`nethersdelight:hoglin_sirloin`; a proper "processed item taking a default" guard that is not
+defeated by crate pack/unpack recipes (the naive version produced 159 mostly-false positives);
+`dist/0.10.0/` only ever got the forge jar; `platformFloors.forge1201.items` cleanup; and five
+unanswered CurseForge comments, four of which ask for things that already ship.
+
 ## 0.12.0 — PUBLISHED AND COMPLETE ON BOTH STORES (2026-12-08)
 
 Five files, summary, description and source link, live on Modrinth **and** CurseForge. No gallery

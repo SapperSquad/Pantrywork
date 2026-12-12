@@ -207,3 +207,34 @@ logoFile = "icon.png"
     versionRange = "[0,)"
     ordering = "AFTER"
     side = "BOTH"
+
+# My Nether's Delight (0.13.0, the roster round). The whole payload change of this release is
+# this mod's: Pantrywork routes its hoglin loin and sausage into the raw-pork dialects and its
+# cooked loin and roasted sausage into the cooked-pork ones, which is what brought c:rawpork and
+# c:cookedpork back as files at all - Pam's whole-porkchop floor had excluded every bacon on the
+# shelf, so both tags were empty. Its ghast line (ghasta, ghasmati, ghast_dough, bread, toast) is
+# deliberately EXCLUDED: all of it descends from a free ghast drop and carries no grain, so
+# letting it satisfy a pasta or dough recipe would buy Pam's bread economy for nothing.
+# Requires Farmer's Delight; its ghast_sourdough ferment also wants Brewin' & Chewin', which is
+# already on the roster.
+[[dependencies.${mod_id}]]
+    modId = "mynethersdelight"
+    type = "optional"
+    versionRange = "[0,)"
+    ordering = "AFTER"
+    side = "BOTH"
+
+# Twilight Forest (0.13.0). 1.21.1 ONLY here: no Twilight Forest 26.x build has been MEASURED, and
+# this project's rule is that a fact from a jar is a fact about that jar - so src/neoforge26's
+# template does not list it, the same treatment AnvilCraft and Oh The Biomes We've Gone get above.
+# What it actually gains is the opposite of what was expected when it was picked: its meats need
+# nothing (it already files them in c:foods/raw_meat and c:foods/cooked_meat, and neither has a
+# dialect counterpart to inject into), while its NINE berries - blackberry, blightberry, blueberry,
+# duskberry, maloberry, raspberry, skyberry, stingberry, torchberries - go into c:fruits, so Pam's
+# and Croptopia's fruit recipes accept them.
+[[dependencies.${mod_id}]]
+    modId = "twilightforest"
+    type = "optional"
+    versionRange = "[0,)"
+    ordering = "AFTER"
+    side = "BOTH"
