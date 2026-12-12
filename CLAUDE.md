@@ -989,10 +989,113 @@ CurseForge ids for the new leg, dry-run resolved: `Forge` -> **7498**, MC `1.20.
 (Client/Server 9638/9639 unchanged). Re-run a `-DryRun` before any real publish anyway - CF mints
 new ids over time and the resolver warns and skips rather than guessing.
 
-## 0.13.0 — BUILT AND FULLY VERIFIED, NOT PUBLISHED (2026-12-11) — RESUME HERE
+## 0.13.0 — PUBLISHED ON BOTH STORES (2026-12-12) — ONE ITEM LEFT — RESUME HERE
 
-**The roster round.** Everything is built, booted and written. Nothing is uploaded and nothing is
-committed; publishing needs SapperSquad's go. `docs/DECISIONS-0.13.0.md` is the design record and
+**Where the publish got to.** Committed `33d3d4f` and pushed. **Modrinth is COMPLETE**: five files,
+summary, description and gallery 4, every one verified. **CurseForge is complete except the gallery
+image**: five files (Approved + byte-checked), summary and description all verified. **The ONE thing
+outstanding is the CurseForge gallery-4 upload, which needs a human** — see the bottom of this
+section. Both stores' pages now say twenty-seven and carry the corrected verification numbers.
+
+**What was done where.** Files on both stores by `tools/publish.ps1` (Modrinth leg, then
+`-SkipModrinth` for the CurseForge leg). Page edits in **Claude in Chrome**, because the built-in
+browser pane is signed in to neither store and the Modrinth PAT cannot write projects. Modrinth
+summary 248 chars, body an **exact SHA-1 match** to the kit (`593bc175`), gallery 4 replaced and
+featured with the stale twenty-five card deleted. CurseForge summary 248 chars and body hashing to
+the kit's unwrapped form (`ae101c56`), both re-read after a reload. Source tab audited and clean
+(GitHub, `SapperSquad/Pantrywork`).
+
+**MODRINTH FILE VERIFICATION, DONE AND CLEAN** (public API, no credentials): the project went 39 →
+44 versions; all five of `0.13.0+mc1.21.1`, `+mc1.21.x-fabric`, `+mc26-fabric`, `+mc26` and
+`+mc1.20.1-forge` are present, `version_type` release, **SHA-1 and byte size matching the staged
+jars exactly**, game versions 1 / 11 / 2 / 2 / 1 as the kit specifies, Fabric API (`P7dR8mSH`)
+required on the two Fabric files and on nothing else, changelog 4,862 chars on each.
+
+**THE MODRINTH TOKEN TEST FINALLY HAS AN ANSWER, AND IT IS "BOTH AT ONCE".** The kit asked for a
+correct test because `GET /v2/user` 401s whether the PAT is dead or merely lacks the Read-user
+scope. The answer: the stored PAT **creates versions fine** (five uploads, 2026-12-12) and **401s
+`invalid_credentials` on `PATCH /v2/project/rNg1wypx`**. So it is ALIVE, holds `VERSION_CREATE`,
+and has no project-write scope. **The only sound test is the action you actually intend** — the
+question is per-scope, never per-token. Consequence: files by API, page edits by browser, until the
+PAT is reissued with **Write projects**. The gallery endpoints need that same scope, so they are
+out too.
+
+**CURSEFORGE FILE VERIFICATION, DONE AND CLEAN, ON TWO INDEPENDENT SURFACES.** The **author
+console** showed all five `Approved` 17 minutes after upload, with the right game-version chips and
+release type, and **no duplicate rows**; and a **CDN HEAD byte-check** of all five returned the
+exact staged `Content-Length` (file ids 10248040 / 041 / 044 / 048 / 049). Meanwhile
+`api.cfwidget.com` still read 39 files / latest 0.12.0 — the documented false negative reproduced
+exactly, so it is **not** evidence of anything. `legacy.curseforge.com` 403s a plain curl, and the
+authors API has **no read endpoint** (`GET /api/projects/<id>/files` → 403, the bare project → 404).
+**Never re-run an upload to "check".**
+
+**MODRINTH'S OWN CACHE HAS THE SAME TRAP, AND A CLEAN WAY ROUND IT.** After the gallery delete,
+three external `curl` reads of `GET /v2/project/rNg1wypx` over a minute all still returned the
+deleted card, `Cache-Control: no-cache` included — while the page itself showed five. An **in-page
+same-origin `fetch(url,{cache:'no-store'})`** returned the truth at once and agreed with the DOM.
+Believe the surface closest to the origin; an external cached GET is not proof a write failed.
+
+**`publish.ps1` now prints the CurseForge fileId** and the byte-check URL built from it, because it
+had been capturing `$result` and throwing it away — and that id is the only handle on a new file
+that exists outside the author console. Path scheme **verified 2026-12-12** against two live 0.12.0
+files: `https://edge.forgecdn.net/files/<id div 1000>/<id mod 1000>/<jar>` answers `curl -sLI` with
+the exact staged `Content-Length` (10149097 → 55,332 and 10149085 → 88,784, both MATCH). A ranged
+GET on the same URL answers 404, so use **HEAD**.
+
+### The store-copy audit caught four stale claims, three of them numbers
+
+All four before anything went live. Same discipline, and the same shape of finding, as "Farmer's
+Delight has cheese".
+
+1. **`PUBLISHING.md`'s whole staged-jars paragraph was still 0.12.0** — its five SHA-1s, its byte
+   sizes, `151`/`110` payload counts and ``Version `0.12.0` `` — sitting inside a kit headed
+   "current as of v0.13.0", two lines above a sentence claiming `CheckReleaseJars.py dist\0.13.0`
+   "asserts every line of that paragraph". Rewritten, with the arithmetic re-derived from the jars:
+   modern **154** = 115 `c:` + 19 `pantrywork:` + 16 overlay + `pack.mcmeta` + 3 foreign; forge
+   **112** = 88 + 20 + 1 + 3.
+2. **Forge compat `358 across 86 tags` → `376 across 89`** in the description bound for both pages.
+3. **`20 of the roster mods` → `19`.** The compat roster is DERIVED from `tools/work/jars-1201`, so
+   it grew silently the moment MND and Hearty Delight were staged: 26 jars, 4 excluded, **22 load**
+   — of which two are libraries (EpheroLib, architectury) and Hearty Delight is not on the roster
+   at all.
+4. **`the 32 errors` → `35`, and the claim was unproven for this mod set.** The control boot on
+   disk was from **2026-12-04**, i.e. before both new mods existed in the harness. Re-ran
+   `-Scenario control` on the 0.13.0 set: 17 / 9 / 4 / 5 = **35**, **byte-identical to the compat
+   boot's list**, 0 error lines naming us. The three new ones are upstream compat recipes the new
+   mods ship for mods that are absent: `brewinandchewin:fermenting/ghast_sourdough`,
+   `farmersrespite:chilidog_alt`, `nethersdelight:cutting/hoglin_sausage_alt`. Also corrected in
+   the same pass: **twelve → thirteen** gate combinations (S1-S13 now), and the "New at 0.12.0"
+   marker re-pointed at 0.13.0.
+
+**STILL STALE, DELIBERATELY NOT FIXED MID-PUBLISH:** `GenForge1201Suites.py` (~line 438)
+hard-codes "the 18 roster jars" into the header it writes onto the generated suite — now 22 jars /
+19 roster mods. It is the exact defect `boot-forge1201.ps1` warns about ten lines above its own
+derived roster ("a hardcoded list of filenames is a second copy of the jar set, and the second copy
+is the one nobody updates"), reappearing one layer up in the generator. Fixing it means a re-derive
+pass, which does not belong inside a publish.
+
+### THE ONE OUTSTANDING ITEM: CurseForge gallery 4 (needs SapperSquad)
+
+Re-checked properly with the Add media dialog open, **fourth release running**: the page carries
+**zero** `input[type=file]` and `window.showOpenFilePicker` is a function, so neither `file_upload`
+nor a synthetic drop has anything to target. Modrinth's gallery, by contrast, exposes a real
+sr-only file input and went through unattended. Steps, in the author console
+(`#/projects/1617573/media`):
+
+1. **Add media → Upload or Drag Image**, pick
+   `promo/gallery-4-supported-mods.png` (257,855 bytes, the twenty-seven card).
+2. The Title will default to the **filename** and that is the public caption, so set it to
+   **`Twenty-seven mods bridged`**, description
+   **`Every mod Pantrywork bridges, and the promise that you need none of them.`** Open the editor
+   by clicking the **thumbnail image itself**; **Apply** needs the button's own `.click()` from JS,
+   not a coordinate click, and Apply before navigating or the arrows offer to discard.
+3. Star it as **Feature Media**, then delete the old **`Twenty-five mods bridged`** card.
+4. Banner, galleries 1-3 and the icon regenerate byte-identical and **must not** be re-uploaded.
+
+The replaced card is recoverable either way: `git show 33d3d4f~1:promo/gallery-4-supported-mods.png`
+is 250,879 bytes hashing to `2ECD7BA9`, which was the live image's own hash on both stores.
+
+**The roster round.** `docs/DECISIONS-0.13.0.md` is the design record and
 its last section ("What the build actually found") is the part to read first — it overturns four
 of the predictions made before the generator was run.
 

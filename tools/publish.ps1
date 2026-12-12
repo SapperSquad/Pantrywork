@@ -353,7 +353,26 @@ foreach ($f in $files) {
                 try {
                     $headers = @{ "X-Api-Token" = $CurseForgeToken }
                     $result = Invoke-MultipartPost -Uri "https://minecraft.curseforge.com/api/projects/$CurseForgeProjectId/upload-file" -Headers $headers -JsonFieldName "metadata" -JsonBody $metadata -FileFieldName "file" -FilePath $jar
-                    Write-Host "CurseForge: uploaded $($f.jar)"
+                    # The upload POST answers {"id":<fileId>} and that id is the ONLY handle on the
+                    # new file that exists outside the author console. It used to be thrown away, and
+                    # at 0.13.0 that cost the whole CurseForge verification: www/cfwidget still read
+                    # the previous release for a long while after a clean upload (the documented
+                    # false negative that caused a double upload at 0.12.0), the authors API exposes
+                    # no read endpoint (403), and without the id there is no CDN check either. So
+                    # print it, and print the byte-check URL built from it. Path scheme verified
+                    # 2026-12-12 against two live 0.12.0 files: files/<id@0>/<id%1000>/<jar>
+                    # returns the exact staged Content-Length to `curl -sLI`.
+                    $fileId = $null
+                    try {
+                        if ($result -is [string]) { $fileId = ($result | ConvertFrom-Json).id } else { $fileId = $result.id }
+                    } catch { $fileId = $null }
+                    if ($fileId) {
+                        Write-Host "CurseForge: uploaded $($f.jar)  fileId $fileId"
+                        $hi = [math]::Floor($fileId / 1000); $lo = $fileId % 1000
+                        Write-Host "            verify: curl -sLI https://edge.forgecdn.net/files/$hi/$lo/$($f.jar)"
+                    } else {
+                        Write-Host "CurseForge: uploaded $($f.jar)  (NO fileId in the response - verify in the author console, NOT the public files page)"
+                    }
                 } catch {
                     Write-Warning "CurseForge: FAILED $($f.jar) - $($_.Exception.Message)"
                 }
