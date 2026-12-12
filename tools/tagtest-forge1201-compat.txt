@@ -1,6 +1,10 @@
 # Pantrywork on FORGE 1.20.1, COMPAT boot: powershell -File tools\boot-forge1201.ps1 -Scenario compat
-# (mods/ = the forge jar + the 18 roster jars that load on this line; the script holds
-# the list and tools/work/jars-1201/SOURCES.md says why the other mods are excluded).
+# (mods/ = the forge jar + the 22 jars that load on this line, 19 of them roster mods;
+#  the other 3 are not on the roster: architectury, epherolib, heartydelight.
+#  Both figures are DERIVED, like boot-forge1201.ps1's own $compatJars, from
+#  tools/work/jars-1201 minus the exclusions in tools/gate-scenarios.json, then split
+#  against the roster in src/forge1201/templates/META-INF/mods.toml. SOURCES.md says
+#  why the other mods are excluded.)
 #
 # Mechanism: 1.20.1 has neither `execute if items` nor minecraft:crafter - both are 1.21 -
 # so membership is asserted through a predicate on an armor stand's mainhand

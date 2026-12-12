@@ -34,10 +34,13 @@
 # measured. The compat scenario additionally runs a one-off runtime existence pass, because the
 # merged graph names items from mods that are not in the boot, and `item replace` with an
 # unknown item would leave the previous item in the hand and silently test the wrong thing.
+# The jar COUNTS printed in the compat header are derived as well - boot_roster() says why that
+# had to stop being a literal.
 import zipfile
 import json
 import os
 import io
+import re
 import sys
 import collections
 
@@ -46,6 +49,9 @@ SRV = os.path.join(ROOT, 'tools', 'forge-server-1201')
 MODS = os.path.join(SRV, 'mods')
 MCJAR = os.path.join(SRV, 'libraries', 'net', 'minecraft', 'server',
                      '1.20.1-20230612.114412', 'server-1.20.1-20230612.114412-srg.jar')
+JARS_1201 = os.path.join(ROOT, 'tools', 'work', 'jars-1201')
+SCENARIOS = os.path.join(ROOT, 'tools', 'gate-scenarios.json')
+FORGE_TOML = os.path.join(ROOT, 'src', 'forge1201', 'templates', 'META-INF', 'mods.toml')
 PACK = os.path.join(ROOT, 'tools', 'testpack-1201')
 PRED = os.path.join(PACK, 'data', 'pwtest', 'predicates')
 BUILT = os.path.join(ROOT, 'build', 'libs')
@@ -203,6 +209,111 @@ def resolver(defs):
             out |= resolve(i[1:], seen) if i.startswith('#') else {i}
         return out
     return resolve
+
+
+# ------------------------------------------------- the compat boot roster, DERIVED not typed
+# This header used to read "the 18 roster jars" as a literal, and by 0.13.0 it was wrong twice
+# over: 22 jars load, and only 19 of those are roster mods. It is the exact defect
+# boot-forge1201.ps1 warns about ten lines above its own derived $compatJars - "a hardcoded
+# list of filenames is a second copy of the jar set, and the second copy is the one nobody
+# updates" - reappearing one layer up, in the generator that WRITES the header. So both
+# figures now come from the same two files the boot script reads.
+#
+# Both figures, because the difference between them is what made the 0.13.0 store copy claim
+# "20 of the roster mods": a jar that loads is not the same thing as a mod on the roster.
+# Three of the 22 are neither - architectury and epherolib are libraries other jars hard-depend
+# on, and heartydelight is present for an inbound-only reason and bridges nothing.
+_TOML_VAL = re.compile(r'''=\s*(?:"([^"]*)"|'([^']*)')''')
+
+
+def _toml_val(line):
+    """The first quoted value on a TOML line. Hand-parsed rather than handed to tomllib for
+    two measured reasons: the 1.20.1 TEMPLATE is not valid TOML (its tables are headed
+    [[dependencies.${mod_id}]] and ${...} is not a legal bare key), and real mods.toml files
+    on this shelf put a comment after the value on the same line - Croptopia and EpheroLib
+    both ship `modId="croptopia" #mandatory`, which a naive split on = and strip of quotes
+    reads as the mod id `croptopia" #mandatory`."""
+    m = _TOML_VAL.search(line)
+    return None if not m else (m.group(1) if m.group(1) is not None else m.group(2))
+
+
+def roster_mod_ids():
+    """The 1.20.1 roster of record: every optional (mandatory=false) dependency Pantrywork's
+    own mods.toml declares. That file is the roster for this leg - the store copy and gallery
+    4 are written against the same list - so a mod joining the roster moves this header on its
+    own, with nothing here to update."""
+    out, block, mid, mandatory = [], None, None, None
+    for raw in io.open(FORGE_TOML, encoding='utf-8').read().splitlines():
+        t = raw.strip()
+        if t.startswith('#'):
+            continue
+        if t.startswith('[['):
+            if block == 'dep' and mid and mandatory == 'false':
+                out.append(mid)
+            block = 'dep' if t.startswith('[[dependencies') else 'other'
+            mid = mandatory = None
+        elif block == 'dep':
+            if t.startswith('modId'):
+                mid = _toml_val(t)
+            elif t.startswith('mandatory'):
+                # Split a trailing comment off first: `mandatory = false  # optional` would
+                # otherwise read as 'false  # optional', drop that mod from the roster count,
+                # and print a quietly wrong number - the bug this block exists to stop.
+                mandatory = t.split('=', 1)[1].split('#', 1)[0].strip().strip('"\'').lower()
+    if block == 'dep' and mid and mandatory == 'false':
+        out.append(mid)
+    return set(out)
+
+
+def jar_mod_ids(path):
+    """Every modId a jar declares in its own [[mods]] blocks. META-INF/mods.toml is tried
+    FIRST because it is the spelling THIS line uses; knowing only the newer
+    neoforge.mods.toml is what made every 1.20.1 jar fall back to its filename as its mod id
+    in CostFloor.ps1 (docs/FORGE-1201.md). A filename is not a mod id here:
+    letsdo-vinery-forge-1.4.41.jar declares `vinery` and
+    kaleidoscopecookery-1.7.0-forge+mc1.20.1.jar declares `kaleidoscope_cookery`."""
+    ids = []
+    with zipfile.ZipFile(path) as zf:
+        names = zf.namelist()
+        for cand in ('META-INF/mods.toml', 'META-INF/neoforge.mods.toml'):
+            if cand not in names:
+                continue
+            block = None
+            for raw in zf.read(cand).decode('utf-8-sig', 'replace').splitlines():
+                t = raw.strip()
+                if t.startswith('#'):
+                    continue
+                if t.startswith('[['):
+                    block = 'mods' if t.startswith('[[mods]]') else 'other'
+                elif block == 'mods' and t.startswith('modId'):
+                    v = _toml_val(t)
+                    if v:
+                        ids.append(v)
+            break
+    return ids
+
+
+def boot_roster():
+    """(jars that load, roster mod ids among them, the rest) for -Scenario compat, derived
+    exactly the way boot-forge1201.ps1 derives $compatJars: every jar in tools/work/jars-1201
+    except the ones tools/gate-scenarios.json excludes, each with its reason."""
+    if not os.path.isdir(JARS_1201):
+        raise SystemExit('No tools/work/jars-1201 - the compat header counts are derived from '
+                         'it (tools/work/ is gitignored; see jars-1201/SOURCES.md)')
+    excluded = set(json.load(io.open(SCENARIOS, encoding='utf-8'))['forge1201']['excluded'])
+    jars = sorted(f for f in os.listdir(JARS_1201)
+                  if f.endswith('.jar') and f not in excluded)
+    # The same floor the boot script throws on, for the same reason: a roster collapsed to a
+    # handful of jars means the directory is wrong, not that the roster shrank.
+    if len(jars) < 15:
+        raise SystemExit('derived roster is only %d jars - check tools/work/jars-1201' % len(jars))
+    roster = roster_mod_ids()
+    on, off = [], []
+    for f in jars:
+        ids = jar_mod_ids(os.path.join(JARS_1201, f))
+        hit = [i for i in ids if i in roster]
+        (on if hit else off).append(hit[0] if hit else (ids[0] if ids else f))
+    return len(jars), sorted(on), sorted(off)
 
 
 def slug(tid):
@@ -434,10 +545,22 @@ def gen_compat(phase, existence_out):
         ('gate', '6. GATE DROPS, ASSERTED AS ABSENT.'),
     ]
 
-    L = ['# Pantrywork on FORGE 1.20.1, COMPAT boot: powershell -File tools\\boot-forge1201.ps1 -Scenario compat',
-         '# (mods/ = the forge jar + the 18 roster jars that load on this line; the script holds',
-         '# the list and tools/work/jars-1201/SOURCES.md says why the other mods are excluded).'
-         ] + HEADER_COMMON + [
+    njars, on_roster, off_roster = boot_roster()
+    roster_lines = [
+        '# (mods/ = the forge jar + the %d jars that load on this line, %d of them roster mods%s'
+        % (njars, len(on_roster), '.' if not off_roster else ';'),
+    ]
+    if off_roster:
+        roster_lines.append('#  the other %d are not on the roster: %s.'
+                            % (len(off_roster), ', '.join(off_roster)))
+    roster_lines += [
+        "#  Both figures are DERIVED, like boot-forge1201.ps1's own $compatJars, from",
+        '#  tools/work/jars-1201 minus the exclusions in tools/gate-scenarios.json, then split',
+        '#  against the roster in src/forge1201/templates/META-INF/mods.toml. SOURCES.md says',
+        '#  why the other mods are excluded.)',
+    ]
+    L = ['# Pantrywork on FORGE 1.20.1, COMPAT boot: powershell -File tools\\boot-forge1201.ps1 -Scenario compat'
+         ] + roster_lines + HEADER_COMMON + [
         '#',
         '# Expectations are DERIVED from the merged tag graph of the jars in mods/, then filtered',
         '# by a one-off runtime existence pass. Declared by hand: the section-6 gate drops and the',

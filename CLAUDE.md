@@ -872,8 +872,8 @@ every other harness. Driven by a script, which the others are not:
 
 ```
 powershell -File tools\boot-forge1201.ps1 -Scenario solo      # forge jar alone      -> 50/0
-powershell -File tools\boot-forge1201.ps1 -Scenario compat    # + 18 roster jars     -> 338/0
-powershell -File tools\boot-forge1201.ps1 -Scenario control   # 18 jars, us REMOVED  -> no suite
+powershell -File tools\boot-forge1201.ps1 -Scenario compat    # + 22 jars (19 roster) -> 376/0
+powershell -File tools\boot-forge1201.ps1 -Scenario control   # same 22, us REMOVED   -> no suite
 ```
 
 Always a fresh world with logs cleared; refuses to start if a java process is already running;
@@ -939,26 +939,30 @@ the first place the 19 dropped GATE entries show up in game. Asserted as a negat
 of the compat suite with the reason attached; say it plainly in Forge store copy rather than
 implying overlay parity.
 
-**FORGE 1.20.1 UPSTREAM BASELINE: 32 errors on the compat boot** (31 until AnvilCraft joined the
-roster at 0.11.0; the 32nd is its own `anvilcraft:lase_can_pass_though`, a tag misspelled twice in
-its own id, listing references that do not resolve — a laser/block tag, not a food tag, and no
-Pantrywork tag references it), **all proven not ours by
-`-Scenario control`** (same 18 jars without Pantrywork -> byte-identical error set, 31 for 31,
-nothing unique to either side):
-- **16 TagLoader missing-reference errors** from `pamhc2foodextended` listing `pamhc2crops:*` /
+**FORGE 1.20.1 UPSTREAM BASELINE: 35 errors on the compat boot** (31 before AnvilCraft joined the
+roster at 0.11.0, which brought its own `anvilcraft:lase_can_pass_though` - a tag misspelled twice
+in its own id, listing references that do not resolve, a laser/block tag and not a food tag, and no
+Pantrywork tag references it; then 35 at 0.13.0, the three added being upstream compat recipes the
+two new mods ship for mods that are absent), **all proven not ours by `-Scenario control`** (same
+22 jars without Pantrywork -> byte-identical error set, 35 for 35, nothing unique to either side).
+Re-measured 2026-12-12 on the 0.13.0 mod set, 17 / 9 / 4 / 5:
+- **17 TagLoader missing-reference errors**: 16 from `pamhc2foodextended` listing `pamhc2crops:*` /
   `pamhc2trees:*` items as bare required strings (`forge:berries` + 11 leaves,
-  `forge:citrusfruits` + 3). **Crops and Trees have NO Forge 1.20.1 build** - their only 1.20.x
+  `forge:citrusfruits` + 3), plus AnvilCraft's `lase_can_pass_though` named above.
+  **Crops and Trees have NO Forge 1.20.1 build** - their only 1.20.x
   builds declare javafml `[49,)` and 1.20.1 supplies 47, measured by trying them - so this is
   permanent on this line. It vindicates leaving both ids out of the optional deps in
   `src/forge1201/templates/META-INF/mods.toml`, and **no Pantrywork tag references any of the
   16** (checked: 0 refs), so nothing of ours cascades.
-- **6 recipe parse errors** from the two Pam's jars, one being Food Core failing to find its own
-  `caramelcupcakeitem`.
+- **9 recipe parse errors**: 6 from the two Pam's jars, one being Food Core failing to find its
+  own `caramelcupcakeitem`, plus the three that arrived with 0.13.0's two new mods -
+  `brewinandchewin:fermenting/ghast_sourdough`, `farmersrespite:chilidog_alt` and
+  `nethersdelight:cutting/hoglin_sausage_alt`, each a compat recipe for a mod not on this shelf.
 - **4 empty-file + 5 loot-table parse errors** from `culturaldelights` 0.16.7, which ships
   zero-byte `data/minecraft/recipes/*.json` to delete vanilla recipes. NeoForge 1.21 has real
   recipe removal; 1.20.1 fails to parse an empty file.
 
-Any OTHER error line on a Forge 1.20.1 boot is a real finding. Roster provenance, the five jars
+Any OTHER error line on a Forge 1.20.1 boot is a real finding. Roster provenance, the four jars
 excluded for missing libraries, and the Pam's javafml table are in
 `tools/work/jars-1201/SOURCES.md`; the design record is `docs/FORGE-1201.md`.
 
@@ -1067,12 +1071,21 @@ Delight has cheese".
    the same pass: **twelve → thirteen** gate combinations (S1-S13 now), and the "New at 0.12.0"
    marker re-pointed at 0.13.0.
 
-**STILL STALE, DELIBERATELY NOT FIXED MID-PUBLISH:** `GenForge1201Suites.py` (~line 438)
-hard-codes "the 18 roster jars" into the header it writes onto the generated suite — now 22 jars /
-19 roster mods. It is the exact defect `boot-forge1201.ps1` warns about ten lines above its own
-derived roster ("a hardcoded list of filenames is a second copy of the jar set, and the second copy
-is the one nobody updates"), reappearing one layer up in the generator. Fixing it means a re-derive
-pass, which does not belong inside a publish.
+**FIXED 2026-12-12, after the publish.** `GenForge1201Suites.py` hard-coded "the 18 roster jars"
+into the header it writes onto the compat suite — the exact defect `boot-forge1201.ps1` warns about
+ten lines above its own derived roster ("a hardcoded list of filenames is a second copy of the jar
+set, and the second copy is the one nobody updates"), reappearing one layer up in the generator that
+*writes* the header. `boot_roster()` now derives both figures from the same two files the boot script
+reads — `tools/work/jars-1201` minus `tools/gate-scenarios.json`'s exclusions — and splits them
+against the roster of record, the optional-dependency list in
+`src/forge1201/templates/META-INF/mods.toml`. The header therefore prints **22 jars, 19 of them
+roster mods** and names the three that are not (architectury, epherolib, heartydelight), so a mod
+joining the roster moves it with nothing to hand-edit. Both suites re-derived through the two-phase
+pipeline: the compat diff is **the header and nothing else** (892 body lines byte-identical, still
+376 assertions = 362 `if` + 14 `unless` over 89 tags), solo regenerated byte-identical at 50, and
+both boots re-confirm **solo 50/0, compat 376/0**. The same stale "18 jars" was live in two more
+places and both are corrected in this pass: this file's own Forge harness section (which also still
+promised `338/0` and a 32-error baseline) and the heading of `jars-1201/SOURCES.md`.
 
 ### THE ONE OUTSTANDING ITEM: CurseForge gallery 4 (needs SapperSquad)
 
