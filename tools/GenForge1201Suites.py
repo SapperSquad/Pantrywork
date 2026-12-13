@@ -3,6 +3,7 @@
 #   python tools/GenForge1201Suites.py solo
 #   python tools/GenForge1201Suites.py compat --candidates          # phase 1, writes existence.txt
 #   python tools/GenForge1201Suites.py compat --final <existence.out>  # phase 2, writes the suite
+#   python tools/GenForge1201Suites.py compat --check               # header vs the jar set, exit 1 on drift
 #
 # WHY THIS EXISTS, AND WHY IT IS PYTHON
 # -------------------------------------
@@ -316,6 +317,70 @@ def boot_roster():
     return len(jars), sorted(on), sorted(off)
 
 
+def compat_roster_lines():
+    """The compat header's roster paragraph. A function, not inline in gen_compat, so that
+    --check can rebuild it WITHOUT the payload jar, the MC jar or the harness mods/ folder -
+    those are what make a full re-derive expensive, and none of them affects these lines."""
+    njars, on_roster, off_roster = boot_roster()
+    lines = [
+        '# (mods/ = the forge jar + the %d jars that load on this line, %d of them roster mods%s'
+        % (njars, len(on_roster), '.' if not off_roster else ';'),
+    ]
+    if off_roster:
+        lines.append('#  the other %d are not on the roster: %s.'
+                     % (len(off_roster), ', '.join(off_roster)))
+    lines += [
+        "#  Both figures are DERIVED, like boot-forge1201.ps1's own $compatJars, from",
+        '#  tools/work/jars-1201 minus the exclusions in tools/gate-scenarios.json, then split',
+        '#  against the roster in src/forge1201/templates/META-INF/mods.toml. SOURCES.md says',
+        '#  why the other mods are excluded.)',
+    ]
+    return lines
+
+
+def check_header():
+    """Does the COMMITTED compat suite still agree with the jar set on disk?
+
+    Deriving the figures stopped the header being typed wrong, but it cannot stop it going
+    stale: add a jar to tools/work/jars-1201 and boot-forge1201.ps1 picks it up on the very
+    next boot, while the suite on disk keeps whatever header it was generated with. That is
+    the same "second copy" failure one more step along, and the only thing that closes it is
+    a check somebody runs. This is it, and it needs no server and no build - run it after any
+    change to the jar set or to gate-scenarios.json.
+    """
+    want = compat_roster_lines()
+    path = os.path.join(ROOT, 'tools', 'tagtest-forge1201-compat.txt')
+    if not os.path.isfile(path):
+        print('MISSING: %s' % path)
+        return 1
+    got = []
+    for raw in io.open(path, encoding='utf-8').read().splitlines()[1:]:
+        if not raw.startswith('#') or raw.rstrip() == '#':
+            break
+        got.append(raw.rstrip())
+    if got == want:
+        print('compat header agrees with the jar set on disk:')
+        for line in want:
+            print('   ' + line)
+        return 0
+    print('DRIFT: tools/tagtest-forge1201-compat.txt no longer matches the jar set on disk.')
+    print('')
+    print('  the suite says:')
+    for line in got:
+        print('    ' + line)
+    print('  the jar set says:')
+    for line in want:
+        print('    ' + line)
+    print('')
+    print('  Re-derive it - do NOT edit the suite. Two phases, server needed for phase 1:')
+    print('    python tools/GenForge1201Suites.py compat --candidates')
+    print('    powershell -File tools\\boot-forge1201.ps1 -Scenario compat -KeepRunning')
+    print('    powershell -File tools\\rcon.ps1 -File tools\\work\\forge1201-existence.txt'
+          ' > out.txt')
+    print('    python tools/GenForge1201Suites.py compat --final out.txt')
+    return 1
+
+
 def slug(tid):
     return tid.replace(':', '__').replace('/', '_')
 
@@ -545,22 +610,8 @@ def gen_compat(phase, existence_out):
         ('gate', '6. GATE DROPS, ASSERTED AS ABSENT.'),
     ]
 
-    njars, on_roster, off_roster = boot_roster()
-    roster_lines = [
-        '# (mods/ = the forge jar + the %d jars that load on this line, %d of them roster mods%s'
-        % (njars, len(on_roster), '.' if not off_roster else ';'),
-    ]
-    if off_roster:
-        roster_lines.append('#  the other %d are not on the roster: %s.'
-                            % (len(off_roster), ', '.join(off_roster)))
-    roster_lines += [
-        "#  Both figures are DERIVED, like boot-forge1201.ps1's own $compatJars, from",
-        '#  tools/work/jars-1201 minus the exclusions in tools/gate-scenarios.json, then split',
-        '#  against the roster in src/forge1201/templates/META-INF/mods.toml. SOURCES.md says',
-        '#  why the other mods are excluded.)',
-    ]
     L = ['# Pantrywork on FORGE 1.20.1, COMPAT boot: powershell -File tools\\boot-forge1201.ps1 -Scenario compat'
-         ] + roster_lines + HEADER_COMMON + [
+         ] + compat_roster_lines() + HEADER_COMMON + [
         '#',
         '# Expectations are DERIVED from the merged tag graph of the jars in mods/, then filtered',
         '# by a one-off runtime existence pass. Declared by hand: the section-6 gate drops and the',
@@ -604,10 +655,14 @@ if __name__ == '__main__':
     args = sys.argv[1:]
     if not args or args[0] not in ('solo', 'compat'):
         raise SystemExit(__doc__ or 'usage: GenForge1201Suites.py solo|compat [--candidates|'
-                                    '--final <existence.out>]')
+                                    '--final <existence.out>|--check]')
     if args[0] == 'solo':
         gen_solo()
+    elif args[1:2] == ['--check']:
+        # Deliberately before gen_compat: --check reads neither the payload jar, the MC jar nor
+        # the harness mods/ folder, so it runs on a clean checkout with only the jar set staged.
+        sys.exit(check_header())
     else:
         if len(args) < 2 or args[1] not in ('--candidates', '--final'):
-            raise SystemExit('compat needs --candidates or --final <existence.out>')
+            raise SystemExit('compat needs --candidates, --final <existence.out> or --check')
         gen_compat(args[1], args[2] if len(args) > 2 else None)

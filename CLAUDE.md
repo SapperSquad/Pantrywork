@@ -917,7 +917,19 @@ python tools\GenForge1201Suites.py solo
 python tools\GenForge1201Suites.py compat --candidates    # writes tools\work\forge1201-existence.txt
 powershell -File tools\rcon.ps1 -File tools\work\forge1201-existence.txt > tools\work\forge1201-existence.out
 python tools\GenForge1201Suites.py compat --final tools\work\forge1201-existence.out
+python tools\GenForge1201Suites.py compat --check         # no server, no build - after any jar change
 ```
+
+**`--check` is the guard on the compat header, and the reason it exists is worth keeping.** The
+header's jar figures are derived now, so they cannot be typed wrong - but deriving them cannot
+stop them going STALE. Add a jar to `tools/work/jars-1201` and `boot-forge1201.ps1` picks it up
+on the very next boot, while the suite on disk keeps whatever header it was generated with. That
+is the same "second copy" failure one step further along, and only a check somebody runs closes
+it. `--check` rebuilds the header paragraph from the jar set, diffs it against the committed
+suite, exits 1 on disagreement and prints the two-phase recipe. It deliberately reads neither the
+payload jar, the MC jar nor the harness `mods/` folder, so it runs on a clean checkout with only
+the jar set staged - which makes it the cheapest thing to run after staging a mod, before
+anything is booted. Proven by staging a 27th jar: 22/19 -> 23/20, exit 1.
 
 `write_pack` is additive on purpose - the two scenarios probe overlapping but different tag sets
 from separate runs, so clearing would strip the other suite's predicates. To reset, delete
