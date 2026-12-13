@@ -300,7 +300,8 @@ def boot_roster():
     except the ones tools/gate-scenarios.json excludes, each with its reason."""
     if not os.path.isdir(JARS_1201):
         raise SystemExit('No tools/work/jars-1201 - the compat header counts are derived from '
-                         'it (tools/work/ is gitignored; see jars-1201/SOURCES.md)')
+                         'it. The jars are gitignored and have to be fetched; '
+                         'jars-1201/SOURCES.md IS in the repo and says how.')
     excluded = set(json.load(io.open(SCENARIOS, encoding='utf-8'))['forge1201']['excluded'])
     jars = sorted(f for f in os.listdir(JARS_1201)
                   if f.endswith('.jar') and f not in excluded)

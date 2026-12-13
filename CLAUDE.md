@@ -978,6 +978,15 @@ Any OTHER error line on a Forge 1.20.1 boot is a real finding. Roster provenance
 excluded for missing libraries, and the Pam's javafml table are in
 `tools/work/jars-1201/SOURCES.md`; the design record is `docs/FORGE-1201.md`.
 
+**That SOURCES.md is TRACKED, and the `.gitignore` negation that keeps it so is deliberate** -
+do not tidy it away. Everything else under `tools/work/` is ignored because committing it would
+redistribute other people's mods, but SOURCES.md is provenance text, not a jar, and this file
+cites it as the record. A record that only exists on one machine is not a record: it was
+gitignored for the whole Forge port, which is why its heading still claimed "the 18 jars" two
+releases after the set had grown to 22. The ignore block is written as `tools/work/*` plus
+negations rather than `tools/work/`, because git cannot re-include a file whose parent
+DIRECTORY is excluded.
+
 ## publish.ps1 has five legs now, and two new guards (2026-11-06)
 
 The Forge 1.20.1 leg is in. Three things a future pass needs to know:
