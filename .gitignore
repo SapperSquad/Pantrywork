@@ -8,14 +8,17 @@ tools/*.class
 # (that would be redistributing other people's mods).
 #
 # Written as `tools/work/*` plus negations rather than `tools/work/`, because git cannot
-# re-include a file whose parent DIRECTORY is excluded. The one tracked exception is
-# jars-1201/SOURCES.md - provenance TEXT, not a jar: sizes, SHA-1s, re-fetch URLs and the
-# measured reason each excluded jar cannot load. CLAUDE.md cites it as the roster-provenance
-# record, and a gitignored file cannot be a record. No line below re-includes a .jar.
+# re-include a file whose parent DIRECTORY is excluded. The tracked exceptions are the TWO
+# SOURCES.md provenance files - text, not jars: sizes, SHA-1s, re-fetch URLs and the measured
+# reason each excluded jar cannot load. CLAUDE.md cites both as the provenance record, and a
+# gitignored file cannot be a record. No line below re-includes a .jar.
 tools/work/*
 !tools/work/jars-1201/
 tools/work/jars-1201/*
 !tools/work/jars-1201/SOURCES.md
+!tools/work/jars/
+tools/work/jars/*
+!tools/work/jars/SOURCES.md
 tools/fabric-server*/
 tools/neo-server*/
 tools/forge-server*/
